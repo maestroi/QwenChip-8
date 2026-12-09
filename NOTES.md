@@ -161,3 +161,24 @@ verify exit=0
 Playbook checks: `./verify.sh` → "verify: OK" (exit 0). `./scripts/check-milestones.sh` →
 M1 PASS; M2..M9 FAIL (expected: no emulation until increment 1.10, per LESSONS.md).
 - [qa] QA-PASS increment 1.2 (CI + fresh clone + versioning) — claims match real output: | ./verify.sh → "verify: OK", exit 0 (build, test, clippy -D warnings, fmt all pass). | sh scripts/ci.sh → fresh clone via git clone into mktemp, builds, tests pass, "2 version 0.1.0", "ci: OK", exit 0; version gate negative-tested (a 0.2.0 line makes the grep check fail, so it is not vacuous). | bash scripts/check-milestones.sh → "PASS M1 ... target/debug/chip8-cli exists", 11 FAILs on M2–M9, exit 1 — exactly as NOTES.md claims (expected: no emulation until 1.10). | roms/*.ch8 is git-ignored (.gitignore:17), so the fresh-clone claim (build/test only) holds; ci.yml runs verify.sh + ci.sh + release build.
+
+## Increment 1.3 — chip8-core state (done)
+
+TDD: chip8-core/tests/initial_state.rs written first, failed to compile (no Emulator/Quirks
+in root), then chip8-core/src/lib.rs implemented. Real output:
+
+```
+$ cargo test -p chip8-core --test initial_state
+running 2 tests
+test initial_state_matches_spec ... ok
+test quirks_defaults_are_original_vip_behaviour ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ ./verify.sh  -> verify: OK (exit 0)
+$ ./scripts/check-milestones.sh -> PASS M1; FAIL M2..M9 (expected: no emulation until 1.10)
+```
+
+Notes: pc=0x200 is the documented CHIP-8 entry point; Quirks defaults chosen as original
+COSMAC VIP behaviour (wrap on, no shift-VF-reset, no I-increment, jump uses kk) — 2.12b
+(5-quirks.ch8) decides the final config. Added `impl Default for Emulator` to keep
+clippy `new_without_default` quiet. Dead ends: none.

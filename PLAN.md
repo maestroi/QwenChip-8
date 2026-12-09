@@ -32,7 +32,7 @@ and unit-tests; ROM checks run locally.
   `cargo metadata` version check = 0.1.0) and `.github/workflows/ci.yml` calling it;
   comment that roms/ is git-ignored so CI builds/tests only. Verify: `bash scripts/ci.sh`
   passes from a clean clone.
-- [ ] 1.3 chip8-core state: `Emulator::new()` — memory `[u8;4096]`, display
+- [x] 1.3 chip8-core state: `Emulator::new()` — memory `[u8;4096]`, display
   `[bool;64*32]`, `v [u8;16]`, `i`, `pc = 0x200`, stack/sp, `dt`, `st`, `keys [bool;16]`,
   sound flag, `Quirks` defaults. One unit test asserting initial state. Verify: cargo test.
 - [ ] 1.4 `load_rom`: read file into memory, pc = 0x200. Test with bytes written inside
