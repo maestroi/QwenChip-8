@@ -225,9 +225,15 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
-- [ ] 2.12c-iii Strengthen M4 quirks, step 3 of 3: record `roms/ref/5-quirks-result.ppm`
-  and wire pixel-match into the checker; paste output. Verify: scripted result-screen
-  run of 5-quirks + `scripts/check-milestones.sh` M4.
+- [ ] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
+  each): record `roms/ref/5-quirks-result.ppm` from the ii-c-verified result-screen run
+  (copy the /tmp result PPM into roms/ref/; the golden is git-ignored). One new file, no
+  code change. Verify: a fresh scripted result-screen run of 5-quirks is byte-identical to
+  the recorded golden (`cmp` exits 0); paste output into NOTES.md.
+- [ ] 2.12c-iii-b Strengthen M4 quirks, step 3b of 3: wire the result-screen pixel-match
+  into `scripts/check-milestones.sh` (m4). One file. Verify: scripted result-screen run of
+  5-quirks + `scripts/check-milestones.sh` M4 reports the result-screen golden match;
+  paste output into NOTES.md.
 
 ## Phase 3 — keypad and beep (M5, M6)
 
@@ -245,36 +251,69 @@ records both the diagnosis and the working script. Split into i1/i2:
   across frames; run `roms/6-keypad.ch8` with it; frames change between press groups
   (liveness — the checker's m5 already compares a short vs a long run). One new file.
   Verify: run exits 0; frames differ across press groups.
-- [ ] 3.2b M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm`
-  (visually confirmed); the checker's m5 then asserts the final frame matches it AND
-  frames change (liveness); paste output. Verify: `scripts/check-milestones.sh` M5 PASS
-  with the golden match.
+- [ ] 3.2b-i M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm` from
+  the 3.2a keypad run (visually confirmed). One new file. Verify: a fresh 3.2a scripted run
+  of 6-keypad is byte-identical to the recorded golden (`cmp` exits 0); paste output into
+  NOTES.md.
+- [ ] 3.2b-ii M5 keypad checker: the checker's m5 asserts the final frame matches the
+  3.2b-i golden AND frames change (liveness). One file (`scripts/check-milestones.sh`).
+  Verify: `scripts/check-milestones.sh` M5 PASS with the golden match; paste output into
+  NOTES.md.
 - [ ] 3.3 M6 beep fix: decrement dt/st per frame in `run_frame` and track the sound
   flag, no audio (chip8-core/src/lib.rs; the per-frame decrement is not implemented —
   NOTES 2.9 defers it here; `sound` is never set today). TDD: a new chip8-core unit
   test red first (decrement absent), then green. The M6 check itself is strengthened
   in 3.3a.
-- [ ] 3.3a Strengthen the M6 check (weak today: m6 passes on exit 0 only — the Watch
-  pattern of QA claiming "M6 met"): add a chip8-core test that loads `roms/7-beep.ch8`
-  and asserts st becomes non-zero (Fx15) and dt/st decrement per frame; make
-  `scripts/check-milestones.sh` m6 run it, so M6 PASS requires the assertion. Verify:
-  `scripts/check-milestones.sh` M6 PASS with the assertion, and the test red when the
-  sound-flag/decrement code is removed.
+- [ ] 3.3a-i Strengthen the M6 check, part 1 of 2 (the check is weak today: m6 passes on
+  exit 0 only — the Watch pattern of QA claiming "M6 met"): add a chip8-core test that
+  loads `roms/7-beep.ch8` and asserts st becomes non-zero (Fx15) and dt/st decrement per
+  frame. One new test file. Verify: the test passes, and the test is red when the 3.3
+  sound-flag/decrement code is removed; paste both real outputs into NOTES.md.
+- [ ] 3.3a-ii Strengthen the M6 check, part 2 of 2: make `scripts/check-milestones.sh` m6
+  run the 3.3a-i test, so M6 PASS requires the assertion. One file. Verify:
+  `scripts/check-milestones.sh` M6 PASS with the assertion; paste output into NOTES.md.
 - [ ] 3.4 [ux] Tester runs the keypad ROM with the input file and the beep ROM, confirms
   the 4x4 grid advances per key press and the run completes, reports in NOTES.md.
 
 ## Phase 4 — real game (M7)
 
-- [ ] 4.1 Br8kout title: run `roms/br8kout.ch8` 60 frames headless → non-blank title
-  frame (brick rows up top, paddle at bottom); record golden; checker pixel-match.
-- [ ] 4.2 Br8kout liveness: write `roms/inputs/br8kout.txt` (A/D paddle presses across
-  frames); the frame after scripted input differs from the title frame and is non-blank;
-  record gameplay golden; checker asserts differs + match.
-- [ ] 4.3a Danm8ku title: same steps as 4.1 — run `roms/danm8ku.ch8` 60 frames headless →
-  non-blank title frame; record golden; checker pixel-match.
-- [ ] 4.3b Danm8ku liveness: same steps as 4.2 — write `roms/inputs/danm8ku.txt` (key
-  presses across frames); the frame after scripted input differs from the title frame and
-  is non-blank; record gameplay golden; checker asserts differs + match.
+- [ ] 4.1-i Br8kout title: run `roms/br8kout.ch8` 60 frames headless → non-blank title
+  frame (brick rows up top, paddle at bottom); record the title golden in `roms/ref/`.
+  One new file. Verify: a fresh 60-frame run is byte-identical to the recorded golden
+  (`cmp` exits 0); paste output into NOTES.md.
+- [ ] 4.1-ii Br8kout title checker: wire the br8kout title pixel-match into
+  `scripts/check-milestones.sh`. One file. Verify: `scripts/check-milestones.sh` runs and
+  reports the br8kout title golden match; paste output into NOTES.md.
+- [ ] 4.2-i Br8kout liveness script: write `roms/inputs/br8kout.txt` (A/D paddle press
+  events across frames, 3.1b format). One new file. Verify: running br8kout with it exits 0
+  and the frame after scripted input DIFFERS from the 4.1-i title frame and is non-blank;
+  paste both real outputs into NOTES.md.
+- [ ] 4.2-ii Br8kout gameplay golden: record the gameplay golden in `roms/ref/` from the
+  4.2-i post-input run (visually confirmed). One new file. Verify: a fresh 4.2-i scripted
+  run is byte-identical to the recorded golden (`cmp` exits 0); paste output into NOTES.md.
+- [ ] 4.2-iii Br8kout liveness checker: the checker asserts the post-input frame differs
+  from the title AND matches the 4.2-ii golden. One file (`scripts/check-milestones.sh`).
+  Verify: `scripts/check-milestones.sh` M7 br8kout PASS (differs + golden match); paste
+  output into NOTES.md.
+- [ ] 4.3a-i Danm8ku title: same steps as 4.1-i — run `roms/danm8ku.ch8` 60 frames
+  headless → non-blank title frame; record the title golden in `roms/ref/`. One new file.
+  Verify: a fresh 60-frame run is byte-identical to the recorded golden (`cmp` exits 0);
+  paste output into NOTES.md.
+- [ ] 4.3a-ii Danm8ku title checker: wire the danm8ku title pixel-match into
+  `scripts/check-milestones.sh`. One file. Verify: `scripts/check-milestones.sh` runs and
+  reports the danm8ku title golden match; paste output into NOTES.md.
+- [ ] 4.3b-i Danm8ku liveness script: same steps as 4.2-i — write `roms/inputs/danm8ku.txt`
+  (key press events across frames, 3.1b format). One new file. Verify: running danm8ku with
+  it exits 0 and the frame after scripted input DIFFERS from the 4.3a-i title frame and is
+  non-blank; paste both real outputs into NOTES.md.
+- [ ] 4.3b-ii Danm8ku gameplay golden: same steps as 4.2-ii — record the gameplay golden in
+  `roms/ref/` from the 4.3b-i post-input run (visually confirmed). One new file. Verify: a
+  fresh 4.3b-i scripted run is byte-identical to the recorded golden (`cmp` exits 0); paste
+  output into NOTES.md.
+- [ ] 4.3b-iii Danm8ku liveness checker: same steps as 4.2-iii — the checker asserts the
+  post-input frame differs from the title AND matches the 4.3b-ii golden. One file
+  (`scripts/check-milestones.sh`). Verify: `scripts/check-milestones.sh` M7 danm8ku PASS
+  (differs + golden match); paste output into NOTES.md.
 - [ ] 4.4 [ux] Tester opens the br8kout/danm8ku goldens and runs the scripted commands,
   confirms bricks/paddle/bullets are visible and the gameplay frame differs, reports in
   NOTES.md.
