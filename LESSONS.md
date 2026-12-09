@@ -1,37 +1,40 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
-CHIP-8 emulator in Rust: cargo workspace `chip8-core` (lib) + `chip8-cli` (bin), every Cargo.toml at 0.1.0; run 1 = git tag `run1-archive` (reference only).
-State: scaffold + core + load_rom + fontset + CLS done; M1 PASS, M2..M9 FAIL until emulation lands in 1.10 — expected, not a regression.
+CHIP-8 emulator in Rust: workspace `chip8-core` (lib) + `chip8-cli` (bin), every Cargo.toml at 0.1.0.
+State: wired end to end (1.6a); check-milestones.sh: M1+M6 PASS, 10 FAIL lines M2–M5/M7–M9 — expected until
+draw (1.7/1.8), input (3.x), TUI (5.x), evidence.sh (1.11); not a regression. Gate: evidence.sh (1.11) must
+exist and exit 0 before further feature work — no new unit-only increments until then.
 
 ## Where things live
-- GOAL.md = constraints + evidence rule; PLAN.md = increments (checkboxes); ACCEPTANCE.md = M1–M9; TOOLS.md = toolchain/commands; CHECKS.md = ground-truth checks; NOTES.md = per-increment evidence log (history stays there); INTERVENTIONS.md = outside-the-loop changes.
-- verify.sh: build + test + clippy -D warnings + fmt --check; prints "verify: OK" when all pass.
-- scripts/check-milestones.sh: one function per M1..M9, runs the real ACCEPTANCE.md commands; exit 1 on any FAIL.
-- scripts/ci.sh: fresh `git clone` into mktemp → build + test + version check; called by .github/workflows/ci.yml.
-- chip8-core/src/lib.rs: Quirks (wrap, shift_vf_reset, load_store_inc_i, jump_offset) + Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, Default impls) + load_rom (≤3584 bytes, oversize rejected before copy) + clear_display; tests in chip8-core/tests/.
-- chip8-cli/src/main.rs: bin, usage-only until increment 1.10 wires the ROM file into load_rom; integration tests in chip8-cli/tests/cli.rs.
-- roms/: Timendus 1-chip8-logo…7-beep (GPL-3.0), br8kout.ch8 + danm8ku.ch8 (CC0), LICENSES.md; goldens go in roms/ref/ (git-ignored, not created yet).
+- Docs: GOAL.md constraints+evidence rule; PLAN.md increments; ACCEPTANCE.md M1–M9; TOOLS.md commands; CHECKS.md
+  checks; NOTES.md evidence log (history stays there); DIRECTION.md focus; INTERVENTIONS.md outside-the-loop changes.
+- verify.sh = build + test + clippy -D warnings + fmt --check → "verify: OK"; scripts/check-milestones.sh = one
+  function per M1..M9 (real ACCEPTANCE.md commands, exit 1 on any FAIL); scripts/ci.sh = fresh clone → build/test/version.
+- chip8-core/src/lib.rs: Quirks (defaults = COSMAC VIP: wrap on, rest off), Emulator (memory [u8;4096],
+  display [bool;64*32], pc=0x200, Default impl), load_rom (≤3584B, oversize rejected before copy), clear_display,
+  step() (decodes only 00E0 so far), run_frame(), OPS_PER_FRAME=10; tests in chip8-core/tests/.
+- chip8-cli/src/main.rs: headless runner --frames/--screenshot → PPM; --tui (5.1b) and --input (3.1a) are stubs
+  exiting 1; tests in chip8-cli/tests/. Goldens → roms/ref/, input files → roms/inputs/ (git-ignored, not created).
 
 ## Commands that work
-- `./verify.sh` → "verify: OK"; `cargo build|test|clippy --workspace`, `cargo fmt --all` (table in TOOLS.md).
-- `./scripts/check-milestones.sh` → today: M1 PASS, M2..M9 FAIL (expected until emulation lands in 1.10).
-- `bash scripts/ci.sh` → fresh-clone build/test/version check (roms/ is git-ignored → build/test only; ROM checks run locally).
-- Toolchain: rustc/cargo 1.100.1, clippy 0.1.100, rustfmt 1.11.0; edition 2021, no rust-toolchain pin.
+- `./verify.sh` → "verify: OK"; `cargo build|test|clippy --workspace`; `cargo fmt --all` before verifying.
+- `./scripts/check-milestones.sh` → M1+M6 PASS, rest FAIL (expected); `bash scripts/ci.sh` → fresh-clone OK.
+- `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8` → exit 0, 6157-byte PPM (blank until 1.8 draw).
 
 ## Conventions
-- Evidence rule (GOAL.md): paste real command output into NOTES.md before marking an increment done; a colour count alone is never proof.
-- TDD: add the test first; bin-only crates are integration-tested via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target needed.
-- Headless contract: `--frames N --screenshot out.ppm`; output is P6 PPM, 64x32, bright on black.
-- Scripted input: `--input keys.txt`, lines `frame key press|release`, key = [redacted] digit 0-f (parser lands in increment 3.1a).
-- Quirks defaults = original COSMAC VIP behaviour (wrap on, rest off); roms/5-quirks.ch8 (increment 2.12b) decides the final configuration.
-- No unsafe, no external emulation crates; core std-only; 1 frame = OPS_PER_FRAME ops (start at 10).
-- ROMs have no header (first bytes are opcodes); pc starts at 0x200; font written to 0x050..0x0A0.
-- TUI: unicode half-blocks, 1234/QWER/ASDF/ZXCV keys, ~60 Hz, Esc exits cleanly, works over SSH.
-- Versions stay 0.1.0 in every Cargo.toml until release (scripts/ci.sh enforces); CHANGELOG.md records releases.
+- Evidence rule: paste real output into NOTES.md before marking an increment done; colour counts are never proof —
+  compare frames to roms/ref/ goldens, ratchet the match; a frame after scripted input must DIFFER from the one before.
+- TDD: test first; bin-only crates are integration-tested via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target.
+- Headless output: P6 PPM, 64x32, bright on black, exact 13-byte header `P6\n64 32\n255\n` + 6144 RGB bytes
+  (triplets; 1 byte/pixel = 2061 bytes fails nonblank).
+- ROMs headerless (first bytes are opcodes); pc starts 0x200, +2 per instruction; font at 0x050..0x0A0;
+  roms/5-quirks.ch8 (2.12b) decides the final Quirks config.
+- Scripted input: `--input keys.txt`, lines `frame key press|release`, key = [redacted] digit 0-f (3.1a).
+- No unsafe, no external emulation crates; core std-only; versions stay 0.1.0 until release (ci.sh enforces).
 
 ## Mistakes / dead ends to avoid
-- Never call a frame good from blank/colour count: a frame after scripted input must DIFFER from the frame before it; compare to roms/ref/ goldens and ratchet the match.
 - Never commit *.ch8 (`git rm --cached` keeps them on disk); target/ and roms/ref/ are git-ignored.
-- check-milestones.sh `nonblank` assumes the exact 13-byte header `P6\n64 32\n255\n`; the CLI must emit exactly that. M5/M7 liveness compares two runs with `cmp` and needs real frame counts when input files land (increment 3.x).
-- No bash test harness (cargo tests only): verify bash scripts by running them and pasting the real output into NOTES.md.
-- verify.sh runs clippy -D warnings: keep `impl Default` next to every `new()` (new_without_default), and run `cargo fmt --all` before verifying (rustfmt splits single-line assert!).
+- M5/M7 liveness compares two runs with `cmp`; needs real frame counts once roms/inputs/ lands (3.x).
+- No bash test harness (cargo tests only): verify bash scripts by running them, paste output into NOTES.md.
+- clippy -D warnings: `impl Default` next to every `new()`; one-arm match fires single_match (use
+  `if op == 0x00E0`); rustfmt splits single-line asserts — `cargo fmt --all` before verify.
