@@ -127,25 +127,25 @@ impl Emulator {
                 }
                 0xD => {
                     // DxyN (Cowgod): XOR the sprite at I onto the screen at
-                    // (V[x], V[y]); VF=1 iff a pixel flips 1->0. Clipped at
-                    // screen edges (wrap mode lands in 1.9).
+                    // (V[x], V[y]); VF=1 iff a pixel flips 1->0. Wrap mode
+                    // wraps around the edges; clip mode drops overflow.
                     let x = self.v[((op >> 8) & 0xF) as usize] as u16;
                     let y = self.v[((op >> 4) & 0xF) as usize] as u16;
                     let height = op & 0xF;
                     let mut collision = false;
                     for row in 0..height {
                         let py = y + row;
-                        if py >= 32 {
+                        if !self.quirks.wrap && py >= 32 {
                             break; // clip rows past the bottom edge
                         }
                         let sprite = self.memory[(self.i + row) as usize & 0xFFF];
                         for col in 0..8 {
                             let px = x + col as u16;
-                            if px >= 64 {
+                            if !self.quirks.wrap && px >= 64 {
                                 break; // clip columns past the right edge
                             }
                             if sprite & (0x80 >> col) != 0 {
-                                let idx = py as usize * 64 + px as usize;
+                                let idx = (py % 32) as usize * 64 + (px % 64) as usize;
                                 collision |= self.display[idx];
                                 self.display[idx] = !self.display[idx];
                             }
