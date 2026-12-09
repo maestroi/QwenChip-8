@@ -312,3 +312,20 @@ Dead end: first attempt put 00EE inside `if op == 0x00E0` — 00EE != 00E0 so it
 match's `_ => {}` and was ignored (return test stayed red, pc=0x302); fixed with a separate
 `else if op == 0x00EE` arm. Next: 1.8 draw DxyN to make frames non-blank.
 - [qa] QA PASS — increment 1.7 (control flow 1NNN/2NNN/00EE), all NOTES.md claims match real output. | cargo test -p chip8-core --test control_flow -> 3 passed; 0 failed (asserts pc/sp/stack per Cowgod, non-vacuous). | ./verify.sh -> build/test/clippy/fmt/evidence all pass, "verify: OK" (rc=0). | bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8, exactly as claimed (frames blank until 1.8). | Diff 3635953 confirms real behavior change: 00EE pops sp/pc, 1NNN sets pc=NNN, 2NNN pushes next-instr addr then jumps, with sp bounds guards.
+
+## Increment 1.8 — draw DxyN (done)
+
+TDD: chip8-core/tests/draw.rs written first (Cowgod expectations: XOR sprite from I at
+(Vx,Vy), VF=1 on 1->0 flip, clip at edges). Red run: 4 failed. Implemented 0xD arm in
+step(); clippy flagged 2 unnecessary `row as u16` casts (row already u16) — fixed. Real output:
+
+```
+$ cargo test -p chip8-core --test draw        (before impl) -> 0 passed; 4 failed
+$ cargo test -p chip8-core --test draw        (after impl)  -> ok. 4 passed; 0 failed
+$ ./verify.sh -> "verify: OK" (rc=0)
+$ bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8 (unchanged)
+```
+
+Logo ROM still blank after 1.8: its first ops are 6101/6008/a250 (6xkk/Annn, phase 2,
+increment 2.6) so V/I stay 0 and D01f draws nothing from zeroed memory. Frames become
+non-blank when 2.6 lands; evidence.min stays 0. Next: 1.9 wrap quirk.

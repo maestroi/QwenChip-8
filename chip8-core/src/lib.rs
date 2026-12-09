@@ -99,13 +99,13 @@ impl Emulator {
 
     /// Fetch-decode-execute one instruction: read the big-endian opcode at pc,
     /// advance pc by 2 (wrapping at 0xFFF), then dispatch. Unknown opcodes are
-    /// ignored, never panic; more families land in 1.8 and phase 2.
+    /// ignored, never panic; the remaining families land in phase 2.
     pub fn step(&mut self) {
         let hi = self.memory[self.pc as usize];
         let lo = self.memory[(self.pc + 1) as usize & 0xFFF];
         self.pc = (self.pc + 2) & 0xFFF;
         let op = u16::from_be_bytes([hi, lo]);
-        // Unknown opcodes ignored; draw lands in 1.8, the rest in phase 2.
+        // Unknown opcodes ignored; the remaining families land in phase 2.
         if op == 0x00E0 {
             self.clear_display();
         } else if op == 0x00EE {
@@ -124,6 +124,34 @@ impl Emulator {
                         self.sp += 1;
                     }
                     self.pc = op & 0x0FFF;
+                }
+                0xD => {
+                    // DxyN (Cowgod): XOR the sprite at I onto the screen at
+                    // (V[x], V[y]); VF=1 iff a pixel flips 1->0. Clipped at
+                    // screen edges (wrap mode lands in 1.9).
+                    let x = self.v[((op >> 8) & 0xF) as usize] as u16;
+                    let y = self.v[((op >> 4) & 0xF) as usize] as u16;
+                    let height = op & 0xF;
+                    let mut collision = false;
+                    for row in 0..height {
+                        let py = y + row;
+                        if py >= 32 {
+                            break; // clip rows past the bottom edge
+                        }
+                        let sprite = self.memory[(self.i + row) as usize & 0xFFF];
+                        for col in 0..8 {
+                            let px = x + col as u16;
+                            if px >= 64 {
+                                break; // clip columns past the right edge
+                            }
+                            if sprite & (0x80 >> col) != 0 {
+                                let idx = py as usize * 64 + px as usize;
+                                collision |= self.display[idx];
+                                self.display[idx] = !self.display[idx];
+                            }
+                        }
+                    }
+                    self.v[0xF] = collision as u8;
                 }
                 _ => {}
             }
