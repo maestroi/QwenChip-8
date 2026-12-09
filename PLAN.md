@@ -172,8 +172,11 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   `ScriptEvent` in chip8-core/src/lib.rs; 6 tests in chip8-core/tests/scripted_input.rs
   TDD — compile-red first (no parse_key_script), then green; CHECKS.md +=
   scripted-input-parser; ./verify.sh OK.)
-- [ ] 3.1b Apply scripted input: `chip8-cli --input keys.txt`; the emulator applies
-  press/release at the right frame.
+- [x] 3.1b Apply scripted input: `chip8-cli --input keys.txt`; the emulator applies
+  press/release at the right frame. (Done: chip8-cli/tests/scripted_input_cli.rs 6 tests
+  TDD — 5 red first on the --input stub, then green; main.rs parses --input, reads the
+  script via parse_key_script, applies events with frame == f before frame f runs;
+  CHECKS.md += scripted-input-cli; ./verify.sh OK.)
 - [ ] 3.2 M5 keypad: write `roms/inputs/keypad.txt` pressing all 16 keys spaced across
   frames; run `roms/6-keypad.ch8` with it; checker asserts the final frame matches the
   golden pass screen AND frames change between press groups (liveness); paste output.

@@ -28,6 +28,7 @@ fn run(args: &[String]) -> Result<(), String> {
     }
     let mut frames: Option<usize> = None;
     let mut screenshot: Option<String> = None;
+    let mut input: Option<String> = None;
     let mut rom: Option<String> = None;
     let mut i = 0;
     while i < args.len() {
@@ -50,7 +51,8 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             "--tui" => return Err("--tui is not implemented yet (lands in increment 5.1b)".into()),
             "--input" => {
-                return Err("--input is not implemented yet (lands in increment 3.1a)".into());
+                i += 1;
+                input = Some(args.get(i).ok_or("--input needs a script path")?.clone());
             }
             other => rom = Some(other.to_string()),
         }
@@ -63,7 +65,21 @@ fn run(args: &[String]) -> Result<(), String> {
     let mut emu = chip8_core::Emulator::new();
     emu.load_rom(&bytes)
         .map_err(|e| format!("cannot load {rom}: {e}"))?;
-    for _ in 0..frames {
+    // 3.1b: scripted input — events with frame == f apply before frame f runs.
+    let script = match &input {
+        Some(path) => {
+            let text =
+                std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+            chip8_core::parse_key_script(&text).map_err(|e| format!("invalid input {path}: {e}"))?
+        }
+        None => Vec::new(),
+    };
+    for f in 0..frames {
+        for e in &script {
+            if e.frame == f as u64 {
+                emu.keys[e.key as usize] = e.press;
+            }
+        }
         emu.run_frame();
     }
     // P6 PPM, 64x32 RGB, bright on black; check-milestones.sh nonblank requires
