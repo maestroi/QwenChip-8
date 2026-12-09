@@ -2,7 +2,9 @@
 
 Goal: Rust CHIP-8 emulator (chip8-core + chip8-cli) passing Timendus test ROMs, running games
 headlessly, playable in a terminal. Repo is built: cargo workspace chip8-core + chip8-cli,
-headless runner wired; M1-M4/M6/M9 green, M5/M7/M8 pending input/TUI work [2026-12-09: scripts/check-milestones.sh].
+headless runner wired; M1-M4/M9 green, M5/M6/M7/M8 pending (M6: exit-0 criterion only until
+PLAN 3.3/3.3a lands the flag/decrement assertion; M5/M7: no input files; M8: no TUI)
+[2026-12-09 lead re-check: all 5 golden cmps PASS byte-identical, evidence 1560>=1560, quirks-exit-menu 936 bytes].
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].
@@ -37,6 +39,7 @@ M9: scripts/evidence.sh writes frame.ppm + evidence.txt under .git/openloop-evid
 ## 3. Ground truth outside the code
 - roms/LICENSES.md records sources and licences [known]. Upstream: github.com/Timendus/
   chip8-test-suite (documented pass screens), github.com/JohnEarnest/chip8Archive (CC0 games) [known].
-- Goldens recorded for 1-chip8-logo and 2-ibm-logo (roms/ref/, 100% pixel match); corax+/flags/quirks
-  and game goldens still pending — increments 2.12a/b and 4.x record them [known: ls roms/ref/].
+- Goldens recorded in roms/ref/ for 1-chip8-logo, 2-ibm-logo, 3-corax+, 4-flags and 5-quirks
+  (all byte-match fresh runs, lead re-check 2026-12-09); the 5-quirks golden is MENU-only — the
+  result screen is pending 2.12c-ii/iii; game goldens pending 4.x [known: ls roms/ref/ + cmp].
 - Discrepancy: GOAL says roms/ is git-ignored, but .gitignore has no roms entry [known].
