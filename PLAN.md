@@ -85,7 +85,8 @@ and unit-tests; ROM checks run locally.
 
 Each increment = one opcode family + unit tests, Timendus suite defaults.
 
-- [ ] 2.1 Skip family: `3xkk`, `4xkk`, `5xy0`, `9xy0` + tests.
+- [x] 2.1 Skip family: `3xkk`, `4xkk`, `5xy0`, `9xy0` + tests. (Done: chip8-core/tests/skip_family.rs,
+  8 tests TDD — 4 skip cases failed first, then passed; ./verify.sh OK.)
 - [ ] 2.2 Arithmetic: `7xkk`, `8xy4` (VF carry) + tests.
 - [ ] 2.3 Logic: `8xy1` AND, `8xy2` OR, `8xy3` XOR + tests.
 - [ ] 2.4 Shifts: `8xy6` SHR, `8xyE` SHL with `quirks.vf_reset` flag (VF keeps/clears

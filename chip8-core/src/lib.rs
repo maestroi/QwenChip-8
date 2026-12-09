@@ -125,11 +125,41 @@ impl Emulator {
                     }
                     self.pc = op & 0x0FFF;
                 }
+                0x3 => {
+                    // 3xKK (Cowgod): skip the next instruction if Vx == KK.
+                    let x = ((op >> 8) & 0xF) as usize;
+                    if self.v[x] == (op & 0xFF) as u8 {
+                        self.pc = (self.pc + 2) & 0xFFF;
+                    }
+                }
+                0x4 => {
+                    // 4xKK (Cowgod): skip the next instruction if Vx != KK.
+                    let x = ((op >> 8) & 0xF) as usize;
+                    if self.v[x] != (op & 0xFF) as u8 {
+                        self.pc = (self.pc + 2) & 0xFFF;
+                    }
+                }
+                0x5 => {
+                    // 5xy0 (Cowgod): skip the next instruction if Vx == Vy.
+                    let x = ((op >> 8) & 0xF) as usize;
+                    let y = ((op >> 4) & 0xF) as usize;
+                    if self.v[x] == self.v[y] {
+                        self.pc = (self.pc + 2) & 0xFFF;
+                    }
+                }
                 0x6 => self.v[((op >> 8) & 0xF) as usize] = (op & 0xFF) as u8, // 6xKK: Vx = KK
                 0x7 => {
                     // 7xKK (Cowgod): Vx += KK, 8-bit wrap, VF untouched.
                     let x = ((op >> 8) & 0xF) as usize;
                     self.v[x] = self.v[x].wrapping_add((op & 0xFF) as u8);
+                }
+                0x9 => {
+                    // 9xy0 (Cowgod): skip the next instruction if Vx != Vy.
+                    let x = ((op >> 8) & 0xF) as usize;
+                    let y = ((op >> 4) & 0xF) as usize;
+                    if self.v[x] != self.v[y] {
+                        self.pc = (self.pc + 2) & 0xFFF;
+                    }
                 }
                 0xA => self.i = op & 0x0FFF, // Annn: I = NNN
                 0xD => {
