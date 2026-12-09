@@ -275,3 +275,4 @@ bytes (64*32*3 RGB), fixed CLI+test to RGB triples. My run_frame test first expe
 pc starts at 0x200 (0x200+10*2=532): test bug, expectation fixed. Clippy single_match fired on
 the one-arm decode match -> `if op == 0x00E0`. Dead ends: none. Next per DIRECTION.md: 1.11
 evidence.sh, then 1.7/1.8 to make frames non-blank.
+- [qa] cargo test -p chip8-core --test wiring -> 4 passed (step CLS/pc, unknown-op safe, pc wrap, run_frame=10 ops) | cargo test -p chip8-cli --test headless -> 2 passed (valid P6 PPM 6157B, missing rom exits nonzero) | cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8 -> exit 0, 6157 bytes (13-byte header + 6144 RGB) | ./verify.sh -> "verify: OK", exit 0 | bash scripts/check-milestones.sh -> PASS M1; PASS M6 (7-beep ran 600 frames, exit 0); 10 FAILs M2-M5/M7-M9 (blank frames/input/TUI/evidence deferred to 1.7/1.8, as NOTES.md states)
