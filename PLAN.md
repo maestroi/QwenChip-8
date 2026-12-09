@@ -188,7 +188,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   re-claim M4 quirks on the menu golden alone. (Done: cmp fails at byte 2144,
   lit_px 312 vs 316 — outputs in NOTES.md; CHECKS.md += quirks-exit-menu with the
   exact 936-non-black-byte pin, seen failing rc=1 on `10 1 press`.)
-- [ ] 2.12c-ii-a Strengthen M4 quirks, step 2a of 3 (split from the too-large 2.12c-ii —
+- [x] 2.12c-ii-a Strengthen M4 quirks, step 2a of 3 (split from the too-large 2.12c-ii —
   NOTES.md records the failure: the session ran out of context, so each step below is one
   file + one run): one full-budget body run with the existing script. `cargo run -q
   --bin chip8-cli -- --frames 5000 --screenshot /tmp/opencode/quirks-body.ppm --input
@@ -198,6 +198,9 @@ records both the diagnosis and the working script. Split into i1/i2:
   from the 312-px menu-exit screen. Touches NOTES.md only; do NOT repeat the recorded
   probes (single-key sweep NOTES 3.1b; 16-quirk-mask headless probe NOTES 2.12b). Verify:
   paste the run rc, the screen identification, and the lit-px count into NOTES.md.
+  (Done: rc=0, 312 lit px — still the PLATFORM menu, byte-identical to the i1 300-frame
+  screen; only diff vs golden = the 4-px menu cursor (erased by 'f', then waitKeyRelease
+  blocks: script has no release event). Root cause + ii-b key plan in NOTES.md.)
 - [ ] 2.12c-ii-b Strengthen M4 quirks, step 2b of 3: reach the result screen by editing
   only `roms/inputs/quirks.txt` — append the key events (press/release as ii-a's screen
   identification requires) that advance the ROM from the screen ii-a found; the platform
