@@ -164,17 +164,23 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   25 checkmarks, flags text, PICK PLATFORM menu), no failure text; M2/M3/M4 met,
   M5/M7/M8 cannot be tested headless (input/TUI parked) — not claimed. Evidence in
   .git/openloop-evidence/ux-2.13/.)
-- [ ] 2.12c Strengthen M4 quirks (the revisit 2.12b deferred to input work — 3.1b
-  has landed): its [x] golden proves only the MENU screen (quirks-platform.png); the
-  suite's test BODY — the documented all-pass result screen (quirks.png) — has never
-  run, so GOAL criterion 1 is not yet met for quirks. Drive `roms/5-quirks.ch8` past
-  the menu with a scripted platform key via `--input`, run the body to its result
-  screen, assert the per-quirk OK lines with no FAIL text (compare to the suite's
-  quirks.png reference), record `roms/ref/5-quirks-result.ppm`, wire pixel-match into
-  the checker; paste output. If the body still halts on a non-result screen (2.12b's
-  probe claim, unverified), record the exact blocker (0x1FF preset? frame budget? key
+- [ ] 2.12c-i Strengthen M4 quirks, step 1 of 3 (the revisit 2.12b deferred to input
+  work — 3.1b has landed): its [x] golden proves only the MENU screen
+  (quirks-platform.png); the suite's test BODY — the documented all-pass result screen
+  (quirks.png) — has never run, so GOAL criterion 1 is not yet met for quirks. Drive
+  `roms/5-quirks.ch8` past the menu with a scripted platform key via `--input`: write
+  the key script (one new file under `roms/inputs/`) and confirm the run leaves the
+  menu — the frame differs from the menu golden `roms/ref/5-quirks.ppm`. Verify:
+  scripted run exits 0 and the frame differs from the menu golden.
+- [ ] 2.12c-ii Strengthen M4 quirks, step 2 of 3: run the body to its result screen
+  and assert the per-quirk OK lines with no FAIL text (compare to the suite's
+  quirks.png reference). If the body still halts on a non-result screen (2.12b's probe
+  claim, unverified), record the exact blocker (0x1FF preset? frame budget? key
   timing?) as a NEW increment — never re-claim M4 quirks on the menu golden alone.
-  Verify: scripted result-screen run of 5-quirks + `scripts/check-milestones.sh` M4.
+  Verify: result-screen run of 5-quirks with the scripted key; paste the comparison.
+- [ ] 2.12c-iii Strengthen M4 quirks, step 3 of 3: record `roms/ref/5-quirks-result.ppm`
+  and wire pixel-match into the checker; paste output. Verify: scripted result-screen
+  run of 5-quirks + `scripts/check-milestones.sh` M4.
 
 ## Phase 3 — keypad and beep (M5, M6)
 
@@ -188,11 +194,19 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   TDD — 5 red first on the --input stub, then green; main.rs parses --input, reads the
   script via parse_key_script, applies events with frame == f before frame f runs;
   CHECKS.md += scripted-input-cli; ./verify.sh OK.)
-- [ ] 3.2 M5 keypad: write `roms/inputs/keypad.txt` pressing all 16 keys spaced across
-  frames; run `roms/6-keypad.ch8` with it; checker asserts the final frame matches the
-  golden pass screen AND frames change between press groups (liveness); paste output.
-- [ ] 3.3 M6 beep: run `roms/7-beep.ch8` for N frames; sound timer set and decrements per
-  frame; sound flag tracked, no audio; unit test + checker run exits 0.
+- [ ] 3.2a M5 keypad input: write `roms/inputs/keypad.txt` pressing all 16 keys spaced
+  across frames; run `roms/6-keypad.ch8` with it; frames change between press groups
+  (liveness — the checker's m5 already compares a short vs a long run). One new file.
+  Verify: run exits 0; frames differ across press groups.
+- [ ] 3.2b M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm`
+  (visually confirmed); the checker's m5 then asserts the final frame matches it AND
+  frames change (liveness); paste output. Verify: `scripts/check-milestones.sh` M5 PASS
+  with the golden match.
+- [ ] 3.3 M6 beep fix: decrement dt/st per frame in `run_frame` and track the sound
+  flag, no audio (chip8-core/src/lib.rs; the per-frame decrement is not implemented —
+  NOTES 2.9 defers it here; `sound` is never set today). TDD: a new chip8-core unit
+  test red first (decrement absent), then green. The M6 check itself is strengthened
+  in 3.3a.
 - [ ] 3.3a Strengthen the M6 check (weak today: m6 passes on exit 0 only — the Watch
   pattern of QA claiming "M6 met"): add a chip8-core test that loads `roms/7-beep.ch8`
   and asserts st becomes non-zero (Fx15) and dt/st decrement per frame; make
@@ -224,11 +238,17 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   half-blocks (▀ ▄ █ + space); the row-string render function is unit-testable.
 - [ ] 5.1b TUI wiring: `chip8-cli --tui` prints those rows to stdout using ANSI
   alternate-screen enter/exit; smoke: run danm8ku and see the screen.
-- [ ] 5.2 Raw keys without unsafe: set/restore the terminal via `stty` through
-  `std::process::Command`; map the 1234/QWER/ASDF/ZXCV rows to keypad 0-F; key-mapping
-  unit test.
-- [ ] 5.3 Play loop: ~60 Hz frame pacing, dt/st decrement per frame, per-frame
-  instruction budget, Esc (0x1b) exits cleanly (restore stty, exit 0).
+- [ ] 5.2a Raw terminal without unsafe: set/restore the terminal via `stty` through
+  `std::process::Command` (chip8-cli). Verify: `./verify.sh` OK; the terminal is not
+  left in raw mode after a run.
+- [ ] 5.2b Keypad mapping: map the 1234/QWER/ASDF/ZXCV rows to keypad 0-F;
+  key-mapping unit test. Verify: `cargo test` — the new mapping test passes.
+- [ ] 5.3a Play loop pacing: ~60 Hz frame pacing + per-frame instruction budget in the
+  TUI loop (chip8-cli/src/main.rs); the per-frame dt/st decrement already lands in 3.3
+  via `run_frame`, so nothing to add here. Verify: `./verify.sh` OK; a timed TUI smoke
+  run of danm8ku advances ~60 frames/s, not unbounded.
+- [ ] 5.3b Play loop exit: Esc (0x1b) exits cleanly — restore stty, exit 0
+  (chip8-cli/src/main.rs). Verify: Esc in `--tui` exits 0 and the terminal is restored.
 - [ ] 5.5 [ux] Tester plays danm8ku over SSH like a user: screen renders with half-blocks,
   keys respond, Esc exits cleanly with no garbled terminal; reports in NOTES.md.
 
