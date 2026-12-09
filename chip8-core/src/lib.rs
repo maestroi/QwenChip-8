@@ -254,6 +254,20 @@ impl Emulator {
                     }
                     self.v[0xF] = collision as u8;
                 }
+                0xE => {
+                    // E99E / ExA1 (Cowgod): skip the next instruction when the
+                    // key named by Vx is pressed (9E) / not pressed (A1).
+                    let x = ((op >> 8) & 0xF) as usize;
+                    let pressed = self.keys[self.v[x] as usize & 0xF];
+                    let skip = match op & 0xFF {
+                        0x9E => pressed,
+                        0xA1 => !pressed,
+                        _ => false,
+                    };
+                    if skip {
+                        self.pc = (self.pc + 2) & 0xFFF;
+                    }
+                }
                 _ => {}
             }
         }

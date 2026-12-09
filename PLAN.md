@@ -111,7 +111,9 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   then green; seed 0x1337; CHECKS.md += random-cxkk.)
 - [x] 2.7 `Bnnn` jump with `quirks.jump_offset` flag (PC+V0 vs PC+kk) + tests both modes.
   (Done: chip8-core/tests/bnnn.rs — 3 tests red first then green: VIP pc=NNN, quirk pc=(NNN+V0)&0xFFF incl. 0xFFF wrap; 0xB arm in lib.rs; CHECKS.md += bnnn-jump; ./verify.sh OK.)
-- [ ] 2.8 Key skip: `E99E` / `EA1` skip when key pressed / not + tests (set keys in test).
+- [x] 2.8 Key skip: `E99E` / `EA1` skip when key pressed / not + tests (set keys in test).
+  (Done: chip8-core/tests/key_skip.rs — 5 tests TDD, 3 skip cases red first then green;
+  0xE arm in lib.rs reads key number from Vx, masked &0xF; CHECKS.md += key-skip-e99e-ea1.)
 - [ ] 2.9 Timers and key wait: `FX07` read dt, `FX15` set dt/st, `FX18` sound timer,
   `FX0A` block until a key press and store it + tests.
 - [ ] 2.10 Memory ops: `FX1E` I+=Vx, `Fx29` I = font sprite for Vx, `FX33` BCD + tests.
