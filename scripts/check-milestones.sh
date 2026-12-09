@@ -22,14 +22,22 @@ nonblank() {
   [ "$n" -gt 0 ]
 }
 
-# Golden compare: byte-match against roms/ref/<name>.ppm.
-# Sets GOLDEN_NOTE; rc 0 = pass or SKIP (no golden yet), rc 1 = mismatch.
+# Golden compare: pixel-match % against roms/ref/<name>.ppm (3 RGB bytes per
+# pixel after the 13-byte P6 header), ratcheted by goldens.min (raise, never lower).
+# Sets GOLDEN_NOTE; rc 0 = pass or SKIP (no golden yet), rc 1 = below the ratchet.
 GOLDEN_NOTE=""
 golden() {
-  local g="roms/ref/$1.ppm"
+  local g="roms/ref/$1.ppm" match=0 gmin=100
   if [ ! -f "$g" ]; then GOLDEN_NOTE="golden SKIP ($g absent)"; return 0; fi
-  if cmp -s "$g" "$2"; then GOLDEN_NOTE="golden PASS ($g)"; return 0; fi
-  GOLDEN_NOTE="golden FAIL (differs from $g)"; return 1
+  match=$(paste <(tail -c +14 "$g" | od -An -v -tu1 -w3) \
+                <(tail -c +14 "$2" | od -An -v -tu1 -w3) \
+        | awk '{m += ($1==$4 && $2==$5 && $3==$6)} END {printf "%d", m*100/NR}')
+  [ -f goldens.min ] && gmin=$(cat goldens.min)
+  if [ "$match" -lt "$gmin" ]; then
+    GOLDEN_NOTE="golden FAIL (match ${match}% < goldens.min=$gmin)"
+    return 1
+  fi
+  GOLDEN_NOTE="golden PASS (match ${match}% >= goldens.min=$gmin)"
 }
 
 # Run the CLI headless on a rom; rc = cli exit code.

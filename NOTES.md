@@ -350,3 +350,28 @@ Note: Quirks::default() already had wrap=true (COSMAC VIP), so 1.8's draw.rs tes
 explicitly set wrap=false and still pass. No CHECKS.md entry: unit tests only, no
 ROM/reference compare added. Next: 1.12 golden frames (needs non-blank frames -> 2.6).
 - [qa] QA PASS — increment 1.9 draw wrap quirk; all NOTES.md claims match real output. | cargo test -p chip8-core --test wrap -> ok. 4 passed; 0 failed (x-wrap at 64, y-wrap at 32, VF collision on wrapped pixels, clip with wrap=false; non-vacuous asserts). | cargo test --workspace -> all targets ok, 0 failed (draw.rs clip tests still pass). | ./verify.sh -> "evidence: OK nonblank=0 >= evidence.min=0" / "verify: OK" (rc=0). bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8, exactly as claimed. | Diff b33442b is a real behavior change: clip breaks gated on !quirks.wrap, idx uses %64/%32; both modes tested, goal met. ACCEPTANCE.md milestones met by real output: M1, M6, M9 (M2-M5/M7-M8 deferred until 2.6 per NOTES).
+
+## Increment 1.12 — golden frames (done)
+
+1.12 was blocked on blank frames (LESSONS): the logo ROM needs 6xKK/Annn, landed first via
+TDD — chip8-core/tests/load_set_i.rs (red 3 failed -> green 3 passed; 2.6's Cxkk still
+outstanding). Frame verified 3 ways: independent Python sim (0 mismatches, 520 lit px),
+upstream Timendus suite picture chip-8-logo.png (0 mismatches at 12x scale), ROM sha256 ==
+upstream (37826618...). Golden copied to roms/ref/1-chip8-logo.ppm (git-ignored); golden()
+now reports pixel-match % ratcheted by goldens.min=100 (corrupted golden reads 99%, so the
+compare is non-vacuous). Dead end: first frame compare read the PPM at 1 byte/pixel but the
+CLI writes 3 RGB bytes/pixel — the "noise" render was my bug, not the emulator's.
+
+```
+$ cargo test -p chip8-core --test load_set_i  (before impl) -> 0 passed; 3 failed
+$ cargo test -p chip8-core --test load_set_i  (after impl)  -> ok. 3 passed; 0 failed
+$ cargo test --workspace -> all test targets ok, 0 failed
+$ ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=0" / "verify: OK"
+$ cmp /tmp/opencode/logo5.ppm /tmp/opencode/logo.ppm -> identical (--frames 5 == 60, stable)
+$ bash scripts/check-milestones.sh -> PASS M1, M2 "golden PASS (match 100% >= goldens.min=100)",
+  M3/M4 golden SKIP, M6, M9; 5 FAIL: M4 5-quirks blank, M5/M7 no scripted input, M8 TUI
+$ target/debug/chip8-cli --frames 60 --screenshot /tmp/golden-logo.ppm roms/1-chip8-logo.ch8 \
+    && cmp -s roms/ref/1-chip8-logo.ppm /tmp/golden-logo.ppm -> rc=0 (CHECKS.md golden-logo)
+```
+
+Next: 1.13 IBM golden — M3 now renders non-blank (SKIP until roms/ref/2-ibm-logo.ppm recorded).

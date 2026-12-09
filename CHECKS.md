@@ -12,3 +12,4 @@
 - **headless-cli**: `cargo test -p chip8-cli --test headless` (chip8-cli/tests/headless.rs: --frames/--screenshot exits 0 writing a 64x32 P6 PPM — exact 13-byte header + 6144 RGB bytes; missing rom exits nonzero)
 - **headless-logo-run**: `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8` (exit 0, 6157-byte PPM; frame stays blank until draw 1.8 lands; needs local roms/)
 - **evidence-ratchet**: `scripts/evidence.sh` (runs roms/1-chip8-logo.ch8 60 frames headless, saves frame.ppm + evidence.txt under .git/openloop-evidence/, exit 1 when non-blank pixel-byte count < evidence.min ratchet; needs local roms/)
+- **golden-logo**: `target/debug/chip8-cli --frames 60 --screenshot /tmp/golden-logo.ppm roms/1-chip8-logo.ch8 && cmp -s roms/ref/1-chip8-logo.ppm /tmp/golden-logo.ppm` (exit 0 = fresh run byte-matches the recorded golden roms/ref/1-chip8-logo.ppm; needs local roms/ and the golden)

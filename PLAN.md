@@ -61,7 +61,7 @@ and unit-tests; ROM checks run locally.
 - [x] 1.8 Draw `DxyN`: XOR sprite at (x,y) from I, set VF=1 on collision, clip at screen
   edges (no wrap yet). Test: sprite at corner clips; collision bit set.
 - [x] 1.9 Draw wrap quirk: `quirks.wrap` flag; wrap mode wraps rows/columns. Test both modes.
-- [ ] 1.12 Golden frames: after visual confirmation copy verified frames to
+- [x] 1.12 Golden frames: after visual confirmation copy verified frames to
   `roms/ref/<name>.ppm`; check_m2 compares pixel-match % and ratchets the minimum.
   Verify: checker reports M2 match %.
 - [ ] 1.13 M3: run `roms/2-ibm-logo.ch8` headless, visually confirm the three-bar IBM

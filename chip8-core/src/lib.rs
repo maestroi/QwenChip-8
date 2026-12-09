@@ -125,6 +125,8 @@ impl Emulator {
                     }
                     self.pc = op & 0x0FFF;
                 }
+                0x6 => self.v[((op >> 8) & 0xF) as usize] = (op & 0xFF) as u8, // 6xKK: Vx = KK
+                0xA => self.i = op & 0x0FFF,                                   // Annn: I = NNN
                 0xD => {
                     // DxyN (Cowgod): XOR the sprite at I onto the screen at
                     // (V[x], V[y]); VF=1 iff a pixel flips 1->0. Wrap mode
