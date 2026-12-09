@@ -1,14 +1,14 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
 CHIP-8 emulator in Rust: cargo workspace `chip8-core` (lib) + `chip8-cli` (bin), every Cargo.toml at 0.1.0; run 1 = git tag `run1-archive` (reference only).
-State: scaffold + core state + load_rom done (M1 PASS); no emulation yet — check-milestones.sh shows M2..M9 FAIL until each milestone's code lands; expected, not a regression.
+State: scaffold + core + load_rom + fontset + CLS done; M1 PASS, M2..M9 FAIL until emulation lands in 1.10 — expected, not a regression.
 
 ## Where things live
 - GOAL.md = constraints + evidence rule; PLAN.md = increments (checkboxes); ACCEPTANCE.md = M1–M9; TOOLS.md = toolchain/commands; CHECKS.md = ground-truth checks; NOTES.md = per-increment evidence log (history stays there); INTERVENTIONS.md = outside-the-loop changes.
 - verify.sh: build + test + clippy -D warnings + fmt --check; prints "verify: OK" when all pass.
 - scripts/check-milestones.sh: one function per M1..M9, runs the real ACCEPTANCE.md commands; exit 1 on any FAIL.
 - scripts/ci.sh: fresh `git clone` into mktemp → build + test + version check; called by .github/workflows/ci.yml.
-- chip8-core/src/lib.rs: Quirks (wrap, shift_vf_reset, load_store_inc_i, jump_offset) + Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, Default impls) + load_rom (≤3584 bytes, oversize rejected before copy); tests in chip8-core/tests/.
+- chip8-core/src/lib.rs: Quirks (wrap, shift_vf_reset, load_store_inc_i, jump_offset) + Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, Default impls) + load_rom (≤3584 bytes, oversize rejected before copy) + clear_display; tests in chip8-core/tests/.
 - chip8-cli/src/main.rs: bin, usage-only until increment 1.10 wires the ROM file into load_rom; integration tests in chip8-cli/tests/cli.rs.
 - roms/: Timendus 1-chip8-logo…7-beep (GPL-3.0), br8kout.ch8 + danm8ku.ch8 (CC0), LICENSES.md; goldens go in roms/ref/ (git-ignored, not created yet).
 
@@ -20,7 +20,6 @@ State: scaffold + core state + load_rom done (M1 PASS); no emulation yet — che
 
 ## Conventions
 - Evidence rule (GOAL.md): paste real command output into NOTES.md before marking an increment done; a colour count alone is never proof.
-- Before feature work, scripts/evidence.sh (M9) must run from verify.sh: save frame.ppm + evidence.txt into "$(git rev-parse --git-dir)/openloop-evidence/", ratchet evidence.min — raise it, never lower it.
 - TDD: add the test first; bin-only crates are integration-tested via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target needed.
 - Headless contract: `--frames N --screenshot out.ppm`; output is P6 PPM, 64x32, bright on black.
 - Scripted input: `--input keys.txt`, lines `frame key press|release`, key = [redacted] digit 0-f (parser lands in increment 3.1a).
