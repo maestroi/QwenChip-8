@@ -173,14 +173,14 @@ wired (3.1b) and its smoke test already proved `10 f press` leaves the 5-quirks 
 (312 lit px vs 316 menu px) — so there is no investigation increment: NOTES.md
 records both the diagnosis and the working script. Split into i1/i2:
 
-- [ ] 2.12c-i1 Key script file: create `roms/inputs/quirks.txt` (mkdir -p
+- [x] 2.12c-i1 Key script file: create `roms/inputs/quirks.txt` (mkdir -p
   roms/inputs if absent) containing exactly one line `10 f press` — key f pressed at
   frame 10, the script NOTES 3.1b already smoke-tested against `roms/5-quirks.ch8`.
   One new file, no code change; do NOT re-probe the ROM or re-derive the key — NOTES
   3.1b/2.12b record it. Verify: `cargo run --bin chip8-cli -- --frames 300
   --screenshot /tmp/opencode/quirks-i1.ppm --input roms/inputs/quirks.txt
   roms/5-quirks.ch8` exits 0 with no "invalid input" error (the parser accepts the
-  file end to end).
+  file end to end). (Done: file committed; run rc=0, 6157-byte PPM written; verify.sh OK.)
 - [ ] 2.12c-i2 Exit-menu proof: `cmp -s roms/ref/5-quirks.ppm
   /tmp/opencode/quirks-i1.ppm` must FAIL and the lit-px counts must differ (~312 vs
   316 per NOTES 3.1b); paste both real outputs into NOTES.md. Step 1 is done once the
