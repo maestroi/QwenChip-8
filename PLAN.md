@@ -201,7 +201,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   (Done: rc=0, 312 lit px — still the PLATFORM menu, byte-identical to the i1 300-frame
   screen; only diff vs golden = the 4-px menu cursor (erased by 'f', then waitKeyRelease
   blocks: script has no release event). Root cause + ii-b key plan in NOTES.md.)
-- [ ] 2.12c-ii-b1 Strengthen M4 quirks, step 2b-1 of 3 (split from the failed 2.12c-ii-b —
+- [x] 2.12c-ii-b1 Strengthen M4 quirks, step 2b-1 of 3 (split from the failed 2.12c-ii-b —
   NOTES.md records why: the session ran out of context, "the increment is too big for one
   session"; NOT a missing prerequisite — 3.1b's `--input` is wired and NOTES 2.12c-ii-a
   already records the diagnosis and the key plan, so there is no investigation increment).
@@ -216,7 +216,10 @@ records both the diagnosis and the working script. Split into i1/i2:
   non-black bytes, which appended jump events would break. One new file, no code change.
   Verify: `cargo run --bin chip8-cli -- --frames 300 --screenshot /tmp/opencode/quirks-iib.ppm
   --input roms/inputs/quirks-body.txt roms/5-quirks.ch8` exits 0 with no "invalid input"
-  (the parser accepts both lines); paste the rc into NOTES.md.
+  (the parser accepts both lines); paste the rc into NOTES.md. (Done: file committed
+  with exactly `10 1 press` + `11 1 release`; run rc=0, no "invalid input", 6157-byte
+  PPM; at 300 frames the screen is byte-identical to the menu golden — noted for
+  ii-b-2/b3, screen ID is ii-b-2's job. ./verify.sh OK.)
 - [ ] 2.12c-ii-b2 Strengthen M4 quirks, step 2b-2 of 3: one body run + screen
   identification. `cargo run -q --bin chip8-cli -- --frames 5000 --screenshot
   /tmp/opencode/quirks-body2.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`
