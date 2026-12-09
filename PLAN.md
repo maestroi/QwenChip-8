@@ -98,9 +98,11 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   to 0 when vf_reset. TDD: chip8-core/tests/shift_shr.rs, both modes red first then green.
   (Done: `shift_vf_reset` field already existed; wired the nibble-6 arm only — 4 tests in
   chip8-core/tests/shift_shr.rs, all 4 red first, then green; CHECKS.md += shift-shr-8xy6.)
-- [ ] 2.4b Shifts SHL `8xyE`: the nibble-0xE arm in `step()`'s `0x8` match in
+- [x] 2.4b Shifts SHL `8xyE`: the nibble-0xE arm in `step()`'s `0x8` match in
   chip8-core/src/lib.rs — VF = old MSB when !vf_reset, cleared to 0 when vf_reset (flag
   already landed in 2.4a). TDD: chip8-core/tests/shift_shl.rs, both modes red first then green.
+  (Done: 4 tests in chip8-core/tests/shift_shl.rs, all 4 red first, then green; CHECKS.md
+  += shift-shl-8xyE.)
 - [ ] 2.5 `8xy7` SUBN + test.
 - [ ] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
   tests (bounded, deterministic seed).

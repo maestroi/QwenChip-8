@@ -19,3 +19,4 @@
 - **arith-8xy4**: `cargo test -p chip8-core --test arith` (chip8-core/tests/arith.rs: 8xy4 Vx+=Vy with 8-bit wrap and VF=carry (1 iff sum>0xFF, VF-as-operand overwritten by carry), unknown 8xy* nibbles ignored — Cowgod spec; 7xKK covered by add-imm bullet)
 - **logic-8xy123**: `cargo test -p chip8-core --test logic` (chip8-core/tests/logic.rs: 8xy1 Vx&=Vy, 8xy2 Vx|=Vy, 8xy3 Vx^=Vy, pc +2 — Cowgod spec; VF untouched by this family)
 - **shift-shr-8xy6**: `cargo test -p chip8-core --test shift_shr` (chip8-core/tests/shift_shr.rs: 8xy6 Vx>>=1 with VF=old LSB (quirk off) or 0 (quirks.shift_vf_reset on), pc +2 — Cowgod spec)
+- **shift-shl-8xyE**: `cargo test -p chip8-core --test shift_shl` (chip8-core/tests/shift_shl.rs: 8xyE Vx<<=1 with VF=old MSB (quirk off) or 0 (quirks.shift_vf_reset on), pc +2 — Cowgod spec)

@@ -168,7 +168,14 @@ impl Emulator {
                             self.v[x] >>= 1;
                             self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { lsb };
                         }
-                        _ => {} // 8xy0/5/7/E unimplemented until 2.4b/2.5, ignored
+                        0xE => {
+                            // 8xyE (Cowgod): Vx <<= 1; VF = old MSB, or 0 with
+                            // the shift_vf_reset quirk.
+                            let msb = self.v[x] >> 7;
+                            self.v[x] <<= 1;
+                            self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { msb };
+                        }
+                        _ => {} // 8xy0/5/7 unimplemented until 2.5, ignored
                     }
                 }
                 0x7 => {
