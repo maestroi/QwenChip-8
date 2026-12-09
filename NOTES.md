@@ -438,3 +438,10 @@ Learned / dead ends:
   fixture data itself is independently verified.
 
 Next: 1.14 [ux] tester run on both logo ROMs; then 2.x opcodes (Cxkk pending).
+
+- [ux] 1.14 tester run (evidence: .git/openloop-evidence/ux-logo-{60,10,5}.ppm, ux-ibm-{60,3}.ppm; measured by stdlib
+  PPM reader, not eyeballed): start `cargo build --workspace` ok. Step1 `chip8-cli --frames 60 --screenshot
+  ux-logo-60.ppm roms/1-chip8-logo.ch8` -> exit 0, 6157B, colours=2 (black/white), lit=520/2048. Steps2-3 same ROM
+  --frames 10 / 5 -> changed_px=0/2048 vs step1 (static, stable). Steps4-5 `roms/2-ibm-logo.ch8` --frames 60 / 3 ->
+  exit 0, lit=230/2048, changed_px=0. ASCII render: logo = CHIP-8 glyph rows 1-6/9-23/26-30, ibm = three striped-bar
+  letters rows 8-22 — not blank, not noise; cmp vs roms/ref/ goldens rc=0 both. Verdict: M2 met, M3 met; no fixes.

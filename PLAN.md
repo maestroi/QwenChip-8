@@ -67,10 +67,11 @@ and unit-tests; ROM checks run locally.
 - [x] 1.13 M3: run `roms/2-ibm-logo.ch8` headless, visually confirm the three-bar IBM
   letters, record golden, wire into checker. (Needed `7xKK` — landed via TDD in
   chip8-core/tests/add_imm.rs; golden roms/ref/2-ibm-logo.ppm; M3 PASS match 100%.)
-- [ ] 1.14 [ux] Tester runs `--frames 60 --screenshot` on `roms/1-chip8-logo.ch8` and
+- [x] 1.14 [ux] Tester runs `--frames 60 --screenshot` on `roms/1-chip8-logo.ch8` and
   `roms/2-ibm-logo.ch8`, opens both PPMs, confirms they show the CHIP-8 logo and the IBM
   bars (not blank, not noise), writes a short report to NOTES.md; any deviation becomes
-  a fix increment.
+  a fix increment. (Done: M2/M3 met — exit 0, 520/230 lit px, 2 colours, stable across
+  frame counts, byte-identical to roms/ref/ goldens; ASCII shapes confirmed; no fixes.)
 
 ## Phase 2 — full opcode set, suite passes (M4)
 
