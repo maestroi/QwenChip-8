@@ -1,19 +1,18 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
-CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0. State after 2.6: PASS M1/M2/M3/M4/M6/M9; M4/M6 are weak (non-blank/exit-0 criteria only — unproven until 2.12a/b goldens).
-Expected FAILs (4): M5 + M7×2 need roms/inputs/*.txt (3.x/4.x), M8 needs the TUI (Phase 5) — parked behind Phase 2, do not start them. Next per DIRECTION.md: 2.7 Bnnn → 2.8–2.11 → 2.12a goldens. One opcode family per increment — a combined two-opcode increment timed out once (old 2.4 → split 2.4a/2.4b).
-step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/9xy0/Annn/CxKK/0xD; Bnnn, Ex9E/ExA1, Fxxx still ignored (never panic). All four Quirks fields exist; only wrap (0xD) and shift_vf_reset (8xy6/8xyE) are wired — 2.7/2.11 wire match arms, not fields.
+CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0. State after 2.8: PASS M1/M2/M3/M4/M6/M9; M4/M6 are weak (non-blank/exit-0 only — M4 goldens still SKIP until 2.12a). Expected FAILs (4): M5 + M7×2 need roms/inputs/*.txt, M8 needs the TUI — parked behind Phase 2, do not start them. Next per PLAN/DIRECTION: 2.9 timers (FX07/FX0A/FX15/FX18) → 2.10 FX1E/FX29/FX33 → 2.11 FX55/FX65 → 2.12a goldens (roms/ref/3-corax+.ppm + 4-flags.ppm) → 2.12b 5-quirks. One opcode family per increment — a combined two-family increment timed out once (2.4 → split 2.4a/2.4b).
+step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/9xy0/Annn/Bnnn/CxKK/0xD/E99E/ExA1; Fxxx still ignored (unknown opcodes never panic). Quirks: wrap (0xD), shift_vf_reset (8xy6/8xyE), jump_offset (Bnnn) wired; load_store_inc_i unwired until 2.11.
 
 ## Where things live
 - Docs: GOAL.md (constraints+evidence rule), PLAN.md (increments), ACCEPTANCE.md (M1–M9), TOOLS.md, CHECKS.md (ground-truth checks), NOTES.md (evidence log), DIRECTION.md (focus).
-- verify.sh = build+test+clippy -D warnings+fmt+evidence → "verify: OK"; scripts/check-milestones.sh = one function per M1..M9, exit 1 on any FAIL; scripts/ci.sh = fresh-clone build/test/version; scripts/evidence.sh ratchets evidence.min=1560 (520 lit px × 3 RGB bytes) and goldens.min=100 — both raise-only; evidence writes .git/openloop-evidence/.
+- verify.sh = build+test+clippy -D warnings+fmt+evidence → "verify: OK"; scripts/check-milestones.sh = one function per M1..M9, exit 1 on any FAIL, golden() ratchets goldens.min=100; scripts/evidence.sh ratchets evidence.min=1560 (520 lit px × 3 RGB bytes) — both raise-only; evidence writes .git/openloop-evidence/; scripts/ci.sh = fresh-clone build/test/version=0.1.0.
 - chip8-core/src/lib.rs: Quirks (Default = COSMAC VIP: wrap on, rest off), Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, Default impl), RNG_SEED=0x1337, load_rom (≤3584B, oversize rejected pre-copy), clear_display, step, run_frame, OPS_PER_FRAME=10.
-- chip8-core/tests/: one integration file per opcode family (add_imm, arith, cls, control_flow, draw, fontset, initial_state, load_rom, load_set_i, logic, random, shift_shl, shift_shr, skip_family, subn, wiring, wrap); chip8-cli/tests/: cli.rs, headless.rs.
+- chip8-core/tests/: one integration file per opcode family (add_imm, arith, bnnn, cls, control_flow, draw, fontset, initial_state, key_skip, load_rom, load_set_i, logic, random, shift_shl, shift_shr, skip_family, subn, wiring, wrap); chip8-cli/tests/: cli.rs, headless.rs.
 - chip8-cli/src/main.rs: arg parse + headless --frames/--screenshot → PPM; --tui (Phase 5) and --input (Phase 3) stubs exit 1. Goldens → roms/ref/ (git-ignored); roms/inputs/ is NOT git-ignored.
 
 ## Commands that work
 - ./verify.sh → "verify: OK"; cargo build|test|clippy --workspace; cargo fmt --all before verifying.
-- ./scripts/check-milestones.sh → PASS M1/M2/M3/M4/M6/M9 + exactly the 4 parked FAILs (M5, M7×2, M8); bash scripts/ci.sh → fresh-clone OK.
+- ./scripts/check-milestones.sh → PASS M1/M2/M3/M4/M6/M9 + exactly the 4 parked FAILs (M5, M7×2, M8), exit 1; bash scripts/ci.sh → fresh-clone OK.
 - cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8 → exit 0, 6157-byte PPM; cmp -s roms/ref/1-chip8-logo.ppm /tmp/out.ppm (same for 2-ibm-logo.ch8; CHECKS.md golden-logo/golden-ibm).
 
 ## Conventions
@@ -30,8 +29,9 @@ step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/
 - Never commit *.ch8 (git rm --cached keeps them on disk); target/ and roms/ref/ are git-ignored.
 - Don't assert memory all-zero: fontset writes 0x050..0x0A0 (initial_state.rs excludes that region).
 - Operand-before-overwrite: when y==F the operand is VF — read carry/borrow/LSB/MSB before assigning v[x] (8xy4, 8xy7, shifts); 8xy1/2/3 never touch VF; skip = pc += 2 after the normal fetch advance.
+- Key ops read the key number from Vx (masked &0xF), not the register index — ExA1 first consulted keys[x] and went red for the wrong reason (2.8).
 - A test that passes before the implementation is not a red test: 2.6's determinism check passed pre-impl (both RNGs read 0) — make the red case fail for a real reason.
-- Check existing Quirks fields before adding one: shift_vf_reset already existed, 2.4a only wired a match arm despite PLAN wording.
+- Check existing Quirks fields and their real semantics before wiring: jump_offset is NNN+V0 (SCHIP), not PC+kk — the PLAN wording (echoed in the lib.rs comment) misleads; the FX55/FX65 field is load_store_inc_i, which PLAN calls "increment_i".
 - M5/M7 liveness compares two runs with cmp; needs real frame counts once roms/inputs/ lands (3.x).
 - No bash test harness: verify bash scripts by running them and pasting real output into NOTES.md.
 - clippy -D warnings: impl Default next to every new(); a one-arm match fires single_match; rustfmt splits single-line asserts — cargo fmt --all before verify.
