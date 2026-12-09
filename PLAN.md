@@ -13,7 +13,7 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 - [x] 1. Add `target/` to `.gitignore` — that one line only; HINTS.md §1 (human ruling) forbids ignoring `roms/`, so the old verify's `roms/x.ch8` check is dropped. Verify: `git check-ignore -q target && echo ok`.
 - [x] 2. Create `NOTES.md`: template listing M1–M5 with empty evidence sections (real output gets pasted per increment below).
-- [ ] 3. Scaffold the cargo workspace: root `Cargo.toml` (workspace, version `0.1.0`), `chip8-core/src/lib.rs` (`Chip8::new()`: 4096-byte memory, PC starts at 0x200) + one unit test. Verify: `./verify.sh` exits 0.
+- [x] 3. Scaffold the cargo workspace: root `Cargo.toml` (workspace, version `0.1.0`), `chip8-core/src/lib.rs` (`Chip8::new()`: 4096-byte memory, PC starts at 0x200) + one unit test. Verify: `./verify.sh` exits 0.
 - [ ] 3a. Add `chip8-cli` to the workspace: `chip8-cli/src/main.rs` stub + one arg-parse unit test. Verify: `./verify.sh` exits 0. → **M1 check turns green.**
 - [ ] 4. `[devops]` CI: `.github/workflows/ci.yml` clones the repo fresh and runs `./verify.sh` on push/PR. Verify: workflow file committed.
 - [ ] 4a. `chip8-cli --version` prints `0.1.0`. Verify: `cargo run --bin chip8-cli -- --version` prints `0.1.0`.
