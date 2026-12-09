@@ -311,3 +311,4 @@ $ bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8 (uncha
 Dead end: first attempt put 00EE inside `if op == 0x00E0` — 00EE != 00E0 so it fell to the
 match's `_ => {}` and was ignored (return test stayed red, pc=0x302); fixed with a separate
 `else if op == 0x00EE` arm. Next: 1.8 draw DxyN to make frames non-blank.
+- [qa] QA PASS — increment 1.7 (control flow 1NNN/2NNN/00EE), all NOTES.md claims match real output. | cargo test -p chip8-core --test control_flow -> 3 passed; 0 failed (asserts pc/sp/stack per Cowgod, non-vacuous). | ./verify.sh -> build/test/clippy/fmt/evidence all pass, "verify: OK" (rc=0). | bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8, exactly as claimed (frames blank until 1.8). | Diff 3635953 confirms real behavior change: 00EE pops sp/pc, 1NNN sets pc=NNN, 2NNN pushes next-instr addr then jumps, with sp bounds guards.
