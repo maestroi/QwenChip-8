@@ -246,3 +246,4 @@ $ bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (expected, no emu
 Notes: rustfmt split the single-line asserts in the test (LESSONS gotcha again) — ran
 `cargo fmt --all` before verifying. Opcode decode for 00E0 lands with the instruction
 loop in 1.7+. Dead ends: none.
+- [qa] QA PASS — increment 1.6 CLS 00E0 (commit c1333de). | ./verify.sh -> "verify: OK", exit 0 (as claimed). | cargo test -p chip8-core --test cls -> clear_display_empties_every_pixel ... ok, 1 passed (as claimed). | bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (as claimed; no emulation until 1.10). | Goal met: Emulator::clear_display() blanks all 64*32 display pixels; test sets 3 pixels, asserts non-blank precondition, then asserts all blank — real behaviour change, not a vacuous check. Opcode decode 00E0 deferred to 1.7 as stated in NOTES.md.
