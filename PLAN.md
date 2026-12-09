@@ -72,6 +72,13 @@ and unit-tests; ROM checks run locally.
   bars (not blank, not noise), writes a short report to NOTES.md; any deviation becomes
   a fix increment. (Done: M2/M3 met — exit 0, 520/230 lit px, 2 colours, stable across
   frame counts, byte-identical to roms/ref/ goldens; ASCII shapes confirmed; no fixes.)
+- [ ] 1.15 Evidence ratchet floor (do BEFORE Phase 2 feature work; GOAL evidence rule
+  "raise, never lower"): `evidence.min` is still 0, so `scripts/evidence.sh` passes on any
+  non-blank frame — a vacuous ratchet while opcode work is about to touch every ROM path.
+  Raise it to the proven logo floor: 1560 non-blank bytes (520 lit px x 3, verified against
+  roms/ref/1-chip8-logo.ppm in 1.12/1.14). Verify: `scripts/evidence.sh` exits 0, and a
+  one-off deliberately blank frame makes it exit 1 (paste both real outputs). 6.1 later
+  upgrades the metric to golden pixel-match %.
 
 ## Phase 2 — full opcode set, suite passes (M4)
 
