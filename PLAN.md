@@ -39,7 +39,7 @@ and unit-tests; ROM checks run locally.
   the test (no roms/ needed).
 - [x] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
   Test first/last glyph bytes.
-- [ ] 1.6 CLS `00E0`: clear display. Test.
+- [x] 1.6 CLS `00E0`: clear display. Test.
 - [ ] 1.7 Control flow: `1nnn` jump, `2nnn` call, `00EE` return. Tests (call/return pops pc).
 - [ ] 1.8 Draw `DxyN`: XOR sprite at (x,y) from I, set VF=1 on collision, clip at screen
   edges (no wrap yet). Test: sprite at corner clips; collision bit set.

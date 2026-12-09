@@ -225,3 +225,24 @@ Notes: font bytes from the Cowgod spec font table (MSB = top row); '0' = F0 90 9
 0x050, 'F' at 0x09B..0x09F. Had to relax initial_state.rs's all-zero-memory assert to
 exclude the font region — expected since 1.5 deliberately writes memory. Dead ends: none.
 - [qa] QA PASS — increment 1.5 fontset (commit 86dba5f). | ./verify.sh -> "verify: OK", exit 0 (as claimed). | cargo test -p chip8-core --test fontset -> 2 passed: fontset_all_glyphs_present, fontset_first_and_last_glyph (as claimed). | bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (as claimed; no emulation until 1.10). | Goal met: FONT (16x5 Cowgod table, verified glyph-by-glyph vs spec) copied into memory[0x050..0x0A0] in new(); tests assert real bytes ('0','F','5','A'), boundary zeros at 0x04F/0x0A0; initial_state.rs relaxation still asserts everything outside 0x050..0x0A0 is zero.
+
+## Increment 1.6 — CLS 00E0 (done)
+
+TDD: chip8-core/tests/cls.rs written first, failed (E0599: no method `clear_display`),
+then added `Emulator::clear_display()` in lib.rs. Real output:
+
+```
+$ cargo test -p chip8-core --test cls   (before impl)
+error[E0599]: no method named `clear_display` found for struct `Emulator`
+
+$ cargo test -p chip8-core --test cls   (after impl)
+test clear_display_empties_every_pixel ... ok
+test result: ok. 1 passed; 0 failed
+
+$ ./verify.sh -> verify: OK
+$ bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (expected, no emulation until 1.10)
+```
+
+Notes: rustfmt split the single-line asserts in the test (LESSONS gotcha again) — ran
+`cargo fmt --all` before verifying. Opcode decode for 00E0 lands with the instruction
+loop in 1.7+. Dead ends: none.

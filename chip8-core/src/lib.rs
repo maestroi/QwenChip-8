@@ -89,6 +89,11 @@ impl Emulator {
         emu
     }
 
+    /// CLS (opcode 00E0): clear the display (Cowgod spec).
+    pub fn clear_display(&mut self) {
+        self.display = [false; 64 * 32];
+    }
+
     /// Load a ROM (headerless, per CHIP-8 convention) at 0x200 and start it
     /// there. Max size is the documented 3.5K (4096 - 512); a rejected ROM
     /// leaves the emulator untouched.
