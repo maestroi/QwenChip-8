@@ -26,3 +26,4 @@
 - **bnnn-jump**: `cargo test -p chip8-core --test bnnn` (chip8-core/tests/bnnn.rs: Bnnn jump to NNN (COSMAC VIP default, V0 ignored) or to NNN+V0 with quirks.jump_offset (SCHIP), 0xFFF wrap in offset mode — Cowgod/SCHIP semantics)
 - **key-skip-e99e-ea1**: `cargo test -p chip8-core --test key_skip` (chip8-core/tests/key_skip.rs: E99E skip when the key named by Vx is pressed, ExA1 skip when not pressed, key number read from Vx (not register index), pc +2/+4 — Cowgod spec; other 0Exx ignored)
 - **timers-fx07-fx15-fx18-fx0a**: `cargo test -p chip8-core --test timers` (chip8-core/tests/timers.rs: FX07 Vx=dt, FX15 dt=Vx and st=Vx, FX18 st=Vx with dt untouched, FX0A retries (pc rewound, nothing stored) while no key is down and stores the lowest pressed key number in Vx once one is — Cowgod spec)
+- **mem-fx1e**: `cargo test -p chip8-core --test mem_fx1e` (chip8-core/tests/mem_fx1e.rs: FX1E I+=Vx using the register named by the nibble, masked &0xFFF, pc +2 — Cowgod spec)

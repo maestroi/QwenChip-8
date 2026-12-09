@@ -118,11 +118,13 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   `FX0A` block until a key press and store it + tests. (Done: chip8-core/tests/timers.rs —
   5 tests TDD, all 5 red first then green; 0xF arm in lib.rs, FX0A rewinds pc to retry
   when no key is down; CHECKS.md += timers-fx07-fx15-fx18-fx0a; ./verify.sh OK.)
-- [ ] 2.10a Memory ops `FX1E` (split from the too-large 2.10 — NOTES.md records the
+- [x] 2.10a Memory ops `FX1E` (split from the too-large 2.10 — NOTES.md records the
   failure): add the nibble-0xE arm `I += Vx` (masked `& 0xFFF`) to the 0xF match in
   `step()` in chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx1e.rs red first
   (I unchanged), then green. One edit + one test file — the 0xF arm and `i`/memory
   already exist (2.9/1.3); no web lookup needed, semantics are in the codebase patterns.
+  (Done: 3 tests in chip8-core/tests/mem_fx1e.rs, all 3 red first then green; CHECKS.md
+  += mem-fx1e.)
 - [ ] 2.10b Memory ops `Fx29`: add the nibble-0x9 arm `I = 0x050 + Vx * 5` (fontset at
   0x050..0x0A0, 5 bytes per glyph, per 1.5) to the 0xF match in `step()` in
   chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx29.rs red first, then green.
