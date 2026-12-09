@@ -181,11 +181,13 @@ records both the diagnosis and the working script. Split into i1/i2:
   --screenshot /tmp/opencode/quirks-i1.ppm --input roms/inputs/quirks.txt
   roms/5-quirks.ch8` exits 0 with no "invalid input" error (the parser accepts the
   file end to end). (Done: file committed; run rc=0, 6157-byte PPM written; verify.sh OK.)
-- [ ] 2.12c-i2 Exit-menu proof: `cmp -s roms/ref/5-quirks.ppm
+- [x] 2.12c-i2 Exit-menu proof: `cmp -s roms/ref/5-quirks.ppm
   /tmp/opencode/quirks-i1.ppm` must FAIL and the lit-px counts must differ (~312 vs
   316 per NOTES 3.1b); paste both real outputs into NOTES.md. Step 1 is done once the
   run demonstrably left the menu — the result screen is 2.12c-ii's job; never
-  re-claim M4 quirks on the menu golden alone.
+  re-claim M4 quirks on the menu golden alone. (Done: cmp fails at byte 2144,
+  lit_px 312 vs 316 — outputs in NOTES.md; CHECKS.md += quirks-exit-menu with the
+  exact 936-non-black-byte pin, seen failing rc=1 on `10 1 press`.)
 - [ ] 2.12c-ii Strengthen M4 quirks, step 2 of 3: run the body to its result screen
   and assert the per-quirk OK lines with no FAIL text (compare to the suite's
   quirks.png reference). If the body still halts on a non-result screen (2.12b's probe
