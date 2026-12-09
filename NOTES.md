@@ -98,3 +98,65 @@ $ cargo metadata --format-version 1 --no-deps | grep -o '"version":"0.1.0"' | so
 Learned: rustfmt wanted multi-line assert! in tests — ran `cargo fmt --all` before verify passed.
 Dead end: none; bin-only crate is integration-testable via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target needed.
 - [qa] QA PASS — increment 1.1 workspace scaffold (205155f). All NOTES.md claims reproduced. | cargo test --workspace -> "test result: ok. 2 passed; 0 failed" (cli.rs integration test). | cargo build --workspace -> exit 0; target/debug/chip8-cli exists (4.6MB binary); --help prints usage, exit 0. | ./scripts/check-milestones.sh -> "PASS M1 ...", "FAIL M2 ..." (M2 correctly unmet, no emulation yet). | ./verify.sh -> "verify: OK" (build + clippy -D warnings + fmt --check all pass); cargo metadata -> 2 crates at 0.1.0. | Goal met: root Cargo.toml [workspace] members chip8-core + chip8-cli; ACCEPTANCE M1 met by real output.
+
+## Increment 1.2 — [devops] CI + fresh clone + versioning
+
+Added (pipeline/versioning plumbing only — no source, tests or verify.sh touched; nothing pushed, no tag created):
+- `scripts/ci.sh`: fresh `git clone` into a mktemp dir → `cargo build --workspace` +
+  `cargo test --workspace` + `cargo metadata` check that every package version = 0.1.0.
+  Comment in-script: roms/ is git-ignored (GOAL rule), so CI builds/tests only; ROM checks run locally.
+- `.github/workflows/ci.yml`: on push + pull_request — checkout, cache cargo registry + target/
+  (keyed on Cargo.lock), `./verify.sh`, `bash scripts/ci.sh`, `cargo build --release --workspace`.
+- `README.md`: fresh-clone build/run instructions (requirements, build, test, `--help` run, verify).
+- `CHANGELOG.md`: 0.1.0 entry (unreleased). Manifest version was already 0.1.0 (increment 1.1) — unchanged,
+  now enforced by scripts/ci.sh.
+- Suggested tag: `v0.1.0` (suggested only — NOT created, nothing pushed; tag at 49b9850 when released).
+
+Real output — `bash scripts/ci.sh` (PLAN 1.2 verify command; exit 0):
+
+```
+== fresh clone (committed state; roms/ git-ignored -> build/test only) ==
+clone of 49b9850
+== build ==
+   Compiling chip8-core v0.1.0 (/tmp/tmp.3RGsjcvo6c/clone/chip8-core)
+   Compiling chip8-cli v0.1.0 (/tmp/tmp.3RGsjcvo6c/clone/chip8-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+== test ==
+     Running tests/cli.rs (target/debug/build/chip8-cli/96844095dbaf49f6/out/cli-96844095dbaf49f6)
+
+running 2 tests
+test no_args_prints_usage_and_fails ... ok
+test help_prints_usage_and_exits_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[other targets: 0 tests each, all ok]
+
+== version (want 0.1.0) ==
+      2 "version":"0.1.0"
+ci: OK - fresh clone builds, tests pass, all packages at 0.1.0
+ci exit=0
+```
+
+Real output — README fresh-clone proof (`git clone . $(mktemp -d)` → /tmp/tmp.28UHuCL8MN/QwenChip-8,
+commit 49b9850, following README.md alone; identical repeated test blocks omitted):
+
+```
+--- roms/ in clone ---
+LICENSES.md                      # .ch8 files git-ignored: none in a fresh clone
+== cargo build --workspace ==
+   Compiling chip8-cli v0.1.0 (/tmp/tmp.28UHuCL8MN/QwenChip-8/chip8-cli)
+   Compiling chip8-core v0.1.0 (/tmp/tmp.28UHuCL8MN/QwenChip-8/chip8-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+== cargo test --workspace ==
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo run --bin chip8-cli -- --help ==
+usage: chip8-cli [--tui] [--input KEYS.txt] [--frames N --screenshot OUT.ppm] ROM.ch8
+headless: --frames N --screenshot writes a 64x32 P6 PPM; --tui plays in the terminal.
+help exit=0
+== ./verify.sh ==
+verify: OK
+verify exit=0
+```
+
+Playbook checks: `./verify.sh` → "verify: OK" (exit 0). `./scripts/check-milestones.sh` →
+M1 PASS; M2..M9 FAIL (expected: no emulation until increment 1.10, per LESSONS.md).

@@ -27,7 +27,7 @@ and unit-tests; ROM checks run locally.
   `chip8-core`, `chip8-cli`, `version = "0.1.0"`, edition 2021; empty
   `chip8-core/src/lib.rs`; `chip8-cli/src/main.rs` parses args and prints usage.
   Verify: `cargo build --workspace` exits 0, `target/debug/chip8-cli` exists, M1 PASS.
-- [ ] 1.2 [devops] CI + fresh clone + versioning: add `scripts/ci.sh` (fresh
+- [x] 1.2 [devops] CI + fresh clone + versioning: add `scripts/ci.sh` (fresh
   `git clone` into a temp dir → `cargo build --workspace` + `cargo test --workspace` +
   `cargo metadata` version check = 0.1.0) and `.github/workflows/ci.yml` calling it;
   comment that roms/ is git-ignored so CI builds/tests only. Verify: `bash scripts/ci.sh`
