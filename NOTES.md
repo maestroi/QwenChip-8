@@ -293,3 +293,21 @@ $ ./verify.sh -> "== evidence == evidence: OK nonblank=0 >= evidence.min=0" / "v
 $ bash scripts/check-milestones.sh -> PASS M9 (evidence.sh exit 0, ratchet ok); M1+M6 PASS, rest FAIL as before
 ```
 - [qa] QA PASS — increment 1.11 (M9 evidence skeleton), all claims match real output. | ./verify.sh -> "== evidence == evidence: OK nonblank=0 >= evidence.min=0" / "verify: OK" rc=0 | ./scripts/evidence.sh -> "evidence: OK nonblank=0 >= evidence.min=0" rc=0; .git/openloop-evidence/ has evidence.txt + frame.ppm (6157 bytes); evidence.min=0 (restored) | ratchet non-vacuous: real pixel-byte count n=0, so min=1 -> FAIL per `[ n -lt min ]` branch (reproduced without editing repo file) | bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL (M2-M5/M7-M8 blank frames/input/TUI, deferred to 1.7/1.8 as NOTES states) | M9 met: evidence.sh writes frame.ppm+evidence.txt under .git/openloop-evidence/, fails if worse than evidence.min, real output pasted in NOTES.md. Caveat: nonblank=0 (frames blank until draw 1.8) — skeleton is honest, min=0 ratchet only protects once raised.
+
+## Increment 1.7 — control flow 1nnn/2nnn/00EE (done)
+
+TDD: chip8-core/tests/control_flow.rs written first (Cowgod expectations: 1NNN pc=NNN;
+2NNN pushes next-instr addr then jumps; 00EE pops). Red run: 3 failed (opcodes ignored).
+Implemented in step(): else-if 00EE pops sp/pc; match on op>>12 for 0x1/0x2; sp bounds
+guarded so step() never panics. Real output:
+
+```
+$ cargo test -p chip8-core --test control_flow        (before impl) -> 0 passed; 3 failed
+$ cargo test -p chip8-core --test control_flow        (after impl)  -> ok. 3 passed; 0 failed
+$ ./verify.sh -> "== clippy/fmt/evidence == ... verify: OK" (rc=0)
+$ bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8 (unchanged; frames blank until draw 1.8)
+```
+
+Dead end: first attempt put 00EE inside `if op == 0x00E0` — 00EE != 00E0 so it fell to the
+match's `_ => {}` and was ignored (return test stayed red, pc=0x302); fixed with a separate
+`else if op == 0x00EE` arm. Next: 1.8 draw DxyN to make frames non-blank.

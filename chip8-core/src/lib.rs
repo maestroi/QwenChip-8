@@ -99,15 +99,34 @@ impl Emulator {
 
     /// Fetch-decode-execute one instruction: read the big-endian opcode at pc,
     /// advance pc by 2 (wrapping at 0xFFF), then dispatch. Unknown opcodes are
-    /// ignored, never panic; more families land in 1.7/1.8 and phase 2.
+    /// ignored, never panic; more families land in 1.8 and phase 2.
     pub fn step(&mut self) {
         let hi = self.memory[self.pc as usize];
         let lo = self.memory[(self.pc + 1) as usize & 0xFFF];
         self.pc = (self.pc + 2) & 0xFFF;
         let op = u16::from_be_bytes([hi, lo]);
-        // Unknown opcodes ignored; more families land in 1.7/1.8 and phase 2.
+        // Unknown opcodes ignored; draw lands in 1.8, the rest in phase 2.
         if op == 0x00E0 {
             self.clear_display();
+        } else if op == 0x00EE {
+            // 00EE (Cowgod): return from subroutine — pop the stack into pc.
+            if self.sp > 0 {
+                self.sp -= 1;
+                self.pc = self.stack[self.sp];
+            }
+        } else {
+            match op >> 12 {
+                0x1 => self.pc = op & 0x0FFF, // 1NNN: jump to NNN
+                0x2 => {
+                    // 2NNN: push the next instruction's address, then jump.
+                    if self.sp < self.stack.len() {
+                        self.stack[self.sp] = self.pc;
+                        self.sp += 1;
+                    }
+                    self.pc = op & 0x0FFF;
+                }
+                _ => {}
+            }
         }
     }
 
