@@ -71,3 +71,4 @@ Learned / notes:
   goldens in roms/ref/ are git-ignored. .ch8 files stay on disk (rm --cached only).
 - No TDD test file: git-hygiene change, no source code touched; repo has no bash test
   harness, so the git ls-files/check-ignore/verify.sh outputs above are the verification.
+- [qa] QA PASS — increment 0.2 ROM hygiene (eca319c/d517b06). | ./verify.sh -> "verify: no Cargo.toml yet - bootstrap state, nothing to build or test", exit=0 (as claimed). | git ls-files roms/ -> only roms/LICENSES.md; git ls-files | grep -c .ch8 -> 0; at 2c49c7f 9 .ch8 files were tracked, so rm --cached genuinely changed tracking; all 9 .ch8 still on disk (ls roms/); git status clean. | git check-ignore -v -> .gitignore:17 roms/*.ch8, :18 roms/ref/, :20 target/ all match (claim reproduced); GOAL's "roms git-ignored, never commit" discrepancy fixed. | ACCEPTANCE.md M1-M9 all still unmet (bootstrap, no code) — none claimed by this increment.
