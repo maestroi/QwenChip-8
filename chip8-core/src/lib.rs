@@ -3,6 +3,9 @@
 /// Instructions per frame (PLAN.md frame semantics; start at 10).
 pub const OPS_PER_FRAME: usize = 10;
 
+/// Fixed seed for the CxKK xorshift32 RNG (PLAN 2.6: deterministic runs).
+const RNG_SEED: u32 = 0x1337;
+
 /// Configurable quirk flags; defaults = original COSMAC VIP behaviour.
 /// Increment 2.12b (roms/5-quirks.ch8) decides the final configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,6 +45,8 @@ pub struct Emulator {
     pub keys: [bool; 16],
     pub sound: bool,
     pub quirks: Quirks,
+    /// xorshift32 state for CxKK (Marsaglia 2003); seeded from RNG_SEED.
+    rng: u32,
 }
 
 impl Default for Emulator {
@@ -87,6 +92,7 @@ impl Emulator {
             keys: [false; 16],
             sound: false,
             quirks: Quirks::default(),
+            rng: RNG_SEED,
         };
         emu.memory[0x050..0x0A0].copy_from_slice(&Self::FONT);
         emu
@@ -199,6 +205,17 @@ impl Emulator {
                     }
                 }
                 0xA => self.i = op & 0x0FFF, // Annn: I = NNN
+                0xC => {
+                    // CxKK (Cowgod): Vx = random & KK. RNG = xorshift32 state
+                    // (Marsaglia 2003), fixed seed so runs are reproducible.
+                    let x = ((op >> 8) & 0xF) as usize;
+                    let mut s = self.rng;
+                    s ^= s << 13;
+                    s ^= s >> 17;
+                    s ^= s << 5;
+                    self.rng = s;
+                    self.v[x] = (s & u32::from(op & 0xFF)) as u8;
+                }
                 0xD => {
                     // DxyN (Cowgod): XOR the sprite at I onto the screen at
                     // (V[x], V[y]); VF=1 iff a pixel flips 1->0. Wrap mode

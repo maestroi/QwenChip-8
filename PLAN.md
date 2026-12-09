@@ -105,8 +105,10 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   += shift-shl-8xyE.)
 - [x] 2.5 `8xy7` SUBN + test. (Done: chip8-core/tests/subn.rs, 4 tests TDD — 3 failed
   first, then passed; CHECKS.md += subn-8xy7; ./verify.sh OK.)
-- [ ] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
-  tests (bounded, deterministic seed).
+- [x] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
+  tests (bounded, deterministic seed). (Done: 6xKK/Annn already landed in 1.12 with
+  tests in load_set_i.rs; CxKK TDD via chip8-core/tests/random.rs — 2 tests red first,
+  then green; seed 0x1337; CHECKS.md += random-cxkk.)
 - [ ] 2.7 `Bnnn` jump with `quirks.jump_offset` flag (PC+V0 vs PC+kk) + tests both modes.
 - [ ] 2.8 Key skip: `E99E` / `EA1` skip when key pressed / not + tests (set keys in test).
 - [ ] 2.9 Timers and key wait: `FX07` read dt, `FX15` set dt/st, `FX18` sound timer,
