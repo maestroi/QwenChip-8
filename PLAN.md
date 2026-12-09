@@ -40,19 +40,27 @@ and unit-tests; ROM checks run locally.
 - [x] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
   Test first/last glyph bytes.
 - [x] 1.6 CLS `00E0`: clear display. Test.
-- [ ] 1.7 Control flow: `1nnn` jump, `2nnn` call, `00EE` return. Tests (call/return pops pc).
-- [ ] 1.8 Draw `DxyN`: XOR sprite at (x,y) from I, set VF=1 on collision, clip at screen
-  edges (no wrap yet). Test: sprite at corner clips; collision bit set.
-- [ ] 1.9 Draw wrap quirk: `quirks.wrap` flag; wrap mode wraps rows/columns. Test both modes.
-- [ ] 1.10 CLI headless (M2 core): `--frames N --screenshot out.ppm <rom>`; loop runs N
-  frames, writes 64x32 P6 PPM (bright on black), exits 0. Verify:
+- [ ] 1.6a Wire end to end (root cause of every ROM FAIL in check-milestones.sh:
+  `chip8-cli` is a usage stub, `chip8-core` has no instruction loop): add
+  fetch-decode-execute to `chip8-core/src/lib.rs` — `step()` decodes/executes one
+  instruction (unknown opcodes ignored, never panic), `run_frame()` runs
+  OPS_PER_FRAME instructions; add the headless runner to `chip8-cli/src/main.rs` —
+  `--frames N --screenshot OUT.ppm <rom>` loads the ROM, runs N frames, writes a
+  64x32 P6 PPM (bright on black), exits 0. (Merges old 1.10.) Verify:
   `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8`
-  exits 0 with a non-blank 64x32 file; paste output.
-- [ ] 1.11 Evidence skeleton (M9 start — GOAL rule: before further feature work):
+  exits 0 writing the PPM (blank until 1.8 draw lands; M2 PASSes once frames are
+  non-blank); paste output.
+- [ ] 1.11 Evidence skeleton (M9 start — GOAL rule: before further feature work;
+  moved above 1.7-1.9 because evidence.sh must exist before feature work, and now
+  that 1.6a gives it a runnable program):
   `scripts/evidence.sh` runs the logo ROM headless, saves `frame.ppm` + `evidence.txt`
   under `$(git rev-parse --git-dir)/openloop-evidence/`, compares non-blank pixel count
   to `evidence.min` (ratchet: raise, never lower); verify.sh already calls it. Verify:
   `scripts/evidence.sh` exits 0; paste real output into NOTES.md.
+- [ ] 1.7 Control flow: `1nnn` jump, `2nnn` call, `00EE` return. Tests (call/return pops pc).
+- [ ] 1.8 Draw `DxyN`: XOR sprite at (x,y) from I, set VF=1 on collision, clip at screen
+  edges (no wrap yet). Test: sprite at corner clips; collision bit set.
+- [ ] 1.9 Draw wrap quirk: `quirks.wrap` flag; wrap mode wraps rows/columns. Test both modes.
 - [ ] 1.12 Golden frames: after visual confirmation copy verified frames to
   `roms/ref/<name>.ppm`; check_m2 compares pixel-match % and ratchets the minimum.
   Verify: checker reports M2 match %.
