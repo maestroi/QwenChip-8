@@ -7,7 +7,8 @@ images; verify.sh exists, exits 0 "no Cargo.toml yet". [known]
   flags, quirks, keypad, beep. Community CHIP-8 test ROMs, each renders an
   "all pass" screen. Listed by GOAL.md; files not in the repo. [known]
 - Game ROM: one freely licensed CHIP-8 game from the CHIP-8 Archive — a
-  Space-Invaders-style shooter or Snake. Which ROM: not chosen. [known]
+  Space-Invaders-style shooter or Snake. Ruled: `roms/danm8ku.ch8` (CC0
+  bullet-hell shooter, committed; `br8kout.ch8` fallback). [known]
 - `roms/LICENSES.md`, `keys.txt` scripted input (frame + key press/release),
   `scripts/evidence.sh` + `evidence.min` ratchet, golden frames: required by
   GOAL.md, none exist yet. No .nes ROMs anywhere; CHIP-8 only. [known]
@@ -30,9 +31,11 @@ images; verify.sh exists, exits 0 "no Cargo.toml yet". [known]
 5. Headless: `chip8-cli --frames N --screenshot out.ppm` exits 0, writes frame.
    Check: exit 0 + out.ppm exists, 64x32 PPM.
 ## (3) Ground truth outside the code
-- ROMs must be downloaded into `roms/` (git-ignored); absent now (verified by
-  `ls`). CHIP-8 ROMs are raw programs, no header — `xxd -l 16` shows instruction
-  bytes only, cannot identify a ROM. [known]
+- ROMs are committed in `roms/` on purpose (HINTS.md §1 human ruling; do NOT
+  gitignore): the six Timendus test ROMs (GPL-3.0) plus games `br8kout.ch8`
+  and `danm8ku.ch8` (CC0), sources in `roms/LICENSES.md`; M3 game ruled as
+  `danm8ku`. CHIP-8 ROMs are raw programs, no header — `xxd -l 16` shows
+  instruction bytes only, cannot identify a ROM. [known]
 - Timendus suite: github.com/Timendus/chip8-test-suite. [from memory]
 - Golden frames: git-dir/openloop-evidence/ (frame.ppm, evidence.txt); no
   reference images exist yet. [known]

@@ -14,6 +14,8 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 - [x] 1. Add `target/` to `.gitignore` — that one line only; HINTS.md §1 (human ruling) forbids ignoring `roms/`, so the old verify's `roms/x.ch8` check is dropped. Verify: `git check-ignore -q target && echo ok`.
 - [x] 2. Create `NOTES.md`: template listing M1–M5 with empty evidence sections (real output gets pasted per increment below).
 - [x] 3. Scaffold the cargo workspace: root `Cargo.toml` (workspace, version `0.1.0`), `chip8-core/src/lib.rs` (`Chip8::new()`: 4096-byte memory, PC starts at 0x200) + one unit test. Verify: `./verify.sh` exits 0.
+End-to-end wiring order (no real ROM can run until this chain lands; do these before any Phase 1 opcode work): 3a (`chip8-cli/src/main.rs`) → 5 (`tests/fixtures/draw.ch8`) → 6 + 6a (PPM read/write + `--compare` in `chip8-core`) → 7 (`chip8-cli --frames 60 --screenshot out.ppm tests/fixtures/draw.ch8` integration test) → 8 + 8a (`scripts/evidence.sh` + ratchet, wired into `verify.sh`). Proof of the whole chain: `./verify.sh` exits 0 and `bash scripts/evidence.sh` exits 0 printing SKIP lines for M2–M4.
+
 - [ ] 3a. Add `chip8-cli` to the workspace: `chip8-cli/src/main.rs` stub + one arg-parse unit test. Verify: `./verify.sh` exits 0. → **M1 check turns green.**
 - [ ] 4. `[devops]` CI: `.github/workflows/ci.yml` clones the repo fresh and runs `./verify.sh` on push/PR. Verify: workflow file committed.
 - [ ] 4a. `chip8-cli --version` prints `0.1.0`. Verify: `cargo run --bin chip8-cli -- --version` prints `0.1.0`.
@@ -62,7 +64,7 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 ## Phase 3 — Test ROMs (M2)
 
-- [ ] 31. Download the six Timendus chip8-test-suite ROMs (IBM logo, corax+ opcodes, flags, quirks, keypad, beep) into `roms/`; record each source + licence in `roms/LICENSES.md`. Verify: `ls roms/`, LICENSES.md entries complete.
+- [x] 31. (Landed by the committed repo — HINTS.md §1: ROMs are committed on purpose, do not re-download or gitignore.) The six Timendus chip8-test-suite ROMs are in `roms/` (1-chip8-logo … 7-beep), GPL-3.0, sources + licences recorded in `roms/LICENSES.md`. Verify passed: `ls roms/` lists them; LICENSES.md entries complete.
 - [ ] 32. Record reference frames: run each test ROM headless, visually confirm its documented "all pass" screen (ACCEPTANCE.md descriptions), save `roms/ref/<name>.ppm` once; ratchet starts here. Verify: six reference files exist; `evidence.sh` M2 no longer SKIPs.
 - [ ] 33. IBM logo ROM passes: run `evidence.sh` for it; fix any failing opcode with its own unit test; ratchet to 100% match. Verify: paste real evidence output into NOTES.md.
 - [ ] 34. corax+ opcodes ROM passes (same loop: run → fix failing opcode with a test → ratchet).
@@ -74,7 +76,7 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 ## Phase 4 — Game (M3)
 
-- [ ] 40. Choose and download one freely licensed game (Space-Invaders-style shooter or Snake) from the CHIP-8 Archive into `roms/`; record source + licence in `roms/LICENSES.md`.
+- [x] 40. (Landed by the committed repo — HINTS.md §1.) Games already in `roms/`: `br8kout.ch8`, `danm8ku.ch8` (CC0, from the CHIP-8 Archive via JohnEarnest/chip8Archive; sources in `roms/LICENSES.md`). Lead ruling: `danm8ku` (bullet-hell shooter) is the M3 game — the closest freely licensed shooter already committed; `br8kout` is the fallback if its scripted play misbehaves. GOAL's "Space Invaders-style or Snake" is satisfied by the committed shooter per HINTS precedence; no download needed.
 - [ ] 41. Title screen: run headless, assert non-blank and matching the expected description (title text, invader rows mid-screen / ship near bottom, or snake + score); record golden frame, raise ratchet. Verify: paste evidence output.
 - [ ] 42. Scripted play: write `keys.txt` (moves + a shot), run with `--input`; gameplay frame ≠ title frame, non-blank, matches golden. Verify: `evidence.sh` M3 green; paste output.
 - [ ] 43. `[ux]` Tester: run the game headless with scripted input, confirm the frame visibly changed and looks like the game, report.
