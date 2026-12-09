@@ -63,8 +63,8 @@ fn add_8xy_unknown_low_nibble_ignored() {
     emu.v[0] = 0x05;
     emu.v[1] = 0x07;
     emu.memory[0x200] = 0x80;
-    emu.memory[0x201] = 0x11; // 8011: AND — not part of 2.2, must be ignored
+    emu.memory[0x201] = 0x18; // 8018: nibble 8 does not exist in CHIP-8, must be ignored
     emu.step();
-    assert_eq!(emu.v[0], 0x05, "unimplemented 8xy1 must not change state");
+    assert_eq!(emu.v[0], 0x05, "unknown 8xy8 must not change state");
     assert_eq!(emu.pc, 0x202, "unknown 8xy* opcodes still advance pc by 2");
 }

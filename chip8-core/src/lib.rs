@@ -158,9 +158,18 @@ impl Emulator {
                     let x = ((op >> 8) & 0xF) as usize;
                     let y = ((op >> 4) & 0xF) as usize;
                     match op & 0xF {
-                        1 => self.v[x] &= self.v[y], // 8xy1: Vx &= Vy
-                        2 => self.v[x] |= self.v[y], // 8xy2: Vx |= Vy
+                        0 => self.v[x] = self.v[y],  // 8xy0: Vx = Vy
+                        1 => self.v[x] |= self.v[y], // 8xy1: Vx |= Vy
+                        2 => self.v[x] &= self.v[y], // 8xy2: Vx &= Vy
                         3 => self.v[x] ^= self.v[y], // 8xy3: Vx ^= Vy
+                        5 => {
+                            // 8xy5 (Cowgod): Vx -= Vy; VF = 1 if no borrow
+                            // (Vx >= Vy). Flag read before Vx is overwritten
+                            // so x==F/y==F is exact.
+                            let no_borrow = (self.v[x] >= self.v[y]) as u8;
+                            self.v[x] = self.v[x].wrapping_sub(self.v[y]);
+                            self.v[0xF] = no_borrow;
+                        }
                         4 => {
                             // 8xy4 (Cowgod): Vx += Vy; VF = carry (1 iff sum > 0xFF).
                             let sum = u16::from(self.v[x]) + u16::from(self.v[y]);
@@ -188,7 +197,7 @@ impl Emulator {
                             self.v[x] <<= 1;
                             self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { msb };
                         }
-                        _ => {} // 8xy0/5 unimplemented, ignored
+                        _ => {} // nibbles 8-D do not exist in CHIP-8
                     }
                 }
                 0x7 => {

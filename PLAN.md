@@ -139,9 +139,15 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 - [x] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
   or not) + tests both modes. (Done: chip8-core/tests/mem_fx55_fx65.rs — 4 tests TDD, all 4
   red first then green; 0x55|0x65 arm in lib.rs; CHECKS.md += mem-fx55-fx65; ./verify.sh OK.)
-- [ ] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually
+- [x] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually
   confirm the suite's documented pass screens (no failure text); record goldens in
   `roms/ref/`; wire pixel-match into the checker; paste output into NOTES.md.
+  (Done: goldens roms/ref/3-corax+.ppm + 4-flags.ppm at 5000 frames, stable 1000..6000,
+  byte-match the suite's pass screens — corax+ all-25-checkmarks, flags HAPPY/CARRY/OTHER;
+  M4 golden PASS 100% both. Root causes found + fixed via TDD: 8xy1/8xy2 were swapped
+  (Cowgod: 8xy1=OR, 8xy2=AND — logic.rs tests had encoded the swap), 8xy0 and 8xy5 were
+  unimplemented (corax+/flags use `v0 := REG` everywhere). CHECKS.md += mov-8xy0,
+  sub-8xy5, golden-corax, golden-flags; logic-8xy123 bullet corrected.)
 - [ ] 2.12b M4 quirks: `roms/5-quirks.ch8` decides the `Quirks` configuration — run it,
   set the defaults so it passes; confirm its pass screen, record the golden, wire
   pixel-match into the checker; paste output into NOTES.md.
