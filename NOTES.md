@@ -42,4 +42,4 @@ Learned / notes:
   emit (noted as a shortcut in the script).
 - M5/M7 liveness uses two runs (fewer vs more frames) compared with `cmp`; will
   need real frame counts once the input files land in increment 3.x.
-- Dead end: none; first run already behaved as planned.
+- Dead end: none; first run already behaved as planned.- [qa] QA PASS — increment 0.1 (ce7926c): scripts/check-milestones.sh checker for M1..M9. | ./verify.sh -> "no Cargo.toml yet - bootstrap state", exit=0 (as claimed). | ./scripts/check-milestones.sh -> 9 FAIL lines (M1..M9) + "9 milestone(s) FAIL", exit=1; byte-identical to NOTES.md evidence, correct for bootstrap state (no false PASS). | nonblank() self-check on synthetic PPMs -> "blank: correctly rejected" / "drawn: correctly accepted" (claim reproduced). | CHECKS.md line 3 lists scripts/check-milestones.sh as a ground-truth check (claim true); script is executable.
