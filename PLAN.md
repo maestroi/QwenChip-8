@@ -35,7 +35,7 @@ and unit-tests; ROM checks run locally.
 - [x] 1.3 chip8-core state: `Emulator::new()` — memory `[u8;4096]`, display
   `[bool;64*32]`, `v [u8;16]`, `i`, `pc = 0x200`, stack/sp, `dt`, `st`, `keys [bool;16]`,
   sound flag, `Quirks` defaults. One unit test asserting initial state. Verify: cargo test.
-- [ ] 1.4 `load_rom`: read file into memory, pc = 0x200. Test with bytes written inside
+- [x] 1.4 `load_rom`: read file into memory, pc = 0x200. Test with bytes written inside
   the test (no roms/ needed).
 - [ ] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
   Test first/last glyph bytes.

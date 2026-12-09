@@ -183,3 +183,24 @@ COSMAC VIP behaviour (wrap on, no shift-VF-reset, no I-increment, jump uses kk) 
 (5-quirks.ch8) decides the final config. Added `impl Default for Emulator` to keep
 clippy `new_without_default` quiet. Dead ends: none.
 - [qa] ./verify.sh -> "verify: OK", exit 0 (build, test, clippy -D warnings, fmt all pass) | cargo test -p chip8-core --test initial_state -> 2 passed: initial_state_matches_spec, quirks_defaults_are_original_vip_behaviour (non-vacuous: asserts pc=0x200, zeroed memory/display, COSMAC VIP quirk defaults) | bash scripts/check-milestones.sh -> "PASS M1", 11 FAILs M2..M9, exit 1 — exactly as claimed (no emulation until 1.10) | Goal check: Emulator::new() in chip8-core/src/lib.rs has memory [u8;4096], display [bool;64*32], pc=0x200, Default impl — matches increment 1.3 goal; ACCEPTANCE.md M1 met, M2-M9 not claimed for this increment.
+
+## Increment 1.4 — load_rom (done)
+
+TDD: chip8-core/tests/load_rom.rs written first, failed to compile (no load_rom method),
+then implemented in chip8-core/src/lib.rs. Real output:
+
+```
+$ cargo test -p chip8-core --test load_rom
+running 3 tests
+test load_rom_max_size_ok ... ok
+test load_rom_rejects_oversize ... ok
+test load_rom_copies_bytes_and_sets_pc ... ok
+test result: ok. 3 passed; 0 failed
+
+$ ./verify.sh  -> verify: OK
+$ ./scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (expected, no emulation until 1.10)
+```
+
+Notes: ROM loads at 0x200 with pc=0x200 per the CHIP-8 spec (Cowgod); max size 3584
+(4K-512), oversize rejected before any copy so state stays untouched. The CLI will read
+the file and call this in 1.10. Dead ends: none.
