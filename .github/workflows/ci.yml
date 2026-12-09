@@ -1,0 +1,32 @@
+name: CI
+
+# roms/ is git-ignored (GOAL rule), so CI builds, unit-tests and lints only;
+# ROM checks (--frames/--screenshot) run locally where the ROMs exist.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache cargo registry and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Verify (build, test, clippy -D warnings, fmt)
+        run: ./verify.sh
+
+      - name: Fresh-clone proof (build, test, version 0.1.0)
+        run: bash scripts/ci.sh
+
+      - name: Release binaries
+        run: cargo build --release --workspace
