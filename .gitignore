@@ -18,3 +18,5 @@ roms/*.ch8
 roms/ref/
 # openloop: cargo build output
 target/
+# openloop: stray debug dumps at repo root
+/test.ppm
