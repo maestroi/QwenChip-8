@@ -149,13 +149,19 @@ impl Emulator {
                 }
                 0x6 => self.v[((op >> 8) & 0xF) as usize] = (op & 0xFF) as u8, // 6xKK: Vx = KK
                 0x8 => {
-                    // 8xy4 (Cowgod): Vx += Vy; VF = carry (1 iff sum > 0xFF).
                     let x = ((op >> 8) & 0xF) as usize;
                     let y = ((op >> 4) & 0xF) as usize;
-                    if op & 0xF == 4 {
-                        let sum = u16::from(self.v[x]) + u16::from(self.v[y]);
-                        self.v[x] = sum as u8;
-                        self.v[0xF] = (sum > 0xFF) as u8;
+                    match op & 0xF {
+                        1 => self.v[x] &= self.v[y], // 8xy1: Vx &= Vy
+                        2 => self.v[x] |= self.v[y], // 8xy2: Vx |= Vy
+                        3 => self.v[x] ^= self.v[y], // 8xy3: Vx ^= Vy
+                        4 => {
+                            // 8xy4 (Cowgod): Vx += Vy; VF = carry (1 iff sum > 0xFF).
+                            let sum = u16::from(self.v[x]) + u16::from(self.v[y]);
+                            self.v[x] = sum as u8;
+                            self.v[0xF] = (sum > 0xFF) as u8;
+                        }
+                        _ => {} // 8xy0/5/6/7/E unimplemented until 2.4/2.5, ignored
                     }
                 }
                 0x7 => {

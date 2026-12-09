@@ -90,7 +90,8 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 - [x] 2.2 Arithmetic: `7xkk`, `8xy4` (VF carry) + tests. (Done: 7xKK already landed in
   1.13 with tests in add_imm.rs; 8xy4 TDD via chip8-core/tests/arith.rs — 3 carry tests
   failed first, then passed; ./verify.sh OK.)
-- [ ] 2.3 Logic: `8xy1` AND, `8xy2` OR, `8xy3` XOR + tests.
+- [x] 2.3 Logic: `8xy1` AND, `8xy2` OR, `8xy3` XOR + tests. (Done: chip8-core/tests/logic.rs,
+  4 tests TDD — 3 logic tests failed first, then passed; ./verify.sh OK.)
 - [ ] 2.4 Shifts: `8xy6` SHR, `8xyE` SHL with `quirks.vf_reset` flag (VF keeps/clears
   LSB) + tests for both modes.
 - [ ] 2.5 `8xy7` SUBN + test.
