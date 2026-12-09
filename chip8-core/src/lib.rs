@@ -289,7 +289,8 @@ impl Emulator {
                         }
                         0x18 => self.st = self.v[x], // FX18: sound timer = Vx
                         0x1E => self.i = (self.i + self.v[x] as u16) & 0xFFF, // FX1E: I += Vx
-                        _ => {}                      // other Fxxx ignored until phase 2 lands them
+                        0x29 => self.i = 0x050 + self.v[x] as u16 * 5, // FX29: I = font sprite for Vx
+                        _ => {} // other Fxxx ignored until phase 2 lands them
                     }
                 }
                 _ => {}

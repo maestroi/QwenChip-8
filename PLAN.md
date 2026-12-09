@@ -125,10 +125,11 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   already exist (2.9/1.3); no web lookup needed, semantics are in the codebase patterns.
   (Done: 3 tests in chip8-core/tests/mem_fx1e.rs, all 3 red first then green; CHECKS.md
   += mem-fx1e.)
-- [ ] 2.10b Memory ops `Fx29`: add the nibble-0x9 arm `I = 0x050 + Vx * 5` (fontset at
+- [x] 2.10b Memory ops `Fx29`: add the nibble-0x9 arm `I = 0x050 + Vx * 5` (fontset at
   0x050..0x0A0, 5 bytes per glyph, per 1.5) to the 0xF match in `step()` in
   chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx29.rs red first, then green.
-  One edit + one test file.
+  One edit + one test file. (Done: 3 tests in chip8-core/tests/mem_fx29.rs, all 3 red
+  first then green; CHECKS.md += mem-fx29; ./verify.sh OK.)
 - [ ] 2.10c Memory ops `FX33` BCD: add the nibble-0x3 arm writing the hundreds/tens/ones
   of Vx into memory[I], memory[I+1], memory[I+2] to the 0xF match in `step()` in
   chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx33.rs red first
