@@ -82,19 +82,21 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 - [ ] 2.10 Memory ops: `FX1E` I+=Vx, `Fx29` I = font sprite for Vx, `FX33` BCD + tests.
 - [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
   or not) + tests both modes.
-- [ ] 2.12 M4 run: `--frames` on `roms/3-corax+.ch8`, `roms/4-flags.ch8`,
-  `roms/5-quirks.ch8`; visually confirm the suite's documented pass screens (no failure
-  text); record goldens in `roms/ref/`; the 5-quirks result decides the `Quirks`
-  configuration — set defaults so it passes; wire pixel-match into the checker; paste
-  output into NOTES.md.
+- [ ] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually
+  confirm the suite's documented pass screens (no failure text); record goldens in
+  `roms/ref/`; wire pixel-match into the checker; paste output into NOTES.md.
+- [ ] 2.12b M4 quirks: `roms/5-quirks.ch8` decides the `Quirks` configuration — run it,
+  set the defaults so it passes; confirm its pass screen, record the golden, wire
+  pixel-match into the checker; paste output into NOTES.md.
 - [ ] 2.13 [ux] Tester runs each of `roms/1..5` headless, compares frames against the
   golden/pass screens, confirms no failure text appears, reports in NOTES.md.
 
 ## Phase 3 — keypad and beep (M5, M6)
 
-- [ ] 3.1 Scripted input: `chip8-cli --input keys.txt`, lines `frame key press|release`
-  (key = hex digit 0-f); parser unit test with a fixture; emulator applies press/release
-  at the right frame.
+- [ ] 3.1a Scripted input parser: lines `frame key press|release` (key = hex digit 0-f)
+  for `--input keys.txt`; parser unit test with a fixture.
+- [ ] 3.1b Apply scripted input: `chip8-cli --input keys.txt`; the emulator applies
+  press/release at the right frame.
 - [ ] 3.2 M5 keypad: write `roms/inputs/keypad.txt` pressing all 16 keys spaced across
   frames; run `roms/6-keypad.ch8` with it; checker asserts the final frame matches the
   golden pass screen AND frames change between press groups (liveness); paste output.
@@ -110,23 +112,26 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 - [ ] 4.2 Br8kout liveness: write `roms/inputs/br8kout.txt` (A/D paddle presses across
   frames); the frame after scripted input differs from the title frame and is non-blank;
   record gameplay golden; checker asserts differs + match.
-- [ ] 4.3 Danm8ku: same two steps (title golden; scripted input; frame differs).
+- [ ] 4.3a Danm8ku title: same steps as 4.1 — run `roms/danm8ku.ch8` 60 frames headless →
+  non-blank title frame; record golden; checker pixel-match.
+- [ ] 4.3b Danm8ku liveness: same steps as 4.2 — write `roms/inputs/danm8ku.txt` (key
+  presses across frames); the frame after scripted input differs from the title frame and
+  is non-blank; record gameplay golden; checker asserts differs + match.
 - [ ] 4.4 [ux] Tester opens the br8kout/danm8ku goldens and runs the scripted commands,
   confirms bricks/paddle/bullets are visible and the gameplay frame differs, reports in
   NOTES.md.
 
 ## Phase 5 — terminal play (M8)
 
-- [ ] 5.1 TUI render: `--tui` draws 64x32 with unicode half-blocks (▀ ▄ █ + space) to
-  stdout using ANSI alternate-screen enter/exit; smoke: run danm8ku and see the screen.
-  Row-string render function is unit-testable.
+- [ ] 5.1a TUI render function: draw the 64x32 display to row strings with unicode
+  half-blocks (▀ ▄ █ + space); the row-string render function is unit-testable.
+- [ ] 5.1b TUI wiring: `chip8-cli --tui` prints those rows to stdout using ANSI
+  alternate-screen enter/exit; smoke: run danm8ku and see the screen.
 - [ ] 5.2 Raw keys without unsafe: set/restore the terminal via `stty` through
   `std::process::Command`; map the 1234/QWER/ASDF/ZXCV rows to keypad 0-F; key-mapping
   unit test.
 - [ ] 5.3 Play loop: ~60 Hz frame pacing, dt/st decrement per frame, per-frame
   instruction budget, Esc (0x1b) exits cleanly (restore stty, exit 0).
-- [ ] 5.4 SSH check: run `chip8-cli --tui roms/danm8ku.ch8` over ssh (or a pty), confirm
-  render, keys, clean Esc; paste output into NOTES.md.
 - [ ] 5.5 [ux] Tester plays danm8ku over SSH like a user: screen renders with half-blocks,
   keys respond, Esc exits cleanly with no garbled terminal; reports in NOTES.md.
 
