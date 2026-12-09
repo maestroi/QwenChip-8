@@ -1,0 +1,145 @@
+# PLAN.md — CHIP-8 emulator in Rust (chip8-core + chip8-cli)
+
+How to work this plan: every `- [ ]` is one focused change a small model can finish in
+~10 minutes — one file or one failing test, never a subsystem. After each increment run
+the stated verify command, then `scripts/check-milestones.sh` and `./verify.sh`, and
+paste the real output into NOTES.md (GOAL evidence rule: no checkbox is done on claim
+alone). M1–M9 refer to ACCEPTANCE.md. Golden frames live in `roms/ref/` (git-ignored).
+Frame semantics: one frame = `OPS_PER_FRAME` instructions (start at 10; tune only if
+suite timing fails). ROMs are git-ignored, so a fresh clone has no `roms/` — CI builds
+and unit-tests; ROM checks run locally.
+
+## Phase 0 — measure before building
+
+- [ ] 0.1 Checker for every milestone: add `scripts/check-milestones.sh` with one
+  function per M1..M9 running the real ACCEPTANCE.md command (`cargo build --workspace`;
+  `--frames N --screenshot` per ROM; frame-differs assertions; TUI smoke; `evidence.sh`
+  + `evidence.min` compare), printing PASS/FAIL(+reason) per milestone and exiting 1 if
+  any fail. Golden comparisons report SKIP until `roms/ref/` exists. Verify: run it —
+  expect all FAIL (no code yet); paste output into NOTES.md.
+- [ ] 0.2 ROM hygiene (fixes the GOAL/.gitignore discrepancy): add `roms/*.ch8` to
+  `.gitignore` and `git rm --cached roms/*.ch8`, keeping `roms/LICENSES.md` tracked.
+  Verify: `git ls-files roms/` lists only LICENSES.md.
+
+## Phase 1 — workspace, CI, headless pixels (M1, M2, M3)
+
+- [ ] 1.1 Workspace scaffold (M1): root `Cargo.toml` `[workspace]` with members
+  `chip8-core`, `chip8-cli`, `version = "0.1.0"`, edition 2021; empty
+  `chip8-core/src/lib.rs`; `chip8-cli/src/main.rs` parses args and prints usage.
+  Verify: `cargo build --workspace` exits 0, `target/debug/chip8-cli` exists, M1 PASS.
+- [ ] 1.2 [devops] CI + fresh clone + versioning: add `scripts/ci.sh` (fresh
+  `git clone` into a temp dir → `cargo build --workspace` + `cargo test --workspace` +
+  `cargo metadata` version check = 0.1.0) and `.github/workflows/ci.yml` calling it;
+  comment that roms/ is git-ignored so CI builds/tests only. Verify: `bash scripts/ci.sh`
+  passes from a clean clone.
+- [ ] 1.3 chip8-core state: `Emulator::new()` — memory `[u8;4096]`, display
+  `[bool;64*32]`, `v [u8;16]`, `i`, `pc = 0x200`, stack/sp, `dt`, `st`, `keys [bool;16]`,
+  sound flag, `Quirks` defaults. One unit test asserting initial state. Verify: cargo test.
+- [ ] 1.4 `load_rom`: read file into memory, pc = 0x200. Test with bytes written inside
+  the test (no roms/ needed).
+- [ ] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
+  Test first/last glyph bytes.
+- [ ] 1.6 CLS `00E0`: clear display. Test.
+- [ ] 1.7 Control flow: `1nnn` jump, `2nnn` call, `00EE` return. Tests (call/return pops pc).
+- [ ] 1.8 Draw `DxyN`: XOR sprite at (x,y) from I, set VF=1 on collision, clip at screen
+  edges (no wrap yet). Test: sprite at corner clips; collision bit set.
+- [ ] 1.9 Draw wrap quirk: `quirks.wrap` flag; wrap mode wraps rows/columns. Test both modes.
+- [ ] 1.10 CLI headless (M2 core): `--frames N --screenshot out.ppm <rom>`; loop runs N
+  frames, writes 64x32 P6 PPM (bright on black), exits 0. Verify:
+  `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8`
+  exits 0 with a non-blank 64x32 file; paste output.
+- [ ] 1.11 Evidence skeleton (M9 start — GOAL rule: before further feature work):
+  `scripts/evidence.sh` runs the logo ROM headless, saves `frame.ppm` + `evidence.txt`
+  under `$(git rev-parse --git-dir)/openloop-evidence/`, compares non-blank pixel count
+  to `evidence.min` (ratchet: raise, never lower); verify.sh already calls it. Verify:
+  `scripts/evidence.sh` exits 0; paste real output into NOTES.md.
+- [ ] 1.12 Golden frames: after visual confirmation copy verified frames to
+  `roms/ref/<name>.ppm`; check_m2 compares pixel-match % and ratchets the minimum.
+  Verify: checker reports M2 match %.
+- [ ] 1.13 M3: run `roms/2-ibm-logo.ch8` headless, visually confirm the three-bar IBM
+  letters, record golden, wire into checker.
+- [ ] 1.14 [ux] Tester runs `--frames 60 --screenshot` on `roms/1-chip8-logo.ch8` and
+  `roms/2-ibm-logo.ch8`, opens both PPMs, confirms they show the CHIP-8 logo and the IBM
+  bars (not blank, not noise), writes a short report to NOTES.md; any deviation becomes
+  a fix increment.
+
+## Phase 2 — full opcode set, suite passes (M4)
+
+Each increment = one opcode family + unit tests, Timendus suite defaults.
+
+- [ ] 2.1 Skip family: `3xkk`, `4xkk`, `5xy0`, `9xy0` + tests.
+- [ ] 2.2 Arithmetic: `7xkk`, `8xy4` (VF carry) + tests.
+- [ ] 2.3 Logic: `8xy1` AND, `8xy2` OR, `8xy3` XOR + tests.
+- [ ] 2.4 Shifts: `8xy6` SHR, `8xyE` SHL with `quirks.vf_reset` flag (VF keeps/clears
+  LSB) + tests for both modes.
+- [ ] 2.5 `8xy7` SUBN + test.
+- [ ] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
+  tests (bounded, deterministic seed).
+- [ ] 2.7 `Bnnn` jump with `quirks.jump_offset` flag (PC+V0 vs PC+kk) + tests both modes.
+- [ ] 2.8 Key skip: `E99E` / `EA1` skip when key pressed / not + tests (set keys in test).
+- [ ] 2.9 Timers and key wait: `FX07` read dt, `FX15` set dt/st, `FX18` sound timer,
+  `FX0A` block until a key press and store it + tests.
+- [ ] 2.10 Memory ops: `FX1E` I+=Vx, `Fx29` I = font sprite for Vx, `FX33` BCD + tests.
+- [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
+  or not) + tests both modes.
+- [ ] 2.12 M4 run: `--frames` on `roms/3-corax+.ch8`, `roms/4-flags.ch8`,
+  `roms/5-quirks.ch8`; visually confirm the suite's documented pass screens (no failure
+  text); record goldens in `roms/ref/`; the 5-quirks result decides the `Quirks`
+  configuration — set defaults so it passes; wire pixel-match into the checker; paste
+  output into NOTES.md.
+- [ ] 2.13 [ux] Tester runs each of `roms/1..5` headless, compares frames against the
+  golden/pass screens, confirms no failure text appears, reports in NOTES.md.
+
+## Phase 3 — keypad and beep (M5, M6)
+
+- [ ] 3.1 Scripted input: `chip8-cli --input keys.txt`, lines `frame key press|release`
+  (key = hex digit 0-f); parser unit test with a fixture; emulator applies press/release
+  at the right frame.
+- [ ] 3.2 M5 keypad: write `roms/inputs/keypad.txt` pressing all 16 keys spaced across
+  frames; run `roms/6-keypad.ch8` with it; checker asserts the final frame matches the
+  golden pass screen AND frames change between press groups (liveness); paste output.
+- [ ] 3.3 M6 beep: run `roms/7-beep.ch8` for N frames; sound timer set and decrements per
+  frame; sound flag tracked, no audio; unit test + checker run exits 0.
+- [ ] 3.4 [ux] Tester runs the keypad ROM with the input file and the beep ROM, confirms
+  the 4x4 grid advances per key press and the run completes, reports in NOTES.md.
+
+## Phase 4 — real game (M7)
+
+- [ ] 4.1 Br8kout title: run `roms/br8kout.ch8` 60 frames headless → non-blank title
+  frame (brick rows up top, paddle at bottom); record golden; checker pixel-match.
+- [ ] 4.2 Br8kout liveness: write `roms/inputs/br8kout.txt` (A/D paddle presses across
+  frames); the frame after scripted input differs from the title frame and is non-blank;
+  record gameplay golden; checker asserts differs + match.
+- [ ] 4.3 Danm8ku: same two steps (title golden; scripted input; frame differs).
+- [ ] 4.4 [ux] Tester opens the br8kout/danm8ku goldens and runs the scripted commands,
+  confirms bricks/paddle/bullets are visible and the gameplay frame differs, reports in
+  NOTES.md.
+
+## Phase 5 — terminal play (M8)
+
+- [ ] 5.1 TUI render: `--tui` draws 64x32 with unicode half-blocks (▀ ▄ █ + space) to
+  stdout using ANSI alternate-screen enter/exit; smoke: run danm8ku and see the screen.
+  Row-string render function is unit-testable.
+- [ ] 5.2 Raw keys without unsafe: set/restore the terminal via `stty` through
+  `std::process::Command`; map the 1234/QWER/ASDF/ZXCV rows to keypad 0-F; key-mapping
+  unit test.
+- [ ] 5.3 Play loop: ~60 Hz frame pacing, dt/st decrement per frame, per-frame
+  instruction budget, Esc (0x1b) exits cleanly (restore stty, exit 0).
+- [ ] 5.4 SSH check: run `chip8-cli --tui roms/danm8ku.ch8` over ssh (or a pty), confirm
+  render, keys, clean Esc; paste output into NOTES.md.
+- [ ] 5.5 [ux] Tester plays danm8ku over SSH like a user: screen renders with half-blocks,
+  keys respond, Esc exits cleanly with no garbled terminal; reports in NOTES.md.
+
+## Phase 6 — evidence ratchet and final proof (M9)
+
+- [ ] 6.1 Raise evidence.min: `evidence.sh` now compares logo/game frames by pixel-match
+  % against `roms/ref/` goldens (fail below the ratchet); keep the ratchet monotonic;
+  verify.sh runs it.
+- [ ] 6.2 Final proof: run `scripts/check-milestones.sh` (expect all 9 PASS),
+  `./verify.sh`, and `scripts/evidence.sh`; paste all real output into NOTES.md; confirm
+  `git status` shows no build output and no `*.ch8` staged.
+- [ ] 6.3 [ux] Tester runs `./verify.sh`, `scripts/evidence.sh` and
+  `scripts/check-milestones.sh` like a user, confirms the PASS output is honest and
+  NOTES.md holds the pasted evidence, reports.
+
+Done = every checkbox ticked with pasted real output and `check-milestones.sh` all PASS.
