@@ -188,12 +188,34 @@ records both the diagnosis and the working script. Split into i1/i2:
   re-claim M4 quirks on the menu golden alone. (Done: cmp fails at byte 2144,
   lit_px 312 vs 316 — outputs in NOTES.md; CHECKS.md += quirks-exit-menu with the
   exact 936-non-black-byte pin, seen failing rc=1 on `10 1 press`.)
-- [ ] 2.12c-ii Strengthen M4 quirks, step 2 of 3: run the body to its result screen
-  and assert the per-quirk OK lines with no FAIL text (compare to the suite's
-  quirks.png reference). If the body still halts on a non-result screen (2.12b's probe
-  claim, unverified), record the exact blocker (0x1FF preset? frame budget? key
-  timing?) as a NEW increment — never re-claim M4 quirks on the menu golden alone.
-  Verify: result-screen run of 5-quirks with the scripted key; paste the comparison.
+- [ ] 2.12c-ii-a Strengthen M4 quirks, step 2a of 3 (split from the too-large 2.12c-ii —
+  NOTES.md records the failure: the session ran out of context, so each step below is one
+  file + one run): one full-budget body run with the existing script. `cargo run -q
+  --bin chip8-cli -- --frames 5000 --screenshot /tmp/opencode/quirks-body.ppm --input
+  roms/inputs/quirks.txt roms/5-quirks.ch8` (5000 frames like the 2.12a/b goldens; i1/i2
+  used only 300), ASCII-dump the final 64x32 screen, and record in NOTES.md which
+  documented screen it is (menu / body / result), its lit-px count, and whether it differs
+  from the 312-px menu-exit screen. Touches NOTES.md only; do NOT repeat the recorded
+  probes (single-key sweep NOTES 3.1b; 16-quirk-mask headless probe NOTES 2.12b). Verify:
+  paste the run rc, the screen identification, and the lit-px count into NOTES.md.
+- [ ] 2.12c-ii-b Strengthen M4 quirks, step 2b of 3: reach the result screen by editing
+  only `roms/inputs/quirks.txt` — append the key events (press/release as ii-a's screen
+  identification requires) that advance the ROM from the screen ii-a found; the platform
+  branch reads memory[0x1FF] (NOTES 2.12b: 1=CHIP-8, 2=S-CHIP, 3=XO-CHIP), so menu keys
+  are the candidate. One file, no code change. If the body still halts on a non-result
+  screen after the appended keys, record the exact blocker (0x1FF preset? frame budget?
+  key timing?) as a NEW increment — never re-claim M4 quirks on the menu golden alone.
+  Verify: re-run at ii-a's frame budget; the final screen is the result-screen shape
+  (per-quirk OK lines, no FAIL text in the ASCII dump) or NOTES.md holds the new blocker;
+  paste the identification into NOTES.md.
+- [ ] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
+  suite's quirks.png once into /tmp/opencode (never commit) and diff the ii-b result-
+  screen run against it with the 2.12a method (12x block-centre sampling, bright-channel
+  threshold) for zero differing pixels; confirm the ASCII dump shows per-quirk OK lines
+  and no FAIL text; paste the diff counts and the dump into NOTES.md. Touches NOTES.md
+  and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
+  into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
+  dump into NOTES.md.
 - [ ] 2.12c-iii Strengthen M4 quirks, step 3 of 3: record `roms/ref/5-quirks-result.ppm`
   and wire pixel-match into the checker; paste output. Verify: scripted result-screen
   run of 5-quirks + `scripts/check-milestones.sh` M4.
