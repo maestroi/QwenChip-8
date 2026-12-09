@@ -164,14 +164,28 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   25 checkmarks, flags text, PICK PLATFORM menu), no failure text; M2/M3/M4 met,
   M5/M7/M8 cannot be tested headless (input/TUI parked) — not claimed. Evidence in
   .git/openloop-evidence/ux-2.13/.)
-- [ ] 2.12c-i Strengthen M4 quirks, step 1 of 3 (the revisit 2.12b deferred to input
-  work — 3.1b has landed): its [x] golden proves only the MENU screen
-  (quirks-platform.png); the suite's test BODY — the documented all-pass result screen
-  (quirks.png) — has never run, so GOAL criterion 1 is not yet met for quirks. Drive
-  `roms/5-quirks.ch8` past the menu with a scripted platform key via `--input`: write
-  the key script (one new file under `roms/inputs/`) and confirm the run leaves the
-  menu — the frame differs from the menu golden `roms/ref/5-quirks.ppm`. Verify:
-  scripted run exits 0 and the frame differs from the menu golden.
+Step 1 of 3, "Strengthen M4 quirks" (the revisit 2.12b deferred to input work —
+3.1b has landed): the [x] golden proves only the MENU screen (quirks-platform.png);
+the suite's test BODY — the documented all-pass result screen (quirks.png) — has
+never run, so GOAL criterion 1 is not yet met for quirks. Attempt 1 timed out
+(NOTES.md: "increment likely too big"); every prerequisite exists — `--input` is
+wired (3.1b) and its smoke test already proved `10 f press` leaves the 5-quirks menu
+(312 lit px vs 316 menu px) — so there is no investigation increment: NOTES.md
+records both the diagnosis and the working script. Split into i1/i2:
+
+- [ ] 2.12c-i1 Key script file: create `roms/inputs/quirks.txt` (mkdir -p
+  roms/inputs if absent) containing exactly one line `10 f press` — key f pressed at
+  frame 10, the script NOTES 3.1b already smoke-tested against `roms/5-quirks.ch8`.
+  One new file, no code change; do NOT re-probe the ROM or re-derive the key — NOTES
+  3.1b/2.12b record it. Verify: `cargo run --bin chip8-cli -- --frames 300
+  --screenshot /tmp/opencode/quirks-i1.ppm --input roms/inputs/quirks.txt
+  roms/5-quirks.ch8` exits 0 with no "invalid input" error (the parser accepts the
+  file end to end).
+- [ ] 2.12c-i2 Exit-menu proof: `cmp -s roms/ref/5-quirks.ppm
+  /tmp/opencode/quirks-i1.ppm` must FAIL and the lit-px counts must differ (~312 vs
+  316 per NOTES 3.1b); paste both real outputs into NOTES.md. Step 1 is done once the
+  run demonstrably left the menu — the result screen is 2.12c-ii's job; never
+  re-claim M4 quirks on the menu golden alone.
 - [ ] 2.12c-ii Strengthen M4 quirks, step 2 of 3: run the body to its result screen
   and assert the per-quirk OK lines with no FAIL text (compare to the suite's
   quirks.png reference). If the body still halts on a non-result screen (2.12b's probe
