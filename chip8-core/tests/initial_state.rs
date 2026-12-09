@@ -9,7 +9,9 @@ fn initial_state_matches_spec() {
     // Program counter starts at 0x200 (documented CHIP-8 entry point).
     assert_eq!(e.pc, 0x200);
     // Everything else starts zeroed/cleared.
-    assert!(e.memory.iter().all(|&b| b == 0));
+    // Everything zeroed except the fontset at 0x050..0x0A0 (increment 1.5).
+    assert!(e.memory[..0x050].iter().all(|&b| b == 0));
+    assert!(e.memory[0x0A0..].iter().all(|&b| b == 0));
     assert!(e.display.iter().all(|&on| !on));
     assert!(e.v.iter().all(|&b| b == 0));
     assert_eq!(e.i, 0);

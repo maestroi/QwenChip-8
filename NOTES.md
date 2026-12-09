@@ -205,3 +205,22 @@ Notes: ROM loads at 0x200 with pc=0x200 per the CHIP-8 spec (Cowgod); max size 3
 (4K-512), oversize rejected before any copy so state stays untouched. The CLI will read
 the file and call this in 1.10. Dead ends: none.
 - [qa] QA increment 1.4 (load_rom): all claims match real output. | - cargo test -p chip8-core --test load_rom -> 3 passed: load_rom_copies_bytes_and_sets_pc, load_rom_max_size_ok, load_rom_rejects_oversize (as NOTES.md claims). | - ./verify.sh -> "verify: OK", exit 0 (build/test/clippy/fmt). | - bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9, as claimed (no emulation until 1.10). | - Goal met: load_rom copies bytes at 0x200, sets pc=0x200, rejects >3584 bytes before any copy; tests assert memory contents, pc, and untouched state (non-vacuous). File-reading itself is deferred to CLI 1.10 per notes; PLAN 1.4 only requires inline-bytes testing, which holds.
+
+## Increment 1.5 — fontset (done)
+
+TDD: chip8-core/tests/fontset.rs written first, failed (memory zeroed), then FONT const +
+copy into 0x050..0x0A0 in new(). Real output:
+
+```
+$ cargo test -p chip8-core --test fontset
+test fontset_all_glyphs_present ... ok
+test fontset_first_and_last_glyph ... ok
+test result: ok. 2 passed; 0 failed
+
+$ ./verify.sh  -> verify: OK
+$ bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (expected, no emulation until 1.10)
+```
+
+Notes: font bytes from the Cowgod spec font table (MSB = top row); '0' = F0 90 90 90 F0 at
+0x050, 'F' at 0x09B..0x09F. Had to relax initial_state.rs's all-zero-memory assert to
+exclude the font region — expected since 1.5 deliberately writes memory. Dead ends: none.

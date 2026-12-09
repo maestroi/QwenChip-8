@@ -37,7 +37,7 @@ and unit-tests; ROM checks run locally.
   sound flag, `Quirks` defaults. One unit test asserting initial state. Verify: cargo test.
 - [x] 1.4 `load_rom`: read file into memory, pc = 0x200. Test with bytes written inside
   the test (no roms/ needed).
-- [ ] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
+- [x] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
   Test first/last glyph bytes.
 - [ ] 1.6 CLS `00E0`: clear display. Test.
 - [ ] 1.7 Control flow: `1nnn` jump, `2nnn` call, `00EE` return. Tests (call/return pops pc).
