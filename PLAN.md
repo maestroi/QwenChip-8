@@ -360,9 +360,27 @@ records both the diagnosis and the working script. Split into i1/i2:
 
 ## Phase 6 — evidence ratchet and final proof (M9)
 
-- [ ] 6.1 Raise evidence.min: `evidence.sh` now compares logo/game frames by pixel-match
-  % against `roms/ref/` goldens (fail below the ratchet); keep the ratchet monotonic;
-  verify.sh runs it.
+- [ ] 6.1a Upgrade the evidence metric to golden pixel-match % (split from 6.1 — the
+  rebase spans two coupled files, so build the metric first; 1.15: "6.1 later upgrades
+  the metric to golden pixel-match %"): `scripts/evidence.sh` computes the logo run's
+  pixel-match % against `roms/ref/1-chip8-logo.ppm` with the 2.12a method (12x
+  block-centre sampling, bright-channel threshold) and prints it — expect 100 (the logo
+  frame is byte-identical to the golden per 1.12/1.14/2.13 QA). Keep this increment's
+  pass/fail on the existing non-blank vs `evidence.min` comparison unchanged so
+  ./verify.sh stays green. One file (`scripts/evidence.sh`). Verify:
+  `scripts/evidence.sh` exits 0 printing the logo match %; paste the real output into
+  NOTES.md.
+- [ ] 6.1b Raise evidence.min to the pixel-match % ratchet (rebase half of 6.1): switch
+  `scripts/evidence.sh`'s pass/fail from the non-blank byte count to the golden
+  pixel-match % computed in 6.1a, and raise `evidence.min` from 1.15's 1560-byte floor
+  (vacuous — any non-blank frame passes) to the proven floor 100 (% match vs the
+  byte-identical logo golden); strictly stronger, never lowered (monotonic ratchet).
+  The comparison switch and the `evidence.min` value change together in this one
+  increment because the ratchet's unit changes with the metric — do not split further,
+  or ./verify.sh sits red between increments. verify.sh already calls evidence.sh — no
+  change there. Verify: `scripts/evidence.sh` exits 0 on the current tree AND a one-off
+  deliberately blank screenshot makes it exit 1 (paste both real outputs, as 1.15 did);
+  ./verify.sh OK.
 - [ ] 6.2 Final proof: run `scripts/check-milestones.sh` (expect all 9 PASS),
   `./verify.sh`, and `scripts/evidence.sh`; paste all real output into NOTES.md; confirm
   `git status` shows no build output and no `*.ch8` staged.
