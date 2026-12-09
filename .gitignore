@@ -20,3 +20,4 @@ roms/ref/
 target/
 # openloop: stray debug dumps at repo root
 /test.ppm
+/target
