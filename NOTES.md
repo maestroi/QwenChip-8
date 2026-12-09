@@ -97,3 +97,4 @@ $ cargo metadata --format-version 1 --no-deps | grep -o '"version":"0.1.0"' | so
 
 Learned: rustfmt wanted multi-line assert! in tests — ran `cargo fmt --all` before verify passed.
 Dead end: none; bin-only crate is integration-testable via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target needed.
+- [qa] QA PASS — increment 1.1 workspace scaffold (205155f). All NOTES.md claims reproduced. | cargo test --workspace -> "test result: ok. 2 passed; 0 failed" (cli.rs integration test). | cargo build --workspace -> exit 0; target/debug/chip8-cli exists (4.6MB binary); --help prints usage, exit 0. | ./scripts/check-milestones.sh -> "PASS M1 ...", "FAIL M2 ..." (M2 correctly unmet, no emulation yet). | ./verify.sh -> "verify: OK" (build + clippy -D warnings + fmt --check all pass); cargo metadata -> 2 crates at 0.1.0. | Goal met: root Cargo.toml [workspace] members chip8-core + chip8-cli; ACCEPTANCE M1 met by real output.
