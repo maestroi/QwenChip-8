@@ -148,9 +148,15 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   (Cowgod: 8xy1=OR, 8xy2=AND — logic.rs tests had encoded the swap), 8xy0 and 8xy5 were
   unimplemented (corax+/flags use `v0 := REG` everywhere). CHECKS.md += mov-8xy0,
   sub-8xy5, golden-corax, golden-flags; logic-8xy123 bullet corrected.)
-- [ ] 2.12b M4 quirks: `roms/5-quirks.ch8` decides the `Quirks` configuration — run it,
+- [x] 2.12b M4 quirks: `roms/5-quirks.ch8` decides the `Quirks` configuration — run it,
   set the defaults so it passes; confirm its pass screen, record the golden, wire
   pixel-match into the checker; paste output into NOTES.md.
+  (Done: headless the ROM renders its documented menu screen — quirks-platform.png,
+  4 text lines + v4.3 mark, 0 px diff vs upstream — golden roms/ref/5-quirks.ppm, M4
+  golden PASS 100%; the test body needs keypad/0x1FF preset (parked input work) and halts
+  identically for all 4 platforms x 16 quirk masks, so the ROM demands no flips: defaults
+  stand, and the only observable flip (shift_vf_reset) is pinned off by the 4-flags golden.
+  CHECKS.md += golden-quirks, quirks-config; chip8-core/tests/quirks_config.rs 2 tests.)
 - [ ] 2.13 [ux] Tester runs each of `roms/1..5` headless, compares frames against the
   golden/pass screens, confirms no failure text appears, reports in NOTES.md.
 
