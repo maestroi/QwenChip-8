@@ -349,3 +349,50 @@ impl Emulator {
         Ok(())
     }
 }
+
+/// One scripted input event for `--input keys.txt` (3.1a): key press or
+/// release scheduled at a frame boundary.
+pub struct ScriptEvent {
+    pub frame: u64,
+    pub key: u8,
+    pub press: bool,
+}
+
+/// Parse a scripted input file: one `frame key press|release` per line
+/// (key = hex digit 0-f); blank lines are skipped, anything else is an error.
+pub fn parse_key_script(input: &str) -> Result<Vec<ScriptEvent>, String> {
+    let mut events = Vec::new();
+    for (n, line) in input.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() != 3 {
+            return Err(format!(
+                "line {}: expected 'frame key press|release', got '{}'",
+                n + 1,
+                line.trim()
+            ));
+        }
+        let frame: u64 = fields[0]
+            .parse()
+            .map_err(|_| format!("line {}: bad frame '{}'", n + 1, fields[0]))?;
+        let key = u8::from_str_radix(fields[1], 16)
+            .ok()
+            .filter(|k| *k < 16)
+            .ok_or_else(|| {
+                format!(
+                    "line {}: key must be a hex digit 0-f, got '{}'",
+                    n + 1,
+                    fields[1]
+                )
+            })?;
+        let press = match fields[2] {
+            "press" => true,
+            "release" => false,
+            other => return Err(format!("line {}: bad action '{}'", n + 1, other)),
+        };
+        events.push(ScriptEvent { frame, key, press });
+    }
+    Ok(events)
+}

@@ -167,8 +167,11 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 
 ## Phase 3 — keypad and beep (M5, M6)
 
-- [ ] 3.1a Scripted input parser: lines `frame key press|release` (key = hex digit 0-f)
-  for `--input keys.txt`; parser unit test with a fixture.
+- [x] 3.1a Scripted input parser: lines `frame key press|release` (key = hex digit 0-f)
+  for `--input keys.txt`; parser unit test with a fixture. (Done: `parse_key_script` +
+  `ScriptEvent` in chip8-core/src/lib.rs; 6 tests in chip8-core/tests/scripted_input.rs
+  TDD — compile-red first (no parse_key_script), then green; CHECKS.md +=
+  scripted-input-parser; ./verify.sh OK.)
 - [ ] 3.1b Apply scripted input: `chip8-cli --input keys.txt`; the emulator applies
   press/release at the right frame.
 - [ ] 3.2 M5 keypad: write `roms/inputs/keypad.txt` pressing all 16 keys spaced across
