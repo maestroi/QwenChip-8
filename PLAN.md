@@ -130,10 +130,12 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx29.rs red first, then green.
   One edit + one test file. (Done: 3 tests in chip8-core/tests/mem_fx29.rs, all 3 red
   first then green; CHECKS.md += mem-fx29; ./verify.sh OK.)
-- [ ] 2.10c Memory ops `FX33` BCD: add the nibble-0x3 arm writing the hundreds/tens/ones
+- [x] 2.10c Memory ops `FX33` BCD: add the nibble-0x3 arm writing the hundreds/tens/ones
   of Vx into memory[I], memory[I+1], memory[I+2] to the 0xF match in `step()` in
   chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx33.rs red first
   (255 -> 02/05/05, 9 -> 00/00/09), then green. One edit + one test file.
+  (Done: 3 tests in chip8-core/tests/mem_fx33.rs, all 3 red first then green;
+  CHECKS.md += mem-fx33; ./verify.sh OK.)
 - [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
   or not) + tests both modes.
 - [ ] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually

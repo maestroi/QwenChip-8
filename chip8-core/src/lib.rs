@@ -272,6 +272,13 @@ impl Emulator {
                     let x = ((op >> 8) & 0xF) as usize;
                     match op & 0xFF {
                         0x07 => self.v[x] = self.dt, // FX07: Vx = delay timer
+                        0x33 => {
+                            // FX33: BCD of Vx at I, I+1, I+2 (Cowgod).
+                            let v = self.v[x];
+                            self.memory[self.i as usize & 0xFFF] = v / 100;
+                            self.memory[(self.i as usize + 1) & 0xFFF] = v / 10 % 10;
+                            self.memory[(self.i as usize + 2) & 0xFFF] = v % 10;
+                        }
                         0x0A => {
                             // FX0A (Cowgod): wait for a key press and store it
                             // in Vx. With no key down, rewind pc so the
