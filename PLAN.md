@@ -164,6 +164,17 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   25 checkmarks, flags text, PICK PLATFORM menu), no failure text; M2/M3/M4 met,
   M5/M7/M8 cannot be tested headless (input/TUI parked) — not claimed. Evidence in
   .git/openloop-evidence/ux-2.13/.)
+- [ ] 2.12c Strengthen M4 quirks (the revisit 2.12b deferred to input work — 3.1b
+  has landed): its [x] golden proves only the MENU screen (quirks-platform.png); the
+  suite's test BODY — the documented all-pass result screen (quirks.png) — has never
+  run, so GOAL criterion 1 is not yet met for quirks. Drive `roms/5-quirks.ch8` past
+  the menu with a scripted platform key via `--input`, run the body to its result
+  screen, assert the per-quirk OK lines with no FAIL text (compare to the suite's
+  quirks.png reference), record `roms/ref/5-quirks-result.ppm`, wire pixel-match into
+  the checker; paste output. If the body still halts on a non-result screen (2.12b's
+  probe claim, unverified), record the exact blocker (0x1FF preset? frame budget? key
+  timing?) as a NEW increment — never re-claim M4 quirks on the menu golden alone.
+  Verify: scripted result-screen run of 5-quirks + `scripts/check-milestones.sh` M4.
 
 ## Phase 3 — keypad and beep (M5, M6)
 
@@ -182,6 +193,12 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   golden pass screen AND frames change between press groups (liveness); paste output.
 - [ ] 3.3 M6 beep: run `roms/7-beep.ch8` for N frames; sound timer set and decrements per
   frame; sound flag tracked, no audio; unit test + checker run exits 0.
+- [ ] 3.3a Strengthen the M6 check (weak today: m6 passes on exit 0 only — the Watch
+  pattern of QA claiming "M6 met"): add a chip8-core test that loads `roms/7-beep.ch8`
+  and asserts st becomes non-zero (Fx15) and dt/st decrement per frame; make
+  `scripts/check-milestones.sh` m6 run it, so M6 PASS requires the assertion. Verify:
+  `scripts/check-milestones.sh` M6 PASS with the assertion, and the test red when the
+  sound-flag/decrement code is removed.
 - [ ] 3.4 [ux] Tester runs the keypad ROM with the input file and the beep ROM, confirms
   the 4x4 grid advances per key press and the run completes, reports in NOTES.md.
 

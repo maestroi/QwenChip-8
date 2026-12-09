@@ -25,6 +25,8 @@ M4: 3-corax+, 4-flags, 5-quirks each render the suite's documented pass screen, 
 M5: 6-keypad.ch8 shows a 4x4 grid of the 16 keys, waits for each press, finishes only after all 16
    [from memory]. Check: scripted --input; frame must change between presses [known GOAL].
 M6: 7-beep.ch8 runs N frames without error; beep flag tracked, no audio [known GOAL].
+   Not green yet: check-milestones m6 passes on exit 0 only — flag/decrement assertion
+   lands in PLAN 3.3/3.3a; do not claim M6 met until then [ruling 2026-12-09].
 M7: game title-screen frame, then a frame after scripted input differs, non-blank, matches golden
    [known GOAL rule]. Br8kout: brick rows up top, paddle at bottom, move with A/D [from memory].
 M8: `chip8-cli --tui roms/danm8ku.ch8` draws 64x32 with half-blocks, 1234/QWER/ASDF/ZXCV layout,
