@@ -103,7 +103,8 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   already landed in 2.4a). TDD: chip8-core/tests/shift_shl.rs, both modes red first then green.
   (Done: 4 tests in chip8-core/tests/shift_shl.rs, all 4 red first, then green; CHECKS.md
   += shift-shl-8xyE.)
-- [ ] 2.5 `8xy7` SUBN + test.
+- [x] 2.5 `8xy7` SUBN + test. (Done: chip8-core/tests/subn.rs, 4 tests TDD — 3 failed
+  first, then passed; CHECKS.md += subn-8xy7; ./verify.sh OK.)
 - [ ] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
   tests (bounded, deterministic seed).
 - [ ] 2.7 `Bnnn` jump with `quirks.jump_offset` flag (PC+V0 vs PC+kk) + tests both modes.

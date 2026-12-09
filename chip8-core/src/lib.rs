@@ -161,6 +161,13 @@ impl Emulator {
                             self.v[x] = sum as u8;
                             self.v[0xF] = (sum > 0xFF) as u8;
                         }
+                        7 => {
+                            // 8xy7 (Cowgod): Vx = Vy - Vx; VF = 1 if no borrow.
+                            // Flag read before Vx is overwritten so y==F is exact.
+                            let no_borrow = (self.v[y] >= self.v[x]) as u8;
+                            self.v[x] = self.v[y].wrapping_sub(self.v[x]);
+                            self.v[0xF] = no_borrow;
+                        }
                         6 => {
                             // 8xy6 (Cowgod): Vx >>= 1; VF = old LSB, or 0 with
                             // the shift_vf_reset quirk.
@@ -175,7 +182,7 @@ impl Emulator {
                             self.v[x] <<= 1;
                             self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { msb };
                         }
-                        _ => {} // 8xy0/5/7 unimplemented until 2.5, ignored
+                        _ => {} // 8xy0/5 unimplemented, ignored
                     }
                 }
                 0x7 => {

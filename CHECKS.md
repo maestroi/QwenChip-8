@@ -20,3 +20,4 @@
 - **logic-8xy123**: `cargo test -p chip8-core --test logic` (chip8-core/tests/logic.rs: 8xy1 Vx&=Vy, 8xy2 Vx|=Vy, 8xy3 Vx^=Vy, pc +2 — Cowgod spec; VF untouched by this family)
 - **shift-shr-8xy6**: `cargo test -p chip8-core --test shift_shr` (chip8-core/tests/shift_shr.rs: 8xy6 Vx>>=1 with VF=old LSB (quirk off) or 0 (quirks.shift_vf_reset on), pc +2 — Cowgod spec)
 - **shift-shl-8xyE**: `cargo test -p chip8-core --test shift_shl` (chip8-core/tests/shift_shl.rs: 8xyE Vx<<=1 with VF=old MSB (quirk off) or 0 (quirks.shift_vf_reset on), pc +2 — Cowgod spec)
+- **subn-8xy7**: `cargo test -p chip8-core --test subn` (chip8-core/tests/subn.rs: 8xy7 Vx=Vy-Vx with VF=1 iff no borrow (Vy>=Vx), 8-bit wrap on borrow, VF-as-operand read before flag overwrite, pc +2 — Cowgod spec)
