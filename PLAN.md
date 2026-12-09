@@ -64,8 +64,9 @@ and unit-tests; ROM checks run locally.
 - [x] 1.12 Golden frames: after visual confirmation copy verified frames to
   `roms/ref/<name>.ppm`; check_m2 compares pixel-match % and ratchets the minimum.
   Verify: checker reports M2 match %.
-- [ ] 1.13 M3: run `roms/2-ibm-logo.ch8` headless, visually confirm the three-bar IBM
-  letters, record golden, wire into checker.
+- [x] 1.13 M3: run `roms/2-ibm-logo.ch8` headless, visually confirm the three-bar IBM
+  letters, record golden, wire into checker. (Needed `7xKK` — landed via TDD in
+  chip8-core/tests/add_imm.rs; golden roms/ref/2-ibm-logo.ppm; M3 PASS match 100%.)
 - [ ] 1.14 [ux] Tester runs `--frames 60 --screenshot` on `roms/1-chip8-logo.ch8` and
   `roms/2-ibm-logo.ch8`, opens both PPMs, confirms they show the CHIP-8 logo and the IBM
   bars (not blank, not noise), writes a short report to NOTES.md; any deviation becomes

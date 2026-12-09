@@ -376,3 +376,65 @@ $ target/debug/chip8-cli --frames 60 --screenshot /tmp/golden-logo.ppm roms/1-ch
 
 Next: 1.13 IBM golden — M3 now renders non-blank (SKIP until roms/ref/2-ibm-logo.ppm recorded).
 - [qa] QA PASS — increment 1.12 golden frames; all NOTES.md claims match real output. | cargo test --workspace -> all targets ok, 0 failed; tests/load_set_i 3 passed (6xKK/Annn landed — real behavior change: logo frame went blank -> non-blank). | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=0" / "verify: OK" (rc=0), exactly as claimed. | bash scripts/check-milestones.sh -> PASS M1, M2 "golden PASS (match 100% >= goldens.min=100)", M3/M4 golden SKIP, M6, M9; 5 FAIL (M4 5-quirks blank, M5, M7 x2, M8), exactly as claimed. | chip8-cli --frames 60 --screenshot + cmp -s roms/ref/1-chip8-logo.ppm -> rc=0; --frames 5 also byte-matches (stable); sha256 ROM = 37826618d905... as claimed; golden renders logo shape (visual check), 520/2048 lit px; corrupted golden copy -> match 99% (compare non-vacuous).
+
+## Increment 1.13 — IBM logo golden (done)
+
+The ROM needs `7xKK` (Timendus README lists it among the tested opcodes; without it all six
+sprite draws stack at x=12). Landed via TDD: chip8-core/tests/add_imm.rs red 3 failed ->
+green 3 passed; lib.rs arm is `wrapping_add`, VF untouched (first piece of 2.2; 8xy4 etc.
+still pending). Checker already wired (`m_logo M3`); golden recorded at
+roms/ref/2-ibm-logo.ppm (git-ignored).
+
+Evidence — real runs today:
+
+```
+$ cargo test -p chip8-core --test add_imm   (before impl) -> 0 passed; 3 failed
+$ cargo test -p chip8-core --test add_imm   (after impl)  -> ok. 3 passed; 0 failed
+$ cargo test --workspace -> all test targets ok, 0 failed
+$ target/debug/chip8-cli --frames 60 --screenshot /tmp/opencode/ibm.ppm roms/2-ibm-logo.ch8
+  -> rc=0, 6157-byte PPM, 230 lit px; --frames 3 byte-identical (stable after the 1228 loop)
+$ cmp -s roms/ref/2-ibm-logo.ppm /tmp/golden-ibm.ppm -> rc=0 (fresh run == golden; CHECKS.md golden-ibm)
+```
+
+Rendered frame (lit rows only; three bar groups spanning x=12-56, y=8-22 — the classic IBM
+logo, visually confirmed against the upstream screenshot):
+
+```
+ 8 ............########.#########...#####.........#####..#.#.......
+10 ............########.###########.######.......######...#........
+12 ..............####.....###...###...#####.....#####....#.#.......
+14 ..............####.....#######.....#######.#######......#.......
+16 ..............####.....#######.....###.#######.###..............
+18 ..............####.....###...###...###..#####..###..............
+20 ............########.###########.#####...###...#####...##.......
+22 ............########.#########...#####....#....#####..###.......
+```
+
+Byte-verified against the upstream Timendus reference (downloaded to /tmp/opencode, not
+committed; stdlib-only PNG decoder):
+
+```
+display compare vs ibm-logo.png: mismatches=0/2048, ref_lit=230, our_lit=230
+sprite data compare vs ibm.png: mismatched row-bytes=0/90
+```
+
+```
+$ bash scripts/check-milestones.sh -> PASS M1, M2, M3 "non-blank 64x32 frame; golden PASS
+  (match 100% >= goldens.min=100)", M4 (corax+/flags non-blank, golden SKIP), M6, M9;
+  5 FAIL: M4 5-quirks blank, M5, M7 br8kout, M7 danm8ku, M8 — all expected/parked
+$ corrupted golden copy -> match 99% (golden compare non-vacuous)
+$ ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=0" / "verify: OK" (rc=0)
+sha256 roms/2-ibm-logo.ch8      = 053cf3da488369c2b5943abacced3b9c34a48db192ffefeea4cc0bd51e96c4bf
+sha256 roms/ref/2-ibm-logo.ppm  = 1febbed514a4110a8324903fec1a82c97105ec4ecf651ab365e8958ebe42a7b9
+```
+
+Learned / dead ends:
+- Upstream ibm-logo.png is amber-on-amber (#FFCC00 lit on #996F00 bg), not black-on-white:
+  a "non-black = lit" threshold reads the whole screen lit (1818/2048 false mismatches);
+  threshold the bright-amber channel and sample 12x block centres (768x384 = 12x of 64x32).
+- Python gotcha: rebinding `disp` inside the sim function without `global` silently left the
+  global display empty — first sim reported 0 lit px; the trace sim caught it.
+- ROM sprite data is byte-identical to upstream pictures/ibm.png (0/90 row-bytes), so the
+  fixture data itself is independently verified.
+
+Next: 1.14 [ux] tester run on both logo ROMs; then 2.x opcodes (Cxkk pending).

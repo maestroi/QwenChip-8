@@ -1,8 +1,8 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
 CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0.
-State (after 1.12): PASS M1/M2/M6/M9, M3 golden SKIP (record roms/ref/2-ibm-logo.ppm); FAIL M4 (5-quirks blank), M5/M7×2
-(no roms/inputs/*.txt), M8 (no TUI) — expected, not regressions. Next: 1.13 IBM golden, then 2.x opcodes (Cxkk pending), 3.1a input, 5.1b TUI.
+State (after 1.13): PASS M1/M2/M3/M6/M9; FAIL M4 (5-quirks blank), M5/M7×2 (no roms/inputs/*.txt), M8 (no TUI) — expected, not regressions.
+7xKK landed via TDD (first piece of 2.2; Cxkk, 8xy4, skips etc. still pending). Next: 1.14 ux tester run, then 2.x opcodes, 3.1a input, 5.1b TUI.
 
 ## Where things live
 - Docs: GOAL.md (constraints+evidence rule), PLAN.md (increments), ACCEPTANCE.md (M1–M9), TOOLS.md (commands),
@@ -18,7 +18,7 @@ State (after 1.12): PASS M1/M2/M6/M9, M3 golden SKIP (record roms/ref/2-ibm-logo
 
 ## Commands that work
 - ./verify.sh → "verify: OK"; cargo build|test|clippy --workspace; cargo fmt --all before verifying.
-- ./scripts/check-milestones.sh → M1/M2/M6/M9 PASS + M3 SKIP, 5 FAIL (expected); bash scripts/ci.sh → fresh-clone OK.
+- ./scripts/check-milestones.sh → M1/M2/M3/M6/M9 PASS, 5 FAIL (expected); bash scripts/ci.sh → fresh-clone OK.
 - cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8 → exit 0, 6157-byte PPM; cmp -s roms/ref/1-chip8-logo.ppm /tmp/out.ppm (CHECKS.md golden-logo).
 
 ## Conventions
