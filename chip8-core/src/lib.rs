@@ -1,5 +1,8 @@
 // chip8-core: CHIP-8 emulation logic (std-only, no unsafe).
 
+/// Instructions per frame (PLAN.md frame semantics; start at 10).
+pub const OPS_PER_FRAME: usize = 10;
+
 /// Configurable quirk flags; defaults = original COSMAC VIP behaviour.
 /// Increment 2.12b (roms/5-quirks.ch8) decides the final configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,6 +95,27 @@ impl Emulator {
     /// CLS (opcode 00E0): clear the display (Cowgod spec).
     pub fn clear_display(&mut self) {
         self.display = [false; 64 * 32];
+    }
+
+    /// Fetch-decode-execute one instruction: read the big-endian opcode at pc,
+    /// advance pc by 2 (wrapping at 0xFFF), then dispatch. Unknown opcodes are
+    /// ignored, never panic; more families land in 1.7/1.8 and phase 2.
+    pub fn step(&mut self) {
+        let hi = self.memory[self.pc as usize];
+        let lo = self.memory[(self.pc + 1) as usize & 0xFFF];
+        self.pc = (self.pc + 2) & 0xFFF;
+        let op = u16::from_be_bytes([hi, lo]);
+        // Unknown opcodes ignored; more families land in 1.7/1.8 and phase 2.
+        if op == 0x00E0 {
+            self.clear_display();
+        }
+    }
+
+    /// Run one frame: OPS_PER_FRAME instructions.
+    pub fn run_frame(&mut self) {
+        for _ in 0..OPS_PER_FRAME {
+            self.step();
+        }
     }
 
     /// Load a ROM (headerless, per CHIP-8 convention) at 0x200 and start it

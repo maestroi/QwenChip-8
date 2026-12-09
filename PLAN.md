@@ -40,7 +40,7 @@ and unit-tests; ROM checks run locally.
 - [x] 1.5 Fontset: write the standard 4x5 font (0..F) to 0x050..0x0A0 in `new()`.
   Test first/last glyph bytes.
 - [x] 1.6 CLS `00E0`: clear display. Test.
-- [ ] 1.6a Wire end to end (root cause of every ROM FAIL in check-milestones.sh:
+- [x] 1.6a Wire end to end (root cause of every ROM FAIL in check-milestones.sh:
   `chip8-cli` is a usage stub, `chip8-core` has no instruction loop): add
   fetch-decode-execute to `chip8-core/src/lib.rs` — `step()` decodes/executes one
   instruction (unknown opcodes ignored, never panic), `run_frame()` runs

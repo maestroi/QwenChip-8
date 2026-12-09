@@ -247,3 +247,31 @@ Notes: rustfmt split the single-line asserts in the test (LESSONS gotcha again) 
 `cargo fmt --all` before verifying. Opcode decode for 00E0 lands with the instruction
 loop in 1.7+. Dead ends: none.
 - [qa] QA PASS — increment 1.6 CLS 00E0 (commit c1333de). | ./verify.sh -> "verify: OK", exit 0 (as claimed). | cargo test -p chip8-core --test cls -> clear_display_empties_every_pixel ... ok, 1 passed (as claimed). | bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (as claimed; no emulation until 1.10). | Goal met: Emulator::clear_display() blanks all 64*32 display pixels; test sets 3 pixels, asserts non-blank precondition, then asserts all blank — real behaviour change, not a vacuous check. Opcode decode 00E0 deferred to 1.7 as stated in NOTES.md.
+
+## Increment 1.6a — wire end to end (done)
+
+TDD: chip8-core/tests/wiring.rs + chip8-cli/tests/headless.rs written first; both FAILED
+against old code (E0432/E0599: no OPS_PER_FRAME/step/run_frame; CLI exit 1). Then added
+Emulator::step()/run_frame() + OPS_PER_FRAME=10 to chip8-core and the headless runner to
+chip8-cli (chip8-core dependency added to its Cargo.toml). Real output:
+
+```
+$ cargo test -p chip8-core --test wiring   (before impl)
+error[E0432]/[E0599]: cannot find `OPS_PER_FRAME` / no method `step`, `run_frame`
+
+$ cargo test -p chip8-cli --test headless  (before impl)
+headless run must exit 0, got Some(1) -> FAILED
+
+$ cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8
+exit: 0; wc -c /tmp/out.ppm = 6157 (13-byte header + 64*32*3 RGB bytes)
+
+$ ./verify.sh -> "verify: OK" (exit 0)
+$ bash scripts/check-milestones.sh -> PASS M1; PASS M6 (NEW: 7-beep ran 600 frames exit 0);
+  M2..M5/M7..M9 FAIL — frames blank until draw 1.8 lands; input files/TUI/evidence.sh absent
+```
+
+Notes: first wrote 1 byte/pixel (2061 bytes) — check-milestones `nonblank` demands 6144 pixel
+bytes (64*32*3 RGB), fixed CLI+test to RGB triples. My run_frame test first expected pc=20 but
+pc starts at 0x200 (0x200+10*2=532): test bug, expectation fixed. Clippy single_match fired on
+the one-arm decode match -> `if op == 0x00E0`. Dead ends: none. Next per DIRECTION.md: 1.11
+evidence.sh, then 1.7/1.8 to make frames non-blank.
