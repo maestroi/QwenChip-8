@@ -118,7 +118,19 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   `FX0A` block until a key press and store it + tests. (Done: chip8-core/tests/timers.rs —
   5 tests TDD, all 5 red first then green; 0xF arm in lib.rs, FX0A rewinds pc to retry
   when no key is down; CHECKS.md += timers-fx07-fx15-fx18-fx0a; ./verify.sh OK.)
-- [ ] 2.10 Memory ops: `FX1E` I+=Vx, `Fx29` I = font sprite for Vx, `FX33` BCD + tests.
+- [ ] 2.10a Memory ops `FX1E` (split from the too-large 2.10 — NOTES.md records the
+  failure): add the nibble-0xE arm `I += Vx` (masked `& 0xFFF`) to the 0xF match in
+  `step()` in chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx1e.rs red first
+  (I unchanged), then green. One edit + one test file — the 0xF arm and `i`/memory
+  already exist (2.9/1.3); no web lookup needed, semantics are in the codebase patterns.
+- [ ] 2.10b Memory ops `Fx29`: add the nibble-0x9 arm `I = 0x050 + Vx * 5` (fontset at
+  0x050..0x0A0, 5 bytes per glyph, per 1.5) to the 0xF match in `step()` in
+  chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx29.rs red first, then green.
+  One edit + one test file.
+- [ ] 2.10c Memory ops `FX33` BCD: add the nibble-0x3 arm writing the hundreds/tens/ones
+  of Vx into memory[I], memory[I+1], memory[I+2] to the 0xF match in `step()` in
+  chip8-core/src/lib.rs. TDD: new chip8-core/tests/mem_fx33.rs red first
+  (255 -> 02/05/05, 9 -> 00/00/09), then green. One edit + one test file.
 - [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
   or not) + tests both modes.
 - [ ] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually
