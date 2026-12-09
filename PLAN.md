@@ -13,12 +13,16 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 - [ ] 1. Add `target/` and `roms/` to `.gitignore`. Verify: `git check-ignore -q target && git check-ignore -q roms/x.ch8 && echo ok`.
 - [ ] 2. Create `NOTES.md`: template listing M1–M5 with empty evidence sections (real output gets pasted per increment below).
-- [ ] 3. Scaffold the cargo workspace: root `Cargo.toml` (workspace, version `0.1.0`), `chip8-core/src/lib.rs` (`Chip8::new()`: 4096-byte memory, PC starts at 0x200 + one unit test), `chip8-cli/src/main.rs` (stub + one arg-parse unit test). Verify: `./verify.sh` exits 0. → **M1 check turns green.**
-- [ ] 4. `[devops]` CI + versioning: `.github/workflows/ci.yml` clones the repo fresh and runs `./verify.sh` on push/PR; add `chip8-cli --version` printing `0.1.0`. Verify: workflow file committed; `cargo run --bin chip8-cli -- --version` prints `0.1.0`.
+- [ ] 3. Scaffold the cargo workspace: root `Cargo.toml` (workspace, version `0.1.0`), `chip8-core/src/lib.rs` (`Chip8::new()`: 4096-byte memory, PC starts at 0x200) + one unit test. Verify: `./verify.sh` exits 0.
+- [ ] 3a. Add `chip8-cli` to the workspace: `chip8-cli/src/main.rs` stub + one arg-parse unit test. Verify: `./verify.sh` exits 0. → **M1 check turns green.**
+- [ ] 4. `[devops]` CI: `.github/workflows/ci.yml` clones the repo fresh and runs `./verify.sh` on push/PR. Verify: workflow file committed.
+- [ ] 4a. `chip8-cli --version` prints `0.1.0`. Verify: `cargo run --bin chip8-cli -- --version` prints `0.1.0`.
 - [ ] 5. `[check]` Commit a hand-written fixture ROM `tests/fixtures/draw.ch8` (self-authored, ~30 bytes: CLS, draw one sprite, loop) so headless checks are testable from a fresh clone with no downloaded ROMs. Verify: `xxd -l 16 tests/fixtures/draw.ch8` shows instruction bytes only; file is tracked.
-- [ ] 6. Frame compare helper: PPM read/write in `chip8-core` (std-only) + `chip8-cli --compare a.ppm b.ppm` printing pixel-match percentage. Verify: unit test on two tiny PPMs (identical → 100%, one pixel off → <100%).
+- [ ] 6. PPM read/write in `chip8-core` (std-only). Verify: unit test round-tripping a tiny PPM.
+- [ ] 6a. Frame compare: `chip8-cli --compare a.ppm b.ppm` printing pixel-match percentage. Verify: unit test on two tiny PPMs (identical → 100%, one pixel off → <100%).
 - [ ] 7. `[check]` M5 headless: `chip8-cli --frames 60 --screenshot out.ppm tests/fixtures/draw.ch8` exits 0 and writes a 64x32 P6 PPM (blank frame acceptable at this stage — M5 is about the flag, not emulation). Verify: integration test runs the binary, checks exit code + PPM header.
-- [ ] 8. `[check]` `scripts/evidence.sh` + `evidence.min` ratchet: prints one status line per milestone (M1 runs `./verify.sh`; M5 runs the headless screenshot; M2/M3/M4 print SKIP while their ROMs/artifacts are absent), saves `frame.ppm` + `evidence.txt` into `$(git rev-parse --git-dir)/openloop-evidence/`, compares frames via `--compare`, exits non-zero only when a result is worse than `evidence.min`. Wire it into `verify.sh`. Verify: paste `bash scripts/evidence.sh` output (SKIP lines now, exit 0).
+- [ ] 8. `[check]` `scripts/evidence.sh` status: prints one status line per milestone (M1 runs `./verify.sh`; M5 runs the headless screenshot; M2/M3/M4 print SKIP while their ROMs/artifacts are absent). Wire it into `verify.sh`. Verify: paste `bash scripts/evidence.sh` output (SKIP lines now, exit 0).
+- [ ] 8a. `[check]` `evidence.min` ratchet: `evidence.sh` saves `frame.ppm` + `evidence.txt` into `$(git rev-parse --git-dir)/openloop-evidence/`, compares frames via `--compare`, exits non-zero only when a result is worse than `evidence.min`. Verify: both files exist in the evidence dir; `bash scripts/evidence.sh` exits 0.
 - [ ] 9. `[check]` M2 test-ROM check in `evidence.sh`: for each test ROM present in `roms/`, run it headless for a fixed frame count and compare the final frame to `roms/ref/<name>.ppm`, ratcheting the match; SKIP loudly when the ROM or reference is missing. Verify: paste output showing SKIP for all six ROMs.
 - [ ] 10. `[check]` M3 game check in `evidence.sh`: run the game with and without `--input keys.txt`, assert frame-after ≠ frame-before and non-blank, compare to golden, ratchet. SKIP until the game ROM exists. Verify: paste output showing SKIP.
 - [ ] 11. `[check]` M4 check in `evidence.sh`: keymap unit test exists and passes (1234/QWER/ASDF/ZXCV → keys 0–F) and `--tui` appears in `--help`. It is RED now; increment 44 turns it green. Full playability is judged by the `[ux]` increments, never by this check alone.
@@ -27,16 +31,21 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 - [ ] 12. ROM loading: `Chip8::load(bytes)` copies the program into memory, PC = 0x200. Verify: unit test.
 - [ ] 13. Fontset: load the standard 5x4 font at 0x050. Verify: unit test asserting font bytes at known addresses.
-- [ ] 14. Fetch/decode skeleton + `00E0` CLS and `00EE` RET (stack). Verify: unit tests.
+- [ ] 14. Fetch/decode skeleton + `00E0` CLS. Verify: unit test (screen cleared).
+- [ ] 14a. `00EE` RET + call stack. Verify: unit test.
 - [ ] 15. Jumps/calls: `1nnn`, `2nnn`, `Bnnn` (jump-with-offset quirk flag wired later). Verify: unit tests.
 - [ ] 16. Compares: `3xNN`, `4xNN`, `5xy0`, `9xy0` (skip if/does not equal). Verify: unit tests.
 - [ ] 17. Registers: `6xNN`, `7xNN` (no carry), `8xy0` (set). Verify: unit tests.
-- [ ] 18. Logic/shift: `8xy1`..`8xy6`, `8xy7`, `8xyE` with the shift quirk flag (default per Timendus suite). Verify: unit tests covering both quirk settings.
+- [ ] 18. Logic: `8xy1`/`8xy2`/`8xy3` (OR/AND/XOR). Verify: unit tests.
+- [ ] 18a. Arithmetic: `8xy4` (add, carry in vF), `8xy5` (subtract, borrow in vF). Verify: unit tests.
+- [ ] 18b. Shift: `8xy6`/`8xy7`/`8xyE` with the shift quirk flag (default per Timendus suite). Verify: unit tests covering both quirk settings.
 - [ ] 19. Index: `Annn` (set I), `Fx29` (font sprite pointer). Verify: unit tests.
 - [ ] 20. Random: `CxNN` with a seedable RNG so it is testable. Verify: unit test.
 - [ ] 21. Draw: `Dxyn` sprite XOR with collision flag in vF, wrap/clip quirk flag. Verify: unit test rendering a known sprite into the framebuffer.
-- [ ] 22. Keys: `Ex9E`/`ExA1` skip-if-key-down, `Fx0A` wait-for-key (blocks on key state + timer). Verify: unit tests.
-- [ ] 23. Timers: `Fx07` delay read, `Fx15` delay write, `Fx18` beep flag (tracked, no sound — non-goal), 60 Hz tick decrementing both. Verify: unit tests.
+- [ ] 22. Keys: `Ex9E`/`ExA1` skip-if-key-down. Verify: unit tests.
+- [ ] 22a. `Fx0A` wait-for-key (blocks on key state + timer). Verify: unit test.
+- [ ] 23. Timers: `Fx07` delay read, `Fx15` delay write, `Fx18` beep flag (tracked, no sound — non-goal). Verify: unit tests.
+- [ ] 23a. 60 Hz tick decrementing delay + beep timers. Verify: unit test.
 - [ ] 24. `Fx1E` (I += VX), `Fx33` BCD split into hundreds/dec/units. Verify: unit tests.
 - [ ] 25. `Fx55`/`Fx65` load/store V0..VX with the increment quirk flag (both settings tested). Verify: unit tests.
 - [ ] 26. Quirks struct: five configurable flags (shift, load/store increment, jump-with-offset, vF reset, wrap/clip), defaults = Timendus test-suite values. Verify: per-quirk unit test flipping behaviour.
@@ -44,8 +53,10 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 ## Phase 2 — CLI: scripted input
 
-- [ ] 28. `--input keys.txt` parser: lines of "frame number + key press/release"; apply at the right frame. Verify: unit test on the parser.
-- [ ] 29. CLI wiring: ROM path argument, clean error + non-zero exit when missing; integration test runs the binary with `--input` on the fixture ROM and asserts the frame changed. Verify: `./verify.sh`.
+- [ ] 28. `--input keys.txt` parser: parse lines of "frame number + key press/release" into events. Verify: unit test on the parser.
+- [ ] 28a. Apply parsed input events at the right frame while running. Verify: unit test that an event applies at its scripted frame.
+- [ ] 29. CLI wiring: ROM path argument, clean error + non-zero exit when missing. Verify: run the binary with a missing ROM path → error message + non-zero exit.
+- [ ] 29a. Integration test: run the binary with `--input` on the fixture ROM and assert the frame changed. Verify: `./verify.sh`.
 
 - [ ] 30. `[ux]` Tester: fresh clone → `./verify.sh` green, headless screenshot of the fixture ROM (non-blank), `bash scripts/evidence.sh` runs; paste outputs and report anything that does not behave like a real product.
 
@@ -72,7 +83,8 @@ Milestones (ACCEPTANCE.md): M1 builds · M2 test ROMs pass · M3 game runs · M4
 
 - [ ] 44. Keymap module: 1234/QWER/ASDF/ZXCV → CHIP-8 keys 0–F. Verify: unit test (turns the M4 check in increment 11 green).
 - [ ] 45. TUI renderer: frame → unicode half-block string (▀▄█ + spaces, 64x32 screen). Verify: unit test mapping a known frame to expected rows.
-- [ ] 46. TUI loop: raw terminal via `stty` spawned with `std::process::Command` (std-only, no `unsafe`, no crates), read stdin keys, run at ~60 Hz with timer ticks, exit cleanly on Esc. Verify: `cargo test` + manual smoke run.
+- [ ] 46. TUI loop: raw terminal via `stty` spawned with `std::process::Command` (std-only, no `unsafe`, no crates); run at ~60 Hz with timer ticks, render frames, restore the terminal on exit. Verify: manual smoke run — screen renders, terminal restored.
+- [ ] 46a. TUI input: read stdin keys, exit cleanly on Esc. Verify: `cargo test` + manual smoke run — keys respond, Esc exits.
 - [ ] 47. `[ux]` Tester: `chip8-cli --tui roms/<game>.ch8` over SSH — screen renders with half-blocks, keys respond, speed feels right (~60 Hz, not sped up/slowed), Esc exits cleanly; paste what was observed and report.
 
 ## Phase 6 — Done, measured
