@@ -205,6 +205,16 @@ impl Emulator {
                     }
                 }
                 0xA => self.i = op & 0x0FFF, // Annn: I = NNN
+                0xB => {
+                    // Bnnn (Cowgod): jump to NNN; with the SCHIP jump_offset
+                    // quirk the target is NNN + V0.
+                    let nnn = op & 0x0FFF;
+                    self.pc = if self.quirks.jump_offset {
+                        (nnn + u16::from(self.v[0])) & 0xFFF
+                    } else {
+                        nnn
+                    };
+                }
                 0xC => {
                     // CxKK (Cowgod): Vx = random & KK. RNG = xorshift32 state
                     // (Marsaglia 2003), fixed seed so runs are reproducible.
