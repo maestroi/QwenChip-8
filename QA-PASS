@@ -1,6 +1,0 @@
-QA-PASS 1.13 M3 — every claim reproduced 2026-12-09
-cargo test --workspace: all targets ok, 0 failed (add_imm 3 passed; 7xKK = wrapping_add, VF untouched, lib.rs:130)
-chip8-cli --frames 60 roms/2-ibm-logo.ch8: rc=0, 6157-byte PPM, 230 lit px; --frames 3 byte-identical; cmp vs roms/ref/2-ibm-logo.ppm: identical
-scripts/check-milestones.sh: M1,M2,M3 PASS (M3 golden match 100%), M6,M9 PASS; 5 FAILs (M4-quirks,M5,M7x2,M8) all documented/parked
-./verify.sh -> verify: OK; sh scripts/evidence.sh -> evidence: OK nonblank=1560
-Independent: local ROM sha256 == upstream Timendus bin/2-ibm-logo.ch8 (053cf3da…); frame vs upstream ibm-logo.png: mismatches=0/2048, 230/230 lit
