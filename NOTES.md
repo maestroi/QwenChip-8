@@ -330,3 +330,22 @@ Logo ROM still blank after 1.8: its first ops are 6101/6008/a250 (6xkk/Annn, pha
 increment 2.6) so V/I stay 0 and D01f draws nothing from zeroed memory. Frames become
 non-blank when 2.6 lands; evidence.min stays 0. Next: 1.9 wrap quirk.
 - [qa] QA PASS — increment 1.8 DxyN; all NOTES.md claims match real output. | cargo test -p chip8-core --test draw -> ok. 4 passed; 0 failed (XOR pixels, VF collision, partial overlap, edge clipping; 18 asserts, non-vacuous). | ./verify.sh -> "evidence: OK nonblank=0 >= evidence.min=0" / "verify: OK" (rc=0); scripts/evidence.sh rc=0. | bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8, exactly as claimed (frames blank until 2.6, confirmed by M2 "frame blank"). | Goal met: git show HEAD adds a real 0xD arm in step() — XOR sprite from I at (Vx,Vy), VF=1 on 1->0 flip, clipped at 64x32 edges; behavior verified by tests, not just compile.
+
+## Increment 1.9 — draw wrap quirk (done)
+
+TDD: chip8-core/tests/wrap.rs written first (Cowgod/Timendus wrap semantics: x wraps
+at 64, y wraps at 32; VF collision applies to wrapped pixels too). Red run: 2 failed
+(wrap tests) vs clipping-only code. Impl: 0xD arm gates the clip breaks on
+`!self.quirks.wrap` and indexes with `% 64` / `% 32` (identity in clip mode). Real output:
+
+```
+$ cargo test -p chip8-core --test wrap        (before impl) -> 2 passed; 2 failed
+$ cargo test -p chip8-core --test wrap        (after impl)  -> ok. 4 passed; 0 failed
+$ cargo test --workspace -> all test targets ok (incl. draw.rs clip tests, wrap=false)
+$ ./verify.sh -> "evidence: OK nonblank=0 >= evidence.min=0" / "verify: OK" (rc=0)
+$ bash scripts/check-milestones.sh -> PASS M1, M6, M9; 9 FAIL M2-M5/M7-M8 (unchanged; frames blank until 2.6)
+```
+
+Note: Quirks::default() already had wrap=true (COSMAC VIP), so 1.8's draw.rs tests
+explicitly set wrap=false and still pass. No CHECKS.md entry: unit tests only, no
+ROM/reference compare added. Next: 1.12 golden frames (needs non-blank frames -> 2.6).
