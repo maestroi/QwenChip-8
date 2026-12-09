@@ -13,3 +13,8 @@ __pycache__/
 *.dmp
 core
 .DS_Store
+# openloop: CHIP-8 ROMs live in roms/ but are never committed (GOAL rule)
+roms/*.ch8
+roms/ref/
+# openloop: cargo build output
+target/
