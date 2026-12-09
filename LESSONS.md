@@ -1,45 +1,51 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
-CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0. State: PASS M1/M2/M3/M4/M6/M9; all 5 suite goldens in roms/ref/ match 100% (goldens.min=100, evidence.min=1560). Weak spots: M4's 5-quirks golden proves only the menu screen and the no-flips quirk config is provisional until 2.12c-ii runs the body; M6 passes exit-0 only until 3.3/3.3a. Expected FAILs (4): M5 + M7×2 need roms/inputs/{keypad,br8kout,danm8ku}.txt + roms/ref/ goldens, M8 needs the TUI — parked behind 2.12c per DIRECTION.md, do not start them. Next per PLAN/DIRECTION: 2.12c-ii (5-quirks body → result screen) → 2.12c-iii (result golden + checker) → 3.2a/b → 3.3/3.3a.
+CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0.
+State: PASS M1/M2/M3/M4/M6/M9; all 5 suite goldens in roms/ref/ match 100% (goldens.min=100, evidence.min=1560).
+Weak spots: M4's 5-quirks golden proves only the menu screen; the no-flips quirk config is provisional until 2.12c-ii runs the body (DIRECTION.md).
+M6 passes exit-0 only until 3.3/3.3a adds flag tracking — never claim "M6 met".
+Expected FAILs (4): M5 + M7×2 need roms/inputs/{keypad,br8kout,danm8ku}.txt + goldens; M8 needs the TUI — parked behind 2.12c per DIRECTION.md, do not start them.
+Next: 2.12c-ii-b (edit roms/inputs/quirks.txt — append press+release key events; it holds only `10 f press`, no release) → 2.12c-ii-c (assert result screen vs suite quirks.png) → 2.12c-iii (record roms/ref/5-quirks-result.ppm + checker), then 3.2/3.3.
 
 ## Where things live
-- Docs: GOAL.md (constraints + evidence rule), PLAN.md (increments; 2.12c-ii/iii are next), ACCEPTANCE.md (M1–M9), TOOLS.md, CHECKS.md (one bullet per runnable ground-truth check), NOTES.md (evidence log), DIRECTION.md (focus/parked/watch).
-- verify.sh = build+test+clippy -D warnings+fmt+evidence → "verify: OK"; scripts/check-milestones.sh = one function per M1..M9, exit 1 on any FAIL, golden() ratchets goldens.min=100, m4 uses SUITE_FRAMES=5000, m5/m7 already demand roms/inputs/*.txt + goldens; scripts/evidence.sh ratchets evidence.min=1560 (520 lit px × 3 RGB bytes) — both raise-only, evidence written to .git/openloop-evidence/; scripts/ci.sh = fresh-clone build/test/version=0.1.0.
-- chip8-core/src/lib.rs: Quirks (Default = COSMAC VIP: wrap on, rest off; fields wrap, shift_vf_reset, jump_offset, load_store_inc_i), Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, impl Default), RNG_SEED=0x1337, load_rom (≤3584B, oversize rejected pre-copy), clear_display, step, run_frame, OPS_PER_FRAME=10, parse_key_script + ScriptEvent.
-- step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy0-7/E/9xy0/Annn/Bnnn/CxKK/0xD/E99E/ExA1/FX07/FX0A/FX15/FX18/FX1E/FX29/FX33/FX55/FX65; 8xy1=OR / 8xy2=AND (swap fixed in 2.12a); unknown opcodes ignored, never panic. Quirks wired: wrap (0xD), shift_vf_reset (8xy6/8xyE), jump_offset (Bnnn: NNN+V0), load_store_inc_i (FX55/FX65).
+- Docs: GOAL.md (constraints + evidence rule), PLAN.md (increments; 2.12c-ii-b/ii-c/iii are next), ACCEPTANCE.md (M1–M9), CHECKS.md (one bullet per runnable ground-truth check), NOTES.md (evidence log), DIRECTION.md (focus/parked/watch), TOOLS.md.
+- verify.sh = build+test+clippy -D warnings+fmt+evidence → "verify: OK".
+- scripts/check-milestones.sh = one function per M1..M9, exit 1 on any FAIL; golden() ratchets goldens.min=100; m4 uses SUITE_FRAMES=5000; m5/m7 demand roms/inputs/*.txt + goldens; nonblank() assumes the exact 13-byte PPM header.
+- scripts/evidence.sh ratchets evidence.min=1560 (520 lit px × 3 RGB bytes); evidence written to .git/openloop-evidence/; both ratchets raise-only. scripts/ci.sh = fresh-clone build/test + all packages at 0.1.0.
+- chip8-core/src/lib.rs: Quirks (Default = COSMAC VIP: wrap on, shift_vf_reset/jump_offset/load_store_inc_i off), Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, impl Default), RNG_SEED=0x1337 (xorshift32 13/17/5), load_rom (≤3584 B, oversize rejected pre-copy), clear_display, step, run_frame, OPS_PER_FRAME=10, parse_key_script + ScriptEvent.
+- step() decodes 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy0-7/8xyE/9xy0/Annn/Bnnn/CxKK/DxyN/E99E/ExA1/FX07/FX0A/FX15/FX18/FX1E/FX29/FX33/FX55/FX65; unknown opcodes ignored, never panic. 8xy1=OR / 8xy2=AND (swap fixed in 2.12a). Quirks wired: wrap (0xD), shift_vf_reset (8xy6/8xyE), jump_offset (Bnnn: NNN+V0), load_store_inc_i (FX55/FX65).
 - chip8-core/tests/: one integration file per opcode family (add_imm, arith, bnnn, cls, control_flow, draw, fontset, initial_state, key_skip, load_rom, load_set_i, logic, mem_fx1e, mem_fx29, mem_fx33, mem_fx55_fx65, mov_8xy0, quirks_config, random, scripted_input, shift_shl, shift_shr, skip_family, sub_8xy5, subn, timers, wiring, wrap); chip8-cli/tests/: cli.rs, headless.rs, scripted_input_cli.rs.
-- chip8-cli/src/main.rs: arg parse; --frames/--screenshot → PPM; --input wired (3.1b: events with frame == f apply before frame f, 0-based); --tui (Phase 5) stub exits 1. Goldens → roms/ref/ (git-ignored); roms/inputs/ IS tracked (quirks.txt = "10 f press").
+- chip8-cli/src/main.rs: arg parse; --frames/--screenshot → PPM; --input applies events with frame == f before frame f's instructions (0-based); --tui stub exits 1 (Phase 5).
+- roms/ref/ goldens (git-ignored): 1-chip8-logo, 2-ibm-logo, 3-corax+, 4-flags, 5-quirks .ppm; roms/inputs/ IS tracked (quirks.txt = "10 f press"); *.ch8 stay on disk but git-ignored.
 
 ## Commands that work
 - ./verify.sh → "verify: OK"; cargo build|test|clippy --workspace; run cargo fmt --all before verifying.
 - ./scripts/check-milestones.sh → PASS M1/M2/M3/M4/M6/M9 + exactly the 4 parked FAILs (M5, M7×2, M8), exit 1; bash scripts/ci.sh → fresh-clone OK.
-- cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8 → exit 0, 6157-byte PPM; cmp -s roms/ref/<name>.ppm /tmp/out.ppm for each golden (CHECKS.md golden-logo/ibm/corax/flags/quirks; corax+/flags/quirks use --frames 5000).
-- Scripted input: cargo run -q --bin chip8-cli -- --frames 300 --screenshot /tmp/q.ppm --input roms/inputs/quirks.txt roms/5-quirks.ch8 → leaves the 5-quirks menu (CHECKS.md quirks-exit-menu; lit px 312 vs menu 316; count with tail -c +14 file | LC_ALL=C tr -d '\0' | wc -c — awk needs LC_ALL=C).
+- cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8 → exit 0, 6157-byte PPM; cmp -s roms/ref/<name>.ppm /tmp/out.ppm per golden (CHECKS.md golden-logo/ibm/corax/flags/quirks; corax+/flags/quirks use --frames 5000).
+- Scripted input: cargo run -q --bin chip8-cli -- --frames 300 --screenshot /tmp/q.ppm --input roms/inputs/quirks.txt roms/5-quirks.ch8 → leaves the 5-quirks menu (CHECKS.md quirks-exit-menu; 312 lit px vs menu 316). Count lit px: tail -c +14 FILE | LC_ALL=C tr -d '\0' | wc -c (awk needs LC_ALL=C).
 
 ## Conventions
 - Evidence rule: paste real output into NOTES.md before marking an increment done; colour counts are never proof — compare frames to roms/ref/ goldens, ratchet goldens.min/evidence.min; a frame after scripted input must DIFFER; read PPMs with a parser, never eyeball.
 - TDD: write the failing test first, then implement; the red must fail for a real reason (vacuous reds seen: 2.6 determinism — both RNGs read 0; Vx=0 FX1E). Bin-only crates are integration-tested via env!("CARGO_BIN_EXE_chip8-cli"), no lib target.
-- Headless output: P6 PPM 64x32 bright-on-black, exact 13-byte header "P6\n64 32\n255\n" + 6144 RGB bytes (3 per pixel) = 6157 B total.
-- ROMs headerless; pc starts 0x200, +2 per instruction (skip adds +2 more); font at 0x050..0x0A0; quirk config decided (2.12b): defaults stand, no flips — the only observable flip (shift_vf_reset) is pinned off by the 4-flags golden and quirks_config.rs pins the menu quirk-independent.
-- Scripted input format: lines "frame key press|release", key = [redacted] digit 0-f, blank lines skipped, line-numbered errors; events apply before that 0-based frame's instructions.
+- Headless output: P6 PPM 64x32, exact 13-byte header "P6\n64 32\n255\n" + 6144 RGB bytes (3 per pixel) = 6157 B total; 1 byte/pixel (2061 B) fails nonblank, and reading goldens at 1 byte/pixel renders "noise" — check the byte count first.
+- ROMs headerless; pc starts 0x200, +2 per instruction (skip adds +2 more); font at 0x050..0x0A0.
+- Quirk config decided (2.12b): defaults stand, no flips — the only observable flip (shift_vf_reset) is pinned off by the 4-flags golden; chip8-core/tests/quirks_config.rs pins the menu quirk-independent. Still provisional until 2.12c-ii runs the body.
+- Scripted input format: lines "frame key press|release", key = [redacted] digit 0-f ("10" rejected, "f" ok), blank lines skipped, line-numbered errors; events apply before that 0-based frame's instructions.
+- 5-quirks ROM: headless renders the MENU (quirks-platform.png), not the result screen; keys E=cursor up, F=cursor down, A=select, 1-3=direct jump; every move/select ends in waitKeyRelease, so scripts need press+release pairs — a press-only script hangs ("10 f press" erases the cursor, 312 px; 2.12c-ii-a).
 - No unsafe, no external emulation crates; core std-only; versions stay 0.1.0 until release (ci.sh enforces).
 - Keep increments tiny: one opcode family / one test file per increment.
-- If a milestone FAIL persists after its opcode increment, attack that root cause immediately instead of stacking more green unit-test increments (DIRECTION.md; 2.12a caught 3 real defects this way).
-- Never claim M6 met on exit 0 — M6 needs flag tracking + a real assertion (3.3/3.3a); DIRECTION.md Watch flags QA doing exactly that.
+- If a milestone FAIL persists after its opcode increment, attack that root cause immediately instead of stacking green unit-test increments (DIRECTION.md; 2.12a caught 3 real defects this way).
 
 ## Mistakes / dead ends to avoid
 - Too-large increments die: 2.4, 2.10 and the first 2.12c attempt all failed with "session failed or timed out ... Cancelled a request for input this run cannot answer: Web Search" — never web search (Cowgod semantics + the nibble-arm patterns in lib.rs suffice) and split anything touching more than one opcode family.
-- PPM pixels are 3 RGB bytes: writing 1 byte/pixel (2061 B) fails nonblank; reading goldens at 1 byte/pixel renders "noise" — check the byte count first.
 - 00EE ≠ 00E0: the 0x00E0 arm + match `_ => {}` silently ignored 00EE — give it its own arm.
-- Never commit *.ch8 (git rm --cached keeps them on disk); target/ and roms/ref/ are git-ignored; roms/inputs/ is tracked.
 - Don't assert memory all-zero: fontset writes 0x050..0x0A0 (initial_state.rs excludes that region) — pick test addresses clear of it (0x0300/0x0600).
-- Operand-before-overwrite: when x or y == F the operand is VF — read carry/borrow/LSB/MSB before assigning v[x] (8xy4, 8xy5, 8xy7, shifts); 8xy1/2/3 never touch VF; skip = pc += 2 after the normal fetch advance.
+- Operand-before-overwrite: when x or y == F the operand is VF — read carry/borrow/LSB/MSB before assigning v[x] (8xy4, 8xy5, 8xy7, shifts); 8xy1/2/3 never touch VF.
 - Key ops read the key number from Vx (masked &0xF), not the register index — ExA1 first consulted keys[x] and went red for the wrong reason.
-- Check existing Quirks fields and their real semantics before wiring: jump_offset is NNN+V0 (SCHIP), not PC+kk — PLAN wording misleads; the FX55/FX65 field is load_store_inc_i, which PLAN calls "increment_i"; PLAN 2.3 had 8xy1/8xy2 swapped (goldens caught it).
-- Verify expected bytes against the code, not memory: the '2' glyph here is [F0,10,F0,80,F0] (2.10b's first expectation was wrong); opcode encoding traps — 8xy0's low nibble must be 0 (0x8750, not 0x8705), 8F00 is x=F,y=0 (2.12a).
-- The Timendus screens draw codes from embedded 4x4 sprites, NOT the fontset — an unreadable PPM grid is not automatically a font bug; diff against the suite's reference PNGs first (amber-on-amber #FFCC00 on #996F00: threshold the bright channel, sample 12x block centres, never "non-black = lit").
-- DxyN XORs: a "redraw" loop toggles the glyph each cycle and the final frame depends on draw parity (3.1b test-ROM trap) — draw once, then self-jump (120A).
-- 5-quirks headless renders the MENU (quirks-platform.png), not the result screen; the body needs keypad input or a 0x1FF preset; only key f leaves the menu (key 1 does not) — 2.12b/2.12c-i2.
+- Check existing Quirks fields and their real semantics before wiring: jump_offset is NNN+V0 (SCHIP), not PC+kk; the FX55/FX65 field is load_store_inc_i (PLAN calls it "increment_i"); PLAN 2.3 had 8xy1/8xy2 swapped (goldens caught it).
+- Verify expected bytes against the code, not memory: this fontset's '2' glyph is [F0,10,F0,80,F0] (2.10b's first expectation was wrong); opcode encoding traps — 8xy0's low nibble must be 0 (0x8750, not 0x8705), 8F00 is x=F,y=0 (8FF0 is x=F,y=F).
+- Timendus screens draw codes from embedded 4x4 sprites, NOT the fontset — an unreadable PPM grid is not automatically a font bug; diff against the suite's reference PNGs first (amber-on-amber #FFCC00 on #996F00: threshold the bright channel, sample 12x block centres, never "non-black = lit").
+- DxyN XORs: a "redraw" loop toggles the glyph each cycle and the final frame depends on draw parity — draw once, then self-jump (120A) (3.1b test-ROM trap).
 - Python sims: rebinding `disp` without `global` silently empties the display; a /tmp PPM decoder once emitted unrelated Z80-disassembly lines (environment artifact) — treat such output as untrusted noise and rewrite the decoder minimal.
 - No bash test harness: verify bash scripts by running them and pasting real output into NOTES.md.
 - clippy -D warnings: impl Default next to every new(); a one-arm match fires single_match; rustfmt splits single-line asserts — cargo fmt --all before verify.
