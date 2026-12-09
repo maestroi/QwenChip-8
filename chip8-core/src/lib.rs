@@ -268,6 +268,29 @@ impl Emulator {
                         self.pc = (self.pc + 2) & 0xFFF;
                     }
                 }
+                0xF => {
+                    let x = ((op >> 8) & 0xF) as usize;
+                    match op & 0xFF {
+                        0x07 => self.v[x] = self.dt, // FX07: Vx = delay timer
+                        0x0A => {
+                            // FX0A (Cowgod): wait for a key press and store it
+                            // in Vx. With no key down, rewind pc so the
+                            // instruction retries on a later frame (headless
+                            // "block"); lowest pressed key number wins.
+                            match self.keys.iter().position(|&k| k) {
+                                Some(k) => self.v[x] = k as u8,
+                                None => self.pc = (self.pc.wrapping_sub(2)) & 0xFFF,
+                            }
+                        }
+                        0x15 => {
+                            // FX15: delay timer = Vx, sound timer = Vx.
+                            self.dt = self.v[x];
+                            self.st = self.v[x];
+                        }
+                        0x18 => self.st = self.v[x], // FX18: sound timer = Vx
+                        _ => {}                      // other Fxxx ignored until phase 2 lands them
+                    }
+                }
                 _ => {}
             }
         }

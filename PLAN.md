@@ -114,8 +114,10 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
 - [x] 2.8 Key skip: `E99E` / `EA1` skip when key pressed / not + tests (set keys in test).
   (Done: chip8-core/tests/key_skip.rs — 5 tests TDD, 3 skip cases red first then green;
   0xE arm in lib.rs reads key number from Vx, masked &0xF; CHECKS.md += key-skip-e99e-ea1.)
-- [ ] 2.9 Timers and key wait: `FX07` read dt, `FX15` set dt/st, `FX18` sound timer,
-  `FX0A` block until a key press and store it + tests.
+- [x] 2.9 Timers and key wait: `FX07` read dt, `FX15` set dt/st, `FX18` sound timer,
+  `FX0A` block until a key press and store it + tests. (Done: chip8-core/tests/timers.rs —
+  5 tests TDD, all 5 red first then green; 0xF arm in lib.rs, FX0A rewinds pc to retry
+  when no key is down; CHECKS.md += timers-fx07-fx15-fx18-fx0a; ./verify.sh OK.)
 - [ ] 2.10 Memory ops: `FX1E` I+=Vx, `Fx29` I = font sprite for Vx, `FX33` BCD + tests.
 - [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
   or not) + tests both modes.
