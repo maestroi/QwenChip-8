@@ -161,7 +161,14 @@ impl Emulator {
                             self.v[x] = sum as u8;
                             self.v[0xF] = (sum > 0xFF) as u8;
                         }
-                        _ => {} // 8xy0/5/6/7/E unimplemented until 2.4/2.5, ignored
+                        6 => {
+                            // 8xy6 (Cowgod): Vx >>= 1; VF = old LSB, or 0 with
+                            // the shift_vf_reset quirk.
+                            let lsb = self.v[x] & 1;
+                            self.v[x] >>= 1;
+                            self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { lsb };
+                        }
+                        _ => {} // 8xy0/5/7/E unimplemented until 2.4b/2.5, ignored
                     }
                 }
                 0x7 => {
