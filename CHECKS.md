@@ -16,3 +16,4 @@
 - **add-imm**: `cargo test -p chip8-core --test add_imm` (chip8-core/tests/add_imm.rs: 7xKK Vx+=KK with 8-bit wrap, VF untouched — Cowgod spec; the opcode roms/2-ibm-logo.ch8 needs to space its sprite draws)
 - **golden-ibm**: `target/debug/chip8-cli --frames 60 --screenshot /tmp/golden-ibm.ppm roms/2-ibm-logo.ch8 && cmp -s roms/ref/2-ibm-logo.ppm /tmp/golden-ibm.ppm` (exit 0 = fresh run byte-matches the recorded golden roms/ref/2-ibm-logo.ppm; needs local roms/ and the golden)
 - **skip-family**: `cargo test -p chip8-core --test skip_family` (chip8-core/tests/skip_family.rs: 3xKK skip if Vx==KK, 4xKK skip if Vx!=KK, 5xy0 skip if Vx==Vy, 9xy0 skip if Vx!=Vy — pc +4 on skip, +2 otherwise, per Cowgod spec)
+- **arith-8xy4**: `cargo test -p chip8-core --test arith` (chip8-core/tests/arith.rs: 8xy4 Vx+=Vy with 8-bit wrap and VF=carry (1 iff sum>0xFF, VF-as-operand overwritten by carry), unknown 8xy* nibbles ignored — Cowgod spec; 7xKK covered by add-imm bullet)
