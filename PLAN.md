@@ -201,22 +201,42 @@ records both the diagnosis and the working script. Split into i1/i2:
   (Done: rc=0, 312 lit px — still the PLATFORM menu, byte-identical to the i1 300-frame
   screen; only diff vs golden = the 4-px menu cursor (erased by 'f', then waitKeyRelease
   blocks: script has no release event). Root cause + ii-b key plan in NOTES.md.)
-- [ ] 2.12c-ii-b Strengthen M4 quirks, step 2b of 3: reach the result screen by editing
-  only `roms/inputs/quirks.txt` — append press/release key events that advance the ROM
-  past the menu into the test body. Key-timing rule (lead ruling; NOTES ii-a's same-frame
-  example is wrong): 3.1b applies every event with `e.frame == f` BEFORE frame f's
-  instructions run (chip8-cli/src/main.rs:79), so a press and its release on the SAME
-  frame are invisible to the ROM — every press needs its release on a LATER frame
-  (release frame >= press frame + 1; the ROM's waitKeyRelease spins until the release
-  lands). Candidate sequences (NOTES ii-a, from the suite source): digit `1` press +
-  later `1` release = direct jump to the CHIP-8 platform (no cursor moves needed); or
-  `f`/`e` cursor moves + `a` select, each press/release on its own frame. One file, no
-  code change. If the body still halts on a non-result screen after the appended keys,
-  record the exact blocker (0x1FF preset? frame budget? key timing?) as a NEW increment
-  — never re-claim M4 quirks on the menu golden alone.
-  Verify: re-run at ii-a's frame budget; the final screen is the result-screen shape
-  (per-quirk OK lines, no FAIL text in the ASCII dump) or NOTES.md holds the new blocker;
-  paste the identification into NOTES.md.
+- [ ] 2.12c-ii-b1 Strengthen M4 quirks, step 2b-1 of 3 (split from the failed 2.12c-ii-b —
+  NOTES.md records why: the session ran out of context, "the increment is too big for one
+  session"; NOT a missing prerequisite — 3.1b's `--input` is wired and NOTES 2.12c-ii-a
+  already records the diagnosis and the key plan, so there is no investigation increment).
+  Key-timing rule (NOTES ii-a's same-frame example is wrong): 3.1b applies every event
+  with `e.frame == f` BEFORE frame f's instructions run, so every press needs its release
+  on a LATER frame (release frame >= press frame + 1; the ROM's waitKeyRelease spins until
+  the release lands). Create `roms/inputs/quirks-body.txt` with exactly two lines —
+  `10 1 press` and `11 1 release`: digit `1` press + later `1` release is NOTES ii-a's
+  direct-jump-to-CHIP-8 candidate (no cursor moves needed), and a fully released script
+  never hangs in waitKeyRelease. Do NOT edit `roms/inputs/quirks.txt`: the committed
+  CHECKS.md quirks-exit-menu check runs that file at 300 frames and pins exactly 936
+  non-black bytes, which appended jump events would break. One new file, no code change.
+  Verify: `cargo run --bin chip8-cli -- --frames 300 --screenshot /tmp/opencode/quirks-iib.ppm
+  --input roms/inputs/quirks-body.txt roms/5-quirks.ch8` exits 0 with no "invalid input"
+  (the parser accepts both lines); paste the rc into NOTES.md.
+- [ ] 2.12c-ii-b2 Strengthen M4 quirks, step 2b-2 of 3: one body run + screen
+  identification. `cargo run -q --bin chip8-cli -- --frames 5000 --screenshot
+  /tmp/opencode/quirks-body2.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`
+  (5000 frames like the ii-a/2.12a/b runs; i1/i2 used only 300), ASCII-dump the final
+  64x32 screen and record in NOTES.md which documented screen it is (menu / body /
+  result), its lit-px count, and whether it shows the per-quirk OK lines. Touches NOTES.md
+  only; do NOT repeat the recorded probes (single-key sweep NOTES 3.1b; 16-quirk-mask
+  probe NOTES 2.12b; ii-a's 312-px menu-exit run). If the screen is the result screen
+  (per-quirk OK lines, no FAIL text in the dump), record that identification and stop —
+  2.12c-ii-c asserts it against the suite's quirks.png; never re-claim M4 quirks on the
+  menu golden alone.
+- [ ] 2.12c-ii-b3 Strengthen M4 quirks, step 2b-3 of 3 (only if ii-b-2 recorded a
+  non-result screen): append exactly ONE press/release pair to `roms/inputs/quirks-body.txt`,
+  chosen from ii-b-2's recorded band layout (release frame >= press frame + 1 per the 3.1b
+  timing rule — e.g. the body's confirm/start key if ii-b-2 shows it waits for one), then
+  re-run ii-b-2's 5000-frame command with the edited script and record the screen
+  identification in NOTES.md. One file edit + one run, no code change. If the body still
+  halts on a non-result screen after the appended keys, record the exact blocker (0x1FF
+  preset? frame budget? key timing?) as a NEW increment — never re-claim M4 quirks on the
+  menu golden alone.
 - [ ] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
   suite's quirks.png once into /tmp/opencode (never commit) and diff the ii-b result-
   screen run against it with the 2.12a method (12x block-centre sampling, bright-channel
