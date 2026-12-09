@@ -92,8 +92,13 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   failed first, then passed; ./verify.sh OK.)
 - [x] 2.3 Logic: `8xy1` AND, `8xy2` OR, `8xy3` XOR + tests. (Done: chip8-core/tests/logic.rs,
   4 tests TDD — 3 logic tests failed first, then passed; ./verify.sh OK.)
-- [ ] 2.4 Shifts: `8xy6` SHR, `8xyE` SHL with `quirks.vf_reset` flag (VF keeps/clears
-  LSB) + tests for both modes.
+- [ ] 2.4a Shifts SHR `8xy6` + `vf_reset` quirk: add `vf_reset: bool` to `Quirks` in
+  chip8-core/src/lib.rs (COSMAC VIP default per NOTES 1.3) and the nibble-6 arm in
+  `step()`'s `0x8` match in chip8-core/src/lib.rs — VF = old LSB when !vf_reset, cleared
+  to 0 when vf_reset. TDD: chip8-core/tests/shift_shr.rs, both modes red first then green.
+- [ ] 2.4b Shifts SHL `8xyE`: the nibble-0xE arm in `step()`'s `0x8` match in
+  chip8-core/src/lib.rs — VF = old MSB when !vf_reset, cleared to 0 when vf_reset (flag
+  already landed in 2.4a). TDD: chip8-core/tests/shift_shl.rs, both modes red first then green.
 - [ ] 2.5 `8xy7` SUBN + test.
 - [ ] 2.6 `6xkk` load, `Annn` set I, `Cxkk` random (xorshift state, masked with kk) +
   tests (bounded, deterministic seed).
