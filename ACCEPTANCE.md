@@ -1,7 +1,8 @@
 # ACCEPTANCE.md — is the GOAL really met?
 
 Goal: Rust CHIP-8 emulator (chip8-core + chip8-cli) passing Timendus test ROMs, running games
-headlessly, playable in a terminal. Repo is bootstrap: no Cargo.toml/code yet [known: ls].
+headlessly, playable in a terminal. Repo is built: cargo workspace chip8-core + chip8-cli,
+headless runner wired; M1-M4/M6/M9 green, M5/M7/M8 pending input/TUI work [2026-12-09: scripts/check-milestones.sh].
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].
@@ -29,11 +30,11 @@ M7: game title-screen frame, then a frame after scripted input differs, non-blan
 M8: `chip8-cli --tui roms/danm8ku.ch8` draws 64x32 with half-blocks, 1234/QWER/ASDF/ZXCV layout,
    ~60 Hz, exits cleanly on Esc, works over SSH [known GOAL].
 M9: scripts/evidence.sh writes frame.ppm + evidence.txt under .git/openloop-evidence/ and fails if
-   worse than evidence.min; real output pasted into NOTES.md [known GOAL; none exist yet — known: ls].
+   worse than evidence.min; real output pasted into NOTES.md [known GOAL; landed — evidence.min=1560, exit 0 verified].
 
 ## 3. Ground truth outside the code
 - roms/LICENSES.md records sources and licences [known]. Upstream: github.com/Timendus/
   chip8-test-suite (documented pass screens), github.com/JohnEarnest/chip8Archive (CC0 games) [known].
-- No reference images or golden frames exist in the repo yet [known: ls roms/ = 8 .ch8 + LICENSES.md];
-  GOAL requires recording golden frames / pixel-match percentages on the first verified run.
+- Goldens recorded for 1-chip8-logo and 2-ibm-logo (roms/ref/, 100% pixel match); corax+/flags/quirks
+  and game goldens still pending — increments 2.12a/b and 4.x record them [known: ls roms/ref/].
 - Discrepancy: GOAL says roms/ is git-ignored, but .gitignore has no roms entry [known].
