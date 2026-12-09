@@ -23,7 +23,7 @@ and unit-tests; ROM checks run locally.
 
 ## Phase 1 — workspace, CI, headless pixels (M1, M2, M3)
 
-- [ ] 1.1 Workspace scaffold (M1): root `Cargo.toml` `[workspace]` with members
+- [x] 1.1 Workspace scaffold (M1): root `Cargo.toml` `[workspace]` with members
   `chip8-core`, `chip8-cli`, `version = "0.1.0"`, edition 2021; empty
   `chip8-core/src/lib.rs`; `chip8-cli/src/main.rs` parses args and prints usage.
   Verify: `cargo build --workspace` exits 0, `target/debug/chip8-cli` exists, M1 PASS.

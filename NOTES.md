@@ -72,3 +72,28 @@ Learned / notes:
 - No TDD test file: git-hygiene change, no source code touched; repo has no bash test
   harness, so the git ls-files/check-ignore/verify.sh outputs above are the verification.
 - [qa] QA PASS — increment 0.2 ROM hygiene (eca319c/d517b06). | ./verify.sh -> "verify: no Cargo.toml yet - bootstrap state, nothing to build or test", exit=0 (as claimed). | git ls-files roms/ -> only roms/LICENSES.md; git ls-files | grep -c .ch8 -> 0; at 2c49c7f 9 .ch8 files were tracked, so rm --cached genuinely changed tracking; all 9 .ch8 still on disk (ls roms/); git status clean. | git check-ignore -v -> .gitignore:17 roms/*.ch8, :18 roms/ref/, :20 target/ all match (claim reproduced); GOAL's "roms git-ignored, never commit" discrepancy fixed. | ACCEPTANCE.md M1-M9 all still unmet (bootstrap, no code) — none claimed by this increment.
+
+## Increment 1.1 — workspace scaffold (M1)
+
+TDD: added chip8-cli/tests/cli.rs first; against bootstrap (no Cargo.toml) it failed:
+`error: could not find Cargo.toml in ... or any parent directory`. After scaffold, real output:
+
+```
+$ cargo test --workspace          # chip8-cli/tests/cli.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo build --workspace && ls target/debug/chip8-cli
+-rwxrwxr-x ... target/debug/chip8-cli
+
+$ ./scripts/check-milestones.sh | grep -E "^(PASS|FAIL) M[12] "
+PASS M1 cargo build --workspace ok, target/debug/chip8-cli exists
+FAIL M2 run --frames 60 exited nonzero        # expected: no emulation until 1.10
+
+$ ./verify.sh   # build + test + clippy -D warnings + fmt
+verify: OK
+$ cargo metadata --format-version 1 --no-deps | grep -o '"version":"0.1.0"' | sort | uniq -c
+      2 "version":"0.1.0"
+```
+
+Learned: rustfmt wanted multi-line assert! in tests — ran `cargo fmt --all` before verify passed.
+Dead end: none; bin-only crate is integration-testable via `env!("CARGO_BIN_EXE_chip8-cli")`, no lib target needed.
