@@ -43,3 +43,31 @@ Learned / notes:
 - M5/M7 liveness uses two runs (fewer vs more frames) compared with `cmp`; will
   need real frame counts once the input files land in increment 3.x.
 - Dead end: none; first run already behaved as planned.- [qa] QA PASS — increment 0.1 (ce7926c): scripts/check-milestones.sh checker for M1..M9. | ./verify.sh -> "no Cargo.toml yet - bootstrap state", exit=0 (as claimed). | ./scripts/check-milestones.sh -> 9 FAIL lines (M1..M9) + "9 milestone(s) FAIL", exit=1; byte-identical to NOTES.md evidence, correct for bootstrap state (no false PASS). | nonblank() self-check on synthetic PPMs -> "blank: correctly rejected" / "drawn: correctly accepted" (claim reproduced). | CHECKS.md line 3 lists scripts/check-milestones.sh as a ground-truth check (claim true); script is executable.
+
+## Increment 0.2 — ROM hygiene (eca319c)
+
+Real output (evidence):
+
+```
+$ git rm --cached roms/*.ch8
+rm 'roms/1-chip8-logo.ch8' ... (9 files: 1..7, br8kout, danm8ku)
+
+$ git ls-files roms/
+roms/LICENSES.md
+
+$ git check-ignore -v roms/1-chip8-logo.ch8 roms/ref/x.ppm target/debug/chip8-cli
+.gitignore:17:roms/*.ch8	roms/1-chip8-logo.ch8
+.gitignore:18:roms/ref/	roms/ref/x.ppm
+.gitignore:20:target/	target/debug/chip8-cli
+
+$ ./verify.sh
+verify: no Cargo.toml yet - bootstrap state, nothing to build or test
+exit=0
+```
+
+Learned / notes:
+- Added `target/` and `roms/ref/` alongside `roms/*.ch8`: TOOLS.md/LESSONS.md dead-end
+  says 0.2 must also ignore target/ before any `git add .`, and PLAN.md header says
+  goldens in roms/ref/ are git-ignored. .ch8 files stay on disk (rm --cached only).
+- No TDD test file: git-hygiene change, no source code touched; repo has no bash test
+  harness, so the git ls-files/check-ignore/verify.sh outputs above are the verification.

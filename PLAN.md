@@ -17,7 +17,7 @@ and unit-tests; ROM checks run locally.
   + `evidence.min` compare), printing PASS/FAIL(+reason) per milestone and exiting 1 if
   any fail. Golden comparisons report SKIP until `roms/ref/` exists. Verify: run it —
   expect all FAIL (no code yet); paste output into NOTES.md.
-- [ ] 0.2 ROM hygiene (fixes the GOAL/.gitignore discrepancy): add `roms/*.ch8` to
+- [x] 0.2 ROM hygiene (fixes the GOAL/.gitignore discrepancy): add `roms/*.ch8` to
   `.gitignore` and `git rm --cached roms/*.ch8`, keeping `roms/LICENSES.md` tracked.
   Verify: `git ls-files roms/` lists only LICENSES.md.
 
