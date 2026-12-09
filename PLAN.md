@@ -202,12 +202,18 @@ records both the diagnosis and the working script. Split into i1/i2:
   screen; only diff vs golden = the 4-px menu cursor (erased by 'f', then waitKeyRelease
   blocks: script has no release event). Root cause + ii-b key plan in NOTES.md.)
 - [ ] 2.12c-ii-b Strengthen M4 quirks, step 2b of 3: reach the result screen by editing
-  only `roms/inputs/quirks.txt` — append the key events (press/release as ii-a's screen
-  identification requires) that advance the ROM from the screen ii-a found; the platform
-  branch reads memory[0x1FF] (NOTES 2.12b: 1=CHIP-8, 2=S-CHIP, 3=XO-CHIP), so menu keys
-  are the candidate. One file, no code change. If the body still halts on a non-result
-  screen after the appended keys, record the exact blocker (0x1FF preset? frame budget?
-  key timing?) as a NEW increment — never re-claim M4 quirks on the menu golden alone.
+  only `roms/inputs/quirks.txt` — append press/release key events that advance the ROM
+  past the menu into the test body. Key-timing rule (lead ruling; NOTES ii-a's same-frame
+  example is wrong): 3.1b applies every event with `e.frame == f` BEFORE frame f's
+  instructions run (chip8-cli/src/main.rs:79), so a press and its release on the SAME
+  frame are invisible to the ROM — every press needs its release on a LATER frame
+  (release frame >= press frame + 1; the ROM's waitKeyRelease spins until the release
+  lands). Candidate sequences (NOTES ii-a, from the suite source): digit `1` press +
+  later `1` release = direct jump to the CHIP-8 platform (no cursor moves needed); or
+  `f`/`e` cursor moves + `a` select, each press/release on its own frame. One file, no
+  code change. If the body still halts on a non-result screen after the appended keys,
+  record the exact blocker (0x1FF preset? frame budget? key timing?) as a NEW increment
+  — never re-claim M4 quirks on the menu golden alone.
   Verify: re-run at ii-a's frame budget; the final screen is the result-screen shape
   (per-quirk OK lines, no FAIL text in the ASCII dump) or NOTES.md holds the new blocker;
   paste the identification into NOTES.md.
