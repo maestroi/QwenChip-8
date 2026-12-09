@@ -1,13 +1,13 @@
 # LESSONS.md — playbook for the small model working in this repo (qwenchip-8)
 
-CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0. State after 2.8: PASS M1/M2/M3/M4/M6/M9; M4/M6 are weak (non-blank/exit-0 only — M4 goldens still SKIP until 2.12a). Expected FAILs (4): M5 + M7×2 need roms/inputs/*.txt, M8 needs the TUI — parked behind Phase 2, do not start them. Next per PLAN/DIRECTION: 2.9 timers (FX07/FX0A/FX15/FX18) → 2.10 FX1E/FX29/FX33 → 2.11 FX55/FX65 → 2.12a goldens (roms/ref/3-corax+.ppm + 4-flags.ppm) → 2.12b 5-quirks. One opcode family per increment — a combined two-family increment timed out once (2.4 → split 2.4a/2.4b).
-step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/9xy0/Annn/Bnnn/CxKK/0xD/E99E/ExA1; Fxxx still ignored (unknown opcodes never panic). Quirks: wrap (0xD), shift_vf_reset (8xy6/8xyE), jump_offset (Bnnn) wired; load_store_inc_i unwired until 2.11.
+CHIP-8 emulator, Rust workspace chip8-core (lib) + chip8-cli (bin), versions 0.1.0. State after 2.10a: PASS M1/M2/M3/M4/M6/M9; M4/M6 weak (non-blank/exit-0 only — M4 goldens still SKIP until 2.12a). Expected FAILs (4): M5 + M7×2 need roms/inputs/*.txt, M8 needs the TUI — parked behind Phase 2, do not start them. Next per PLAN/DIRECTION: 2.10b Fx29 → 2.10c FX33 → 2.11 FX55/FX65 → 2.12a goldens (roms/ref/3-corax+.ppm + 4-flags.ppm) → 2.12b 5-quirks.
 
 ## Where things live
 - Docs: GOAL.md (constraints+evidence rule), PLAN.md (increments), ACCEPTANCE.md (M1–M9), TOOLS.md, CHECKS.md (ground-truth checks), NOTES.md (evidence log), DIRECTION.md (focus).
 - verify.sh = build+test+clippy -D warnings+fmt+evidence → "verify: OK"; scripts/check-milestones.sh = one function per M1..M9, exit 1 on any FAIL, golden() ratchets goldens.min=100; scripts/evidence.sh ratchets evidence.min=1560 (520 lit px × 3 RGB bytes) — both raise-only; evidence writes .git/openloop-evidence/; scripts/ci.sh = fresh-clone build/test/version=0.1.0.
 - chip8-core/src/lib.rs: Quirks (Default = COSMAC VIP: wrap on, rest off), Emulator (memory [u8;4096], display [bool;64*32], pc=0x200, Default impl), RNG_SEED=0x1337, load_rom (≤3584B, oversize rejected pre-copy), clear_display, step, run_frame, OPS_PER_FRAME=10.
-- chip8-core/tests/: one integration file per opcode family (add_imm, arith, bnnn, cls, control_flow, draw, fontset, initial_state, key_skip, load_rom, load_set_i, logic, random, shift_shl, shift_shr, skip_family, subn, wiring, wrap); chip8-cli/tests/: cli.rs, headless.rs.
+- step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/9xy0/Annn/Bnnn/CxKK/0xD/E99E/ExA1/FX07/FX0A/FX15/FX18/FX1E; FX29/FX33/FX55/FX65 and all unknown opcodes ignored, never panic. Quirks wired: wrap (0xD), shift_vf_reset (8xy6/8xyE), jump_offset (Bnnn); load_store_inc_i unwired until 2.11.
+- chip8-core/tests/: one integration file per opcode family (add_imm, arith, bnnn, cls, control_flow, draw, fontset, initial_state, key_skip, load_rom, load_set_i, logic, mem_fx1e, random, shift_shl, shift_shr, skip_family, subn, timers, wiring, wrap); chip8-cli/tests/: cli.rs, headless.rs.
 - chip8-cli/src/main.rs: arg parse + headless --frames/--screenshot → PPM; --tui (Phase 5) and --input (Phase 3) stubs exit 1. Goldens → roms/ref/ (git-ignored); roms/inputs/ is NOT git-ignored.
 
 ## Commands that work
@@ -24,6 +24,7 @@ step() implements 00E0/00EE/1NNN/2NNN/3xKK/4xKK/5xy0/6xKK/7xKK/8xy1/2/3/4/6/7/E/
 - If a milestone FAIL persists after its opcode increment, attack that root cause immediately instead of stacking more green unit-test increments (DIRECTION.md).
 
 ## Mistakes / dead ends to avoid
+- Keep increments tiny: two too-large ones (2.4, 2.10) died with "session failed or timed out ... Cancelled a request for input this run cannot answer: Web Search" — never web search (Cowgod semantics + the 0x8/0xF arm patterns in lib.rs suffice) and split anything touching more than one opcode family.
 - PPM pixels are 3 RGB bytes: writing 1 byte/pixel (2061 B) fails nonblank; reading goldens at 1 byte/pixel renders "noise" — check the byte count first.
 - 00EE ≠ 00E0: the 0x00E0 arm + match `_ => {}` ignored 00EE — give it its own arm.
 - Never commit *.ch8 (git rm --cached keeps them on disk); target/ and roms/ref/ are git-ignored.
