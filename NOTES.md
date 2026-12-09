@@ -224,3 +224,4 @@ $ bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (expected, no emu
 Notes: font bytes from the Cowgod spec font table (MSB = top row); '0' = F0 90 90 90 F0 at
 0x050, 'F' at 0x09B..0x09F. Had to relax initial_state.rs's all-zero-memory assert to
 exclude the font region — expected since 1.5 deliberately writes memory. Dead ends: none.
+- [qa] QA PASS — increment 1.5 fontset (commit 86dba5f). | ./verify.sh -> "verify: OK", exit 0 (as claimed). | cargo test -p chip8-core --test fontset -> 2 passed: fontset_all_glyphs_present, fontset_first_and_last_glyph (as claimed). | bash scripts/check-milestones.sh -> PASS M1; 11 FAILs M2..M9 (as claimed; no emulation until 1.10). | Goal met: FONT (16x5 Cowgod table, verified glyph-by-glyph vs spec) copied into memory[0x050..0x0A0] in new(); tests assert real bytes ('0','F','5','A'), boundary zeros at 0x04F/0x0A0; initial_state.rs relaxation still asserts everything outside 0x050..0x0A0 is zero.
