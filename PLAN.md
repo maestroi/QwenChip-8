@@ -50,7 +50,7 @@ and unit-tests; ROM checks run locally.
   `cargo run --bin chip8-cli -- --frames 60 --screenshot /tmp/out.ppm roms/1-chip8-logo.ch8`
   exits 0 writing the PPM (blank until 1.8 draw lands; M2 PASSes once frames are
   non-blank); paste output.
-- [ ] 1.11 Evidence skeleton (M9 start — GOAL rule: before further feature work;
+- [x] 1.11 Evidence skeleton (M9 start — GOAL rule: before further feature work;
   moved above 1.7-1.9 because evidence.sh must exist before feature work, and now
   that 1.6a gives it a runnable program):
   `scripts/evidence.sh` runs the logo ROM headless, saves `frame.ppm` + `evidence.txt`
