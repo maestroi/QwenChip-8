@@ -29,3 +29,4 @@
 - **mem-fx1e**: `cargo test -p chip8-core --test mem_fx1e` (chip8-core/tests/mem_fx1e.rs: FX1E I+=Vx using the register named by the nibble, masked &0xFFF, pc +2 — Cowgod spec)
 - **mem-fx29**: `cargo test -p chip8-core --test mem_fx29` (chip8-core/tests/mem_fx29.rs: FX29 I = 0x050 + Vx*5 addresses the 5-byte font glyph for Vx, register named by the nibble, pc +2 — Cowgod spec; font at 0x050..0x0A0 per 1.5)
 - **mem-fx33**: `cargo test -p chip8-core --test mem_fx33` (chip8-core/tests/mem_fx33.rs: FX33 writes hundreds/tens/ones of Vx at I, I+1, I+2 — 255 -> 02/05/05, 9 -> 00/00/09, register named by the nibble, pc +2 — Cowgod spec)
+- **mem-fx55-fx65**: `cargo test -p chip8-core --test mem_fx55_fx65` (chip8-core/tests/mem_fx55_fx65.rs: FX55 stores V0..Vx at I..I+x, FX65 loads V0..Vx from I..I+x, I unchanged by default (COSMAC VIP) or advances by x+1 with quirks.load_store_inc_i (SCHIP), pc +2 — Cowgod spec)

@@ -136,8 +136,9 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   (255 -> 02/05/05, 9 -> 00/00/09), then green. One edit + one test file.
   (Done: 3 tests in chip8-core/tests/mem_fx33.rs, all 3 red first then green;
   CHECKS.md += mem-fx33; ./verify.sh OK.)
-- [ ] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
-  or not) + tests both modes.
+- [x] 2.11 Load/store: `FX55`/`FX65` with `quirks.increment_i` flag (I advances by x+1
+  or not) + tests both modes. (Done: chip8-core/tests/mem_fx55_fx65.rs — 4 tests TDD, all 4
+  red first then green; 0x55|0x65 arm in lib.rs; CHECKS.md += mem-fx55-fx65; ./verify.sh OK.)
 - [ ] 2.12a M4 run: `--frames` on `roms/3-corax+.ch8` and `roms/4-flags.ch8`; visually
   confirm the suite's documented pass screens (no failure text); record goldens in
   `roms/ref/`; wire pixel-match into the checker; paste output into NOTES.md.

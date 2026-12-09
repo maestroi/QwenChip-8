@@ -297,6 +297,22 @@ impl Emulator {
                         0x18 => self.st = self.v[x], // FX18: sound timer = Vx
                         0x1E => self.i = (self.i + self.v[x] as u16) & 0xFFF, // FX1E: I += Vx
                         0x29 => self.i = 0x050 + self.v[x] as u16 * 5, // FX29: I = font sprite for Vx
+                        0x55 | 0x65 => {
+                            // FX55/FX65 (Cowgod): store/load V0..Vx to/from
+                            // memory at I; SCHIP quirk advances I by x+1.
+                            let store = op & 0xFF == 0x55;
+                            for k in 0..=x {
+                                let addr = (self.i as usize + k) & 0xFFF;
+                                if store {
+                                    self.memory[addr] = self.v[k];
+                                } else {
+                                    self.v[k] = self.memory[addr];
+                                }
+                            }
+                            if self.quirks.load_store_inc_i {
+                                self.i = (self.i + x as u16 + 1) & 0xFFF;
+                            }
+                        }
                         _ => {} // other Fxxx ignored until phase 2 lands them
                     }
                 }
