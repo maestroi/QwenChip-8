@@ -157,8 +157,13 @@ Each increment = one opcode family + unit tests, Timendus suite defaults.
   identically for all 4 platforms x 16 quirk masks, so the ROM demands no flips: defaults
   stand, and the only observable flip (shift_vf_reset) is pinned off by the 4-flags golden.
   CHECKS.md += golden-quirks, quirks-config; chip8-core/tests/quirks_config.rs 2 tests.)
-- [ ] 2.13 [ux] Tester runs each of `roms/1..5` headless, compares frames against the
+- [x] 2.13 [ux] Tester runs each of `roms/1..5` headless, compares frames against the
   golden/pass screens, confirms no failure text appears, reports in NOTES.md.
+  (Done: all 5 rc=0, stable across frame counts, byte-identical to roms/ref/ goldens —
+  520/230/563/495/316 lit px, 2 colours each; ASCII shapes confirmed (logo, IBM bars,
+  25 checkmarks, flags text, PICK PLATFORM menu), no failure text; M2/M3/M4 met,
+  M5/M7/M8 cannot be tested headless (input/TUI parked) — not claimed. Evidence in
+  .git/openloop-evidence/ux-2.13/.)
 
 ## Phase 3 — keypad and beep (M5, M6)
 
