@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# scripts/check-milestones.sh — runs the real ACCEPTANCE.md commands for M1..M9.
+# Prints PASS/FAIL(+reason) per milestone; golden compares SKIP until roms/ref/ exists.
+# Exit 1 if any milestone fails. Usage: scripts/check-milestones.sh
+set -u
+cd "$(dirname "$0")/.."
+
+BIN=target/debug/chip8-cli
+FAILS=0
+pass() { echo "PASS $1 $2"; }
+fail() { echo "FAIL $1 $2"; FAILS=$((FAILS + 1)); }
+
+# Non-blank 64x32 P6 PPM check: header P6, 6144 pixel bytes, >=1 nonzero.
+# shortcut: assumes the exact 13-byte header "P6\n64 32\n255\n" our writer emits;
+# upgrade to a real PPM parser only if the writer's header ever varies.
+nonblank() {
+  local f=$1 n
+  [ -s "$f" ] || return 1
+  [ "$(head -c 2 "$f")" = "P6" ] || return 1
+  [ "$(tail -c +14 "$f" | wc -c)" -eq 6144 ] || return 1
+  n=$(tail -c +14 "$f" | od -An -v -tu1 | tr -s ' ' '\n' | sed '/^$/d' | grep -cv '^0$')
+  [ "$n" -gt 0 ]
+}
+
+# Golden compare: byte-match against roms/ref/<name>.ppm.
+# Sets GOLDEN_NOTE; rc 0 = pass or SKIP (no golden yet), rc 1 = mismatch.
+GOLDEN_NOTE=""
+golden() {
+  local g="roms/ref/$1.ppm"
+  if [ ! -f "$g" ]; then GOLDEN_NOTE="golden SKIP ($g absent)"; return 0; fi
+  if cmp -s "$g" "$2"; then GOLDEN_NOTE="golden PASS ($g)"; return 0; fi
+  GOLDEN_NOTE="golden FAIL (differs from $g)"; return 1
+}
+
+# Run the CLI headless on a rom; rc = cli exit code.
+run() { # <rom> <frames> <out.ppm> [input file]
+  local extra=()
+  [ -n "${4:-}" ] && extra=(--input "$4")
+  "$BIN" --frames "$2" --screenshot "$3" "${extra[@]}" "roms/$1" >/dev/null 2>&1
+}
+
+m1() {
+  if cargo build --workspace >/dev/null 2>&1 && [ -x "$BIN" ]; then
+    pass M1 "cargo build --workspace ok, $BIN exists"
+  else
+    fail M1 "cargo build failed or $BIN missing"
+  fi
+}
+
+m_logo() { # <milestone> <rom base name>
+  local m=$1 rom=$2 out
+  [ -f "roms/$rom.ch8" ] || { fail "$m" "roms/$rom.ch8 missing"; return; }
+  if [ ! -x "$BIN" ]; then fail "$m" "$BIN missing"; return; fi
+  out=$(mktemp "/tmp/chip8-$m.XXXXXX.ppm") || { fail "$m" "mktemp failed"; return; }
+  run "$rom.ch8" 60 "$out" || { fail "$m" "run --frames 60 exited nonzero"; rm -f "$out"; return; }
+  nonblank "$out" || { fail "$m" "frame blank or not 64x32 P6"; rm -f "$out"; return; }
+  golden "$rom" "$out" || { fail "$m" "$GOLDEN_NOTE"; rm -f "$out"; return; }
+  pass "$m" "non-blank 64x32 frame; $GOLDEN_NOTE"
+  rm -f "$out"
+}
+
+m4() { # Timendus 3-corax+, 4-flags, 5-quirks: exit 0, non-blank, golden if present
+  local rom out
+  [ -x "$BIN" ] || { fail M4 "$BIN missing"; return; }
+  for rom in 3-corax+ 4-flags 5-quirks; do
+    [ -f "roms/$rom.ch8" ] || { fail M4 "roms/$rom.ch8 missing"; continue; }
+    out=$(mktemp "/tmp/chip8-M4-$rom.XXXXXX.ppm")
+    run "$rom.ch8" "${SUITE_FRAMES:-5000}" "$out" || { fail M4 "$rom run exited nonzero"; rm -f "$out"; continue; }
+    nonblank "$out" || { fail M4 "$rom frame blank"; rm -f "$out"; continue; }
+    golden "$rom" "$out" || { fail M4 "$rom $GOLDEN_NOTE"; rm -f "$out"; continue; }
+    pass M4 "$rom non-blank; $GOLDEN_NOTE"
+    rm -f "$out"
+  done
+}
+
+m5() { # Keypad: scripted input drives all 16 keys; frame must change (liveness)
+  local in=roms/inputs/keypad.txt out_a out_b
+  [ -f "$in" ] || { fail M5 "no scripted input $in yet"; return; }
+  [ -x "$BIN" ] || { fail M5 "$BIN missing"; return; }
+  out_a=$(mktemp /tmp/chip8-M5a.XXXXXX.ppm); out_b=$(mktemp /tmp/chip8-M5b.XXXXXX.ppm)
+  run 6-keypad.ch8 2000 "$out_a" "$in" || { fail M5 "run with --input exited nonzero"; rm -f "$out_a" "$out_b"; return; }
+  nonblank "$out_a" || { fail M5 "final frame blank"; rm -f "$out_a" "$out_b"; return; }
+  run 6-keypad.ch8 500 "$out_b" "$in" || { fail M5 "mid run exited nonzero"; rm -f "$out_a" "$out_b"; return; }
+  cmp -s "$out_a" "$out_b" && { fail M5 "frame never changed (no liveness)"; rm -f "$out_a" "$out_b"; return; }
+  golden 6-keypad "$out_a" || { fail M5 "$GOLDEN_NOTE"; rm -f "$out_a" "$out_b"; return; }
+  pass M5 "keypad run ok, frames change; $GOLDEN_NOTE"
+  rm -f "$out_a" "$out_b"
+}
+
+m6() { # Beep: run N frames without error; sound flag tracked (no audio)
+  local out
+  [ -f roms/7-beep.ch8 ] || { fail M6 "roms/7-beep.ch8 missing"; return; }
+  [ -x "$BIN" ] || { fail M6 "$BIN missing"; return; }
+  out=$(mktemp /tmp/chip8-M6.XXXXXX.ppm)
+  run 7-beep.ch8 600 "$out" || { fail M6 "run exited nonzero"; rm -f "$out"; return; }
+  pass M6 "7-beep ran 600 frames, exit 0"
+  rm -f "$out"
+}
+
+m7() { # Games: non-blank title frame; frame after scripted input differs
+  local game in title live
+  [ -x "$BIN" ] || { fail M7 "$BIN missing"; return; }
+  for game in br8kout danm8ku; do
+    [ -f "roms/$game.ch8" ] || { fail M7 "roms/$game.ch8 missing"; continue; }
+    in="roms/inputs/$game.txt"
+    [ -f "$in" ] || { fail M7 "$game: no scripted input $in yet"; continue; }
+    title=$(mktemp "/tmp/chip8-M7-$game-title.XXXXXX.ppm")
+    live=$(mktemp "/tmp/chip8-M7-$game-live.XXXXXX.ppm")
+    run "$game.ch8" 60 "$title" || { fail M7 "$game title run failed"; rm -f "$title" "$live"; continue; }
+    nonblank "$title" || { fail M7 "$game title blank"; rm -f "$title" "$live"; continue; }
+    run "$game.ch8" 600 "$live" "$in" || { fail M7 "$game input run failed"; rm -f "$title" "$live"; continue; }
+    cmp -s "$title" "$live" && { fail M7 "$game frame unchanged after input"; rm -f "$title" "$live"; continue; }
+    golden "$game" "$live" || { fail M7 "$game $GOLDEN_NOTE"; rm -f "$title" "$live"; continue; }
+    pass M7 "$game title non-blank, gameplay differs; $GOLDEN_NOTE"
+    rm -f "$title" "$live"
+  done
+}
+
+m8() { # TUI smoke: Esc on stdin exits cleanly with output
+  local out
+  [ -x "$BIN" ] || { fail M8 "$BIN missing"; return; }
+  out=$(mktemp /tmp/chip8-M8.XXXXXX.txt)
+  if ! printf '\x1b' | timeout 10 "$BIN" --tui roms/danm8ku.ch8 >"$out" 2>&1; then
+    fail M8 "tui run failed or did not exit on Esc"; rm -f "$out"; return
+  fi
+  [ -s "$out" ] || { fail M8 "tui produced no output"; rm -f "$out"; return; }
+  pass M8 "tui rendered and exited cleanly on Esc"
+  rm -f "$out"
+}
+
+m9() { # Evidence ratchet: scripts/evidence.sh must exist and exit 0
+  if [ ! -x scripts/evidence.sh ]; then fail M9 "scripts/evidence.sh missing"; return; fi
+  if scripts/evidence.sh >/dev/null 2>&1; then
+    pass M9 "evidence.sh exit 0 (evidence.min ratchet ok)"
+  else
+    fail M9 "evidence.sh failed"
+  fi
+}
+
+m1
+m_logo M2 1-chip8-logo
+m_logo M3 2-ibm-logo
+m4
+m5
+m6
+m7
+m8
+m9
+
+echo "----"
+[ "$FAILS" -eq 0 ] && { echo "all milestones PASS"; exit 0; }
+echo "$FAILS milestone(s) FAIL"; exit 1

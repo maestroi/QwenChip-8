@@ -11,7 +11,7 @@ and unit-tests; ROM checks run locally.
 
 ## Phase 0 — measure before building
 
-- [ ] 0.1 Checker for every milestone: add `scripts/check-milestones.sh` with one
+- [x] 0.1 Checker for every milestone: add `scripts/check-milestones.sh` with one
   function per M1..M9 running the real ACCEPTANCE.md command (`cargo build --workspace`;
   `--frames N --screenshot` per ROM; frame-differs assertions; TUI smoke; `evidence.sh`
   + `evidence.min` compare), printing PASS/FAIL(+reason) per milestone and exiting 1 if
