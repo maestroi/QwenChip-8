@@ -104,3 +104,4 @@
   -> 0x9B1; V2==5 -> 0x9B6; V2==2 -> 0x9BB; V2==3 -> 0x9C0; V2==6 -> 0x9C5 (ERR1); V2==7 ->
   0x9CA (ERR2); V2==8 -> 0x9CF (ERR3) — the PLAN's three anchor addresses confirmed.
   No divergence verdict (i-1a-2b's job). Next: i-1a-2b.
+- [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the" failed: session failed or timed out (increment likely too big): aborted after no model output for 6m0s
