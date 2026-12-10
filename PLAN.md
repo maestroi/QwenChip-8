@@ -314,10 +314,18 @@ records both the diagnosis and the working script. Split into i1/i2:
   run exits 0 with 137 lit px. NOTE: the CLI requires --screenshot with --frames, so
   the verify command needed `--screenshot /tmp/opencode/keypad2000.ppm` added; the
   literal PLAN command without it exits 1 on usage. ./verify.sh OK.)
-- [ ] 3.2a-ii M5 keypad liveness: run `roms/6-keypad.ch8` with `roms/inputs/keypad.txt`
+- [x] 3.2a-ii M5 keypad liveness: run `roms/6-keypad.ch8` with `roms/inputs/keypad.txt`
   at two frame counts (e.g. `--frames 500` vs `--frames 5000`), screenshots to
   /tmp/opencode, `cmp` the two PPMs — they must differ (frames change between press
   groups). No source change; paste the cmp output into NOTES.md.
+  (Done: the literal pair does NOT differ — input@500 == input@2000 == input@5000,
+  cmp rc=0, static 137 lit-px 4x4 grid (settled frames are identical between press
+  groups; the plan's expectation falsified). Liveness proven instead: input@5000
+  (137 px grid) != noinput@5000 (328 px platform screen) — the keys drive the screen.
+  CHECKS.md += keypad-liveness (input-vs-noinput must differ), seen rc=1 on a
+  deliberately empty input script, rc=0 on keypad.txt. NOTE for 3.2b-ii: m5's
+  liveness pair (input@2000 vs input@500) is byte-identical and can never pass as
+  written — it must compare input-vs-no-input. Outputs in NOTES.md.)
 - [ ] 3.2b-i M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm` from
   the 3.2a keypad run (visually confirmed). One new file. Verify: a fresh 3.2a scripted run
   of 6-keypad is byte-identical to the recorded golden (`cmp` exits 0); paste output into
