@@ -565,7 +565,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   proof re-run today in /tmp/opencode/d4c-qa with the wiring disabled -> "FAILED. 1 passed; 3 failed",
   matching NOTES d-4a's red; PLAN's E0609 expectation noted stale in the bullet — the field landed
   in d-4pre-1 so the red is a runtime assert; CHECKS.md only, ./verify.sh OK.)
-- [ ] regression [golden-quirks-result] — lead ruling 2026-12-10, replaces the auto-queued
+- [x] regression [golden-quirks-result] — lead ruling 2026-12-10, replaces the auto-queued
   diagnosis, which blamed 5e66a2b "openloop: lead": that commit touched DOCS ONLY
   (ACCEPTANCE/CHECKS/DIRECTION/PLAN — `git show --stat` confirms no source change) and cannot
   alter emulator output. Measured this session: the body run matches
