@@ -14,6 +14,33 @@ use chip8_core::{Machine, Quirks};
 
 const ESC: u8 = 0x1B;
 
+/// Map one terminal stdin byte to a CHIP-8 keypad key (0–F).
+/// QWERTY-left mirrors the VIP hex grid (Timendus guide):
+/// `1234`→`123C`, `QWER`→`456D`, `ASDF`→`789E`, `ZXCV`→`A0BF`, so
+/// br8kout's paddles are 'a'→7 and 'd'→9 (roms/LICENSES.md). Esc and
+/// every other byte map to None (Esc is reserved for exit in `run()`).
+pub fn key_to_chip8(b: u8) -> Option<u8> {
+    Some(match b {
+        b'1' => 0x1,
+        b'2' => 0x2,
+        b'3' => 0x3,
+        b'4' => 0xC,
+        b'q' => 0x4,
+        b'w' => 0x5,
+        b'e' => 0x6,
+        b'r' => 0xD,
+        b'a' => 0x7,
+        b's' => 0x8,
+        b'd' => 0x9,
+        b'f' => 0xE,
+        b'z' => 0xA,
+        b'x' => 0x0,
+        b'c' => 0xB,
+        b'v' => 0xF,
+        _ => return None,
+    })
+}
+
 /// Render one 64x32 framebuffer as 16 lines of 64 unicode half-block
 /// characters. Each character covers two pixel rows (top, bottom):
 /// `█` both lit, `▀` top only, `▄` bottom only, ` ` neither.
@@ -118,5 +145,21 @@ fn enter_raw_mode() {
 fn restore_term_settings(saved: Option<&str>) {
     if let Some(s) = saved {
         let _ = Command::new("stty").arg(s).stderr(Stdio::null()).status();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::key_to_chip8;
+
+    #[test]
+    fn qwerty_left_maps_to_vip_grid() {
+        assert_eq!(key_to_chip8(b'1'), Some(1));
+        assert_eq!(key_to_chip8(b'4'), Some(0xC));
+        assert_eq!(key_to_chip8(b'a'), Some(7));
+        assert_eq!(key_to_chip8(b'd'), Some(9));
+        assert_eq!(key_to_chip8(b'v'), Some(0xF));
+        assert_eq!(key_to_chip8(0x1B), None);
+        assert_eq!(key_to_chip8(b'5'), None);
     }
 }

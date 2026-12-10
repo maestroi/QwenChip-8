@@ -23,8 +23,10 @@ chip8-core/src/       # library crate (emulator core)
   quirks.rs           # Quirks bitflags + documented defaults (games play correctly)
   machine.rs          # 64x32 framebuffer, timers (~60Hz), keypad, beep flag; step/tick loop
 chip8-cli/src/
+  lib.rs              # pub mods headless/tui so tests/ can call them (B1 1/2); bin stays main.rs
   main.rs             # arg parsing, deterministic frame/tick model for --frames
-  tui.rs              # --tui: unicode half-block render, raw terminal, Esc restore
+  tui.rs              # --tui: unicode half-block render, raw terminal, Esc restore;
+                      #   pub fn key_to_chip8(b: u8) -> Option<u8> (QWERTY->VIP grid)
   headless.rs         # --frames/--screenshot PPM writer, --input keys.txt parser
 scripts/evidence.sh   # ratchet: writes .git/openloop-evidence/{frame.ppm,evidence.txt}
 evidence.min          # single number, only ever raised
@@ -49,6 +51,10 @@ impl Machine {
 }
 #[derive(Default)] pub struct Quirks { pub shift: bool, pub load_store_inc: bool, /* ... */ }
 // chip8-cli: reads Machine::screen/set_key/frame only; core never imports cli.
+// chip8-cli/src/tui.rs: pub fn key_to_chip8(b: u8) -> Option<u8>
+//   (QWERTY-left -> VIP grid: 1234->123C, QWER->456D, ASDF->789E, ZXCV->A0BF;
+//    br8kout paddles 'a'->7/'d'->9; Esc/other bytes -> None). Not yet wired
+//    into run() — that is B1 2/2.
 ```
 
 ## Dependency direction

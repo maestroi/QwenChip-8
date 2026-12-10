@@ -8,8 +8,7 @@
 
 use std::process::exit;
 
-mod headless;
-mod tui;
+use chip8_cli::{headless, tui};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

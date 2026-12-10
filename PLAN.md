@@ -150,7 +150,7 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
 
 ### Group B — Br8kout plays (M5)
 
-- [ ] [cli] B1 TUI key mapping 1/2 — mapping fn: add `fn key_to_chip8(b: u8) -> Option<u8>`
+- [x] [cli] B1 TUI key mapping 1/2 — mapping fn: add `fn key_to_chip8(b: u8) -> Option<u8>`
   to `chip8-cli/src/tui.rs` implementing the QWERTY→VIP grid already decided in NOTES.md
   (1234→123C, QWER→456D, ASDF→789E, ZXCV→A0BF; ESC and all other bytes → None), plus an
   inline `#[cfg(test)]` unit test in the same file covering the full grid incl. 'a'→7 and
