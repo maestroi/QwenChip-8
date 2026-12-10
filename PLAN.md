@@ -139,9 +139,19 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   Real terminal: `script -qec` pty run of br8kout rendered 412 half-block lines (~60
   frames, CRLF); piped logo run rc 124 = timeout kill (Esc exit is WS6b). Transcript in
   .git/openloop-evidence/tui-frame1.txt. `./verify.sh` rc 0, 30 ok suites.)
-- [ ] [cli] WS6b TUI raw mode and clean exit: raw terminal via `stty` subprocess in `tui.rs`
+- [x] [cli] WS6b TUI raw mode and clean exit: raw terminal via `stty` subprocess in `tui.rs`
   (std-only, no crates), Esc exits cleanly and restores the terminal. Verify: run in a real
   terminal, Esc restores the prompt; paste the transcript.
+  (Done 2026-12-10: `save_term_settings` (`stty -g`) + `enter_raw_mode` (`-icanon -echo
+  min 1 time 0`) + stdin reader thread + `restore_term_settings` in `tui.rs`; Esc (0x1B)
+  exits, every exit path restores, non-tty stdin degrades silently. TDD:
+  `chip8-cli/tests/tui_exit.rs` FIRST — red "0 passed; 1 failed" ("still running after 3s";
+  first attempt was compile error E0382, restructured via `child.id()`+`kill`) → green
+  "1 passed; 0 failed" (0.02s). pty: `(sleep 0.5; printf '\033') | timeout 10 script -qec
+  "./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8" /dev/null` → rc 0, 496 lines =
+  31 frames, first frame "            ▄▄▄▄▄ ▄"; `stty -g` before/after inside one pty →
+  byte-identical (RESTORED-IDENTICAL), prog-rc=0. Transcript
+  .git/openloop-evidence/ws6b-esc.txt. `./verify.sh` rc 0, 31 ok suites. See NOTES.md.)
 - [ ] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
   terminal over SSH, presses Esc, and reports whether the terminal is restored and what was
   drawn; report pasted into NOTES.md.
