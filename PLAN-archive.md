@@ -67,3 +67,43 @@
   `0000` (nop) executed via `run_cycles`. Verify: one unit test with hand-computed bytes
   (a pixel is set, then cleared by `00E0`). (Done as Gate prereq 2, 2026-12-10 — duplicate
   item; `chip8-core/tests/cpu.rs` covers both opcodes + PC advance, verified in NOTES.md.)
+
+## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
+
+- [x] [core] WS4 quirks stub: `chip8-core/src/quirks.rs` — `Quirks` struct with `Default`
+  (placeholder: all flags off) wired into `Machine::new`; doc comment says the real
+  defaults are chosen in Phase 4. Verify: one unit test that `Quirks::default()` compiles
+  and is accepted by `Machine::new`. (Done as Gate prereq 2, 2026-12-10 — duplicate item;
+  `chip8-core/tests/quirks.rs` covers both, verified in NOTES.md.)
+- [x] [cli] WS5 headless path: `chip8-cli/src/headless.rs` + arg parsing in `main.rs` for
+  `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
+  Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
+  roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
+- [x] [check] Commit the upstream reference screen ibm-logo (moved ahead of WS8, lead
+  2026-12-10, so the evidence ratchet compares against a reference from the first frames —
+  GOAL.md: a pixel count alone is never proof): Timendus suite `pictures/ibm-logo` —
+  GPL-3.0, licence note per GOAL.md — as `tests/refs/ibm-logo.png`. References come from
+  upstream ONLY — never record a golden from this project's own output (LESSONS.md).
+  Verify: `ls tests/refs/`; paste output.
+- [x] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
+  ibm-logo item): Timendus suite `pictures/corax+`, GPL-3.0, licence note per GOAL.md — as
+  `tests/refs/corax+.png`. Verify: `ls tests/refs/`; paste output.
+- [x] [core] WS-WIRE2 wire the CPU into the frame loop: `chip8-core/src/machine.rs`
+  `frame()` runs NO opcodes (`tick()` only increments a counter) — make it call
+  `cpu::run_cycles` with a provisional cycles-per-frame budget (document as a placeholder
+  until B2/D6 tune it) so a loaded ROM actually executes. Verify:
+  `cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire2.ppm
+  roms/1-chip8-logo.ch8` exits 0 and `sh scripts/evidence.sh && echo OK` still prints OK;
+  paste both outputs. (Frames stay blank until the Group A opcodes below land — this
+  increment only makes the ROM execute; it is the wiring gap behind all six failing checks.)
+- [x] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
+  Verify: unit tests with hand-computed cases. (Done 2026-12-10: `chip8-core/tests/a1.rs`,
+  7 tests, expected values from the `.8o` reference trace of `2-ibm-logo.ch8`; V0–VF/I
+  registers added to `Machine` with `v()`/`i()` accessors. See NOTES.md.)
+- [x] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
+  in `quirks.rs`). Verify: unit tests incl. call/return nesting. (Done 2026-12-10:
+  `chip8-core/tests/a2.rs`, 4 tests — expected values from the documented semantics
+  (Timendus guide in the loop cache; the `.8o` trace has no call/return); 16-level ring
+  call stack added to `Machine`; quirk `jump_offset` renamed `jump_plain` and documented.
+  See NOTES.md.)
+- [x] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
