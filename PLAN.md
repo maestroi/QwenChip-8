@@ -117,10 +117,20 @@ until then verify with the direct headless commands plus a pixel-match against
   tests, red on old code "FAILED. 6 passed; 3 failed", green "ok. 9 passed; 0 failed". The
   DXYN arm reads the quirk via the existing public `Machine::quirks()` accessor — no
   `pub(crate)` field change needed, smaller diff than the plan wording. See NOTES.md.)
-- [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
-  Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
-  needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run
-  `sh scripts/checks/m2.sh`, paste output.
+- [ ] [core] A5a fontset bytes: in `Machine::new` (`chip8-core/src/machine.rs`) write the
+  16-char 0–F font (5 bytes/char, 80 bytes) into memory 0x050–0x09F before the ROM loads at
+  0x200 — base 0x050 and the exact glyph bytes are already confirmed in the NOTES.md A5
+  handoff (do not re-investigate; no ROM-base adjustment needed). Write
+  `chip8-core/tests/a5.rs` first (the aborted attempt left no file — git is clean):
+  glyph-byte asserts '0' @0x050 = F0 90 90 90 F0, 'F' @0x09B = F0 80 F0 80 80, and that
+  ROM bytes at 0x200 are untouched. Verify: `cargo test -q -p chip8-core --test a5` green
+  and `./verify.sh` PASS (font is text infrastructure — `1-chip8-logo.ch8` still renders
+  its own artwork at 0x250 per the NOTES.md A5 handoff; `scripts/checks/m2.sh` does not
+  exist yet, so verify with direct commands per the Group A note above).
+- [ ] [core] A5b font drawable: add one integration test to `chip8-core/tests/a5.rs` that
+  runs `A050` (ANNN → I=0x050) + `D005` (DXYN x=0 y=0 n=5) on a fresh `Machine` and
+  asserts the drawn pixels equal glyph '0' (F0 90 90 90 F0) — proving the A5a font is
+  usable for text. Verify: `cargo test -q -p chip8-core --test a5` green, `./verify.sh` PASS.
 - [ ] [core] A6a bitwise logic: `8XY1`, `8XY2`, `8XY3` in `cpu.rs`. Verify: unit tests per opcode.
 - [ ] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
   Verify: unit tests per opcode.
