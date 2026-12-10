@@ -174,12 +174,16 @@ until then verify with the direct headless commands plus a pixel-match against
   investigation increment is needed.)
   (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9c.rs`, 4 tests; red→green;
   `cargo test -q -p chip8-core --test a9c` → "4 passed; 0 failed"; `./verify.sh` exit 0.)
-- [ ] [core] A9c (2/3) load/store `FX65`: add the `op & 0x00FF == 0x65` arm to the
+- [x] [core] A9c (2/3) load/store `FX65`: add the `op & 0x00FF == 0x65` arm to the
   decode in `chip8-core/src/cpu.rs` — ONE edit: load memory I..I+X+1 into V0..=VX,
   then `i = i + x + 1` (same increment default; no quirk branch yet). Extend
   `chip8-core/tests/a9c.rs` with FX65 tests: load-back, an FX55→FX65 round-trip, and
   an FX33→FX65 read-back mirroring the corax+ `F633`/`F265` digit pattern verified in
   A9b; red→green within this increment, `./verify.sh` exit 0.
+  (Done 2026-12-10: arm in cpu.rs + 4 new FX65 tests in `chip8-core/tests/a9c.rs`
+  (8 total); red "FAILED. 5 passed; 3 failed" (sentinels left in place), green
+  "ok. 8 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%; all 9
+  ROMs exit 0; corax+ 60 frames extra 5→0. See NOTES.md.)
 - [ ] [core] A9c (3/3) `load_store_inc` quirk: in the two new cpu.rs arms, branch on
   `quirks.load_store_inc` so flag-ON leaves I unchanged instead of incrementing
   (quirks.rs doc grammar: "leave I unchanged instead of incrementing it"; default

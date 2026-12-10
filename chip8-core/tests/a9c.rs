@@ -117,3 +117,124 @@ fn op_fx55_leaves_registers_untouched_and_advances_pc() {
     assert_eq!(m.v(0xF), 0, "FX55 must not modify VF");
     assert_eq!(m.pc(), ROM_BASE + 14, "FX55 must advance the PC by 2");
 }
+
+// --- A9c (2/3): the load opcode FX65 ---------------------------------------
+
+/// Round trip: FX55 stores V0..V4, then FX65 reads them back into
+/// registers that were overwritten with sentinel values in between.
+#[test]
+fn op_fx65_loads_memory_back_into_v0_through_vx() {
+    let m = run_rom(
+        &[
+            0xA4, 0x00, // 1  I = 0x400
+            0x60, 0xA0, // 2  V0 = 0xA0
+            0x61, 0xA1, // 3  V1 = 0xA1
+            0x62, 0xA2, // 4  V2 = 0xA2
+            0x63, 0xA3, // 5  V3 = 0xA3
+            0x64, 0xA4, // 6  V4 = 0xA4
+            0xF4, 0x55, // 7  store V0..V4 at 0x400..0x404, I -> 0x405
+            0xA4, 0x00, // 8  I = 0x400 again
+            0x60, 0xBB, // 9  overwrite V0..V4 with sentinels
+            0x61, 0xCC, // 10
+            0x62, 0xDD, // 11
+            0x63, 0xEE, // 12
+            0x64, 0xFF, // 13
+            0xF4, 0x65, // 14 load 0x400..0x404 into V0..V4, I -> 0x405
+        ],
+        14,
+    );
+    assert_eq!(
+        [m.v(0), m.v(1), m.v(2), m.v(3), m.v(4)],
+        [0xA0, 0xA1, 0xA2, 0xA3, 0xA4],
+        "FX65 must load memory I..I+X into V0..VX in order"
+    );
+    assert_eq!(
+        m.v(5),
+        0,
+        "FX65 must load exactly X+1 bytes (V5 must stay untouched)"
+    );
+    assert_eq!(
+        m.i(),
+        0x405,
+        "FX65 (VIP default) must end with I = I + X + 1"
+    );
+}
+
+/// FX33 -> FX65 read-back, mirroring the corax+ `F633`/`F265` digit pattern
+/// (NOTES/PLAN A9b: V6 = 137 -> digits 1, 3, 7, then F265 reads V0..V2).
+#[test]
+fn op_fx65_reads_back_fx33_digits() {
+    let m = run_rom(&[0xA4, 0x00, 0x66, 0x89, 0xF6, 0x33, 0xF2, 0x65], 4);
+    assert_eq!(
+        [m.v(0), m.v(1), m.v(2)],
+        [1, 3, 7],
+        "FX65 after FX33 must read the digits back in order"
+    );
+    assert_eq!(
+        [m.memory()[0x400], m.memory()[0x401], m.memory()[0x402]],
+        [1, 3, 7],
+        "FX65 must not overwrite the digits it read"
+    );
+    assert_eq!(
+        m.i(),
+        0x403,
+        "FX65 with X=2 must end with I = I + 2 + 1 (FX33 leaves I alone)"
+    );
+}
+
+/// X = 1 loads only V0 and V1: a bug that always loaded V0..VF would
+/// replace the V2..V4 sentinels here.
+#[test]
+fn op_fx65_stops_at_x_and_not_vf() {
+    let m = run_rom(
+        &[
+            0xA4, 0x00, // 1  I = 0x400
+            0x60, 0xA0, // 2  V0 = 0xA0
+            0x61, 0xA1, // 3  V1 = 0xA1
+            0xF1, 0x55, // 4  store V0..V1 at 0x400..0x401, I -> 0x402
+            0xA4, 0x00, // 5  I = 0x400
+            0x60, 0xBB, // 6  sentinels
+            0x61, 0xCC, // 7
+            0x62, 0xDD, // 8
+            0x63, 0xEE, // 9
+            0x64, 0xFF, // 10
+            0xF1, 0x65, // 11 load 2 bytes, I -> 0x402
+        ],
+        11,
+    );
+    assert_eq!(
+        [m.v(0), m.v(1)],
+        [0xA0, 0xA1],
+        "FX65 must load V0..VX (X = 1 here)"
+    );
+    assert_eq!(
+        [m.v(2), m.v(3), m.v(4)],
+        [0xDD, 0xEE, 0xFF],
+        "FX65 must not load past VX (V2..V4 sentinels must survive)"
+    );
+    assert_eq!(m.i(), 0x402, "FX65 with X=1 must end with I = I + 1 + 1");
+}
+
+/// Guard: FX65 reads memory and writes no memory at all; the PC advances.
+#[test]
+fn op_fx65_leaves_memory_untouched_and_advances_pc() {
+    let m = run_rom(
+        &[
+            0xA4, 0x00, // 1
+            0x60, 0xA0, // 2
+            0x61, 0xA1, // 3
+            0xF1, 0x55, // 4  store
+            0xA4, 0x00, // 5
+            0x60, 0xBB, // 6
+            0x61, 0xCC, // 7
+            0xF1, 0x65, // 8  load
+        ],
+        8,
+    );
+    assert_eq!(
+        [m.memory()[0x400], m.memory()[0x401], m.memory()[0x402]],
+        [0xA0, 0xA1, 0],
+        "FX65 must not write memory"
+    );
+    assert_eq!(m.pc(), ROM_BASE + 16, "FX65 must advance the PC by 2");
+}

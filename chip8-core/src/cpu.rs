@@ -296,11 +296,27 @@ impl Machine {
                 }
                 self.i = self.i.wrapping_add(x as u16 + 1);
             }
+            // A9c (2/3) load: the mirror image — memory I, I+1, ..., I+X
+            // is loaded into V0..=VX (Timendus guide; the VIP incremented
+            // I while it worked, ending at I + X + 1, the same default as
+            // FX55 above; `load_store_inc` wiring lands in A9c 3/3).
+            0xF000..=0xFFFF if op & 0x00FF == 0x65 => {
+                let x = ((op >> 8) & 0xF) as usize;
+                for n in 0..=x {
+                    let addr = self.i.checked_add(n as u16);
+                    if let Some(addr) = addr {
+                        if let Some(slot) = self.memory.get(addr as usize) {
+                            self.v[n] = *slot;
+                        }
+                    }
+                }
+                self.i = self.i.wrapping_add(x as u16 + 1);
+            }
             // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
-            // timer; FX65 stays a nop until A9c 2/3. FX0A is the A8b arm
+            // timer; FX65 is the A9c (2/3) load arm below. FX0A is the A8b arm
             // below.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
