@@ -33,7 +33,7 @@ end BEFORE any other increment.
   binary's stdout contains `0.1.0` — it cannot pass before the crate exists, so it goes green
   only by this one change (answers the QA rejection: no test that passes on pre-change code).
   Verify: `cargo build --workspace && ./verify.sh` exits 0.
-- [ ] [core] Gate prerequisite 2 of 3 (emulation core; = the WS2/WS3/WS4 items below —
+- [x] [core] Gate prerequisite 2 of 3 (emulation core; = the WS2/WS3/WS4 items below —
   NOTES.md: no emulation code exists yet): `chip8-core/src/machine.rs` — `Machine::new(rom,
   quirks)` loads the ROM at base 0x200 with a blank 64x32 `screen()` and `frame()`/`tick()`
   counters (one unit test); then `chip8-core/src/cpu.rs` — `run_cycles` advancing PC plus
