@@ -530,9 +530,24 @@ records both the diagnosis and the working script. Split into i1/i2:
   FINDING: the flip changes ONLY row 4 (d2-vs-d3 dump): the mark becomes ref's narrow ON
   (x42-47) but gains extra x50-57 content the ref lacks -> row-4 sampled diff 14->24, total
   56->66 (row 4 WORSE); d-5 must resolve the extra content before re-recording.)
-- [ ] 2.12c-iii-d-4 Row 5 (shift): the real shift quirk — `8xy6`/`8xyE` shifting Vy into Vx
-  (NOTES iii-c: our `shift_vf_reset` is the wrong dimension) as a NEW `Quirks` flag + a red-first
-  test file; do not touch the existing shift_vf_reset semantics (4-flags pins it off).
+- [ ] 2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs
+  (pattern: d-1's tests/logical_vf_reset.rs) pinning the not-yet-existing `shift_vy_into_vx` flag
+  (NOTES iii-c: our `shift_vf_reset` is the wrong dimension): default OFF; with it ON, 8xy6/8xyE
+  shift Vy into Vx (Vx = Vy>>1 / Vy<<1, VF untouched). Run
+  `cargo test -p chip8-core --test shift_vy_into_vx` ONCE, log the RED (expect error[E0609]: no
+  field `shift_vy_into_vx` on type `Quirks`) in NOTES.md. No src edits, no default flip (d-5).
+- [ ] 2.12c-iii-d-4b Row 5 (shift) implementation: chip8-core/src/lib.rs ONLY, one cohesive edit —
+  add `pub shift_vy_into_vx: bool` to the `Quirks` struct (~line 16) + `shift_vy_into_vx: false` in
+  `Quirks::default()` (~line 30); in `Emulator::step()`'s 0x8 match, arms `6 =>` (~lines 190-196)
+  and `0xE =>` (~lines 197-203): when `self.quirks.shift_vy_into_vx`, shift `self.v[y]` into
+  `self.v[x]`; leave the existing shift_vf_reset arms untouched (4-flags pins those off). Read
+  lib.rs only at offset ~10-35 and ~185-205 (never whole). Then `cargo test -p chip8-core --test
+  shift_vy_into_vx` green, `cargo test --workspace`, `./verify.sh` OK; log in NOTES.md. Default
+  stays false (d-5 flips the remaining defaults together); no golden re-record — body run unchanged.
+- [ ] 2.12c-iii-d-4c CHECKS.md record: grep CHECKS.md for the `load-store-default` bullet (d-2) and
+  add a sibling `shift-vy-into-vx` bullet: seen failing error[E0609] pre-implementation (NOTES
+  d-4a), passing post d-4b; row-5 body run unchanged until d-5 flips the default, result golden
+  stays stale-by-design. One file, one bullet.
 - [ ] 2.12c-iii-d-5 Rows 3 + close-out: the disp row is a timing/v-blank model question with no
   quirk knob (NOTES iii-c) — diagnose and fix it, then in ONE increment flip the remaining defaults
   together, re-record `roms/ref/5-quirks-result.ppm`, require the body run at 0 sampled-px diff vs
