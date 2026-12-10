@@ -556,23 +556,29 @@ records both the diagnosis and the working script. Split into i1/i2:
   shift_vf_reset untouched) -> "ok. 4 passed"; workspace 42 suites ok 0 FAILED; ./verify.sh OK;
   checker unchanged 4 parked FAILs; 4-flags golden byte-identical (default stays false, d-5
   flips it). d-4b left unticked for the lead to re-scope; CHECKS.md bullet stays d-4c's job.)
-- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] 2.12c-iii-d-4b Row 5 (shift) implementation: chip8-core/src/lib.rs ONLY, one cohesive edit —
-  add `pub shift_vy_into_vx: bool` to the `Quirks` struct (~line 16) + `shift_vy_into_vx: false` in
-  `Quirks::default()` (~line 30); in `Emulator::step()`'s 0x8 match, arms `6 =>` (~lines 190-196)
-  and `0xE =>` (~lines 197-203): when `self.quirks.shift_vy_into_vx`, shift `self.v[y]` into
-  `self.v[x]`; leave the existing shift_vf_reset arms untouched (4-flags pins those off). Read
-  lib.rs only at offset ~10-35 and ~185-205 (never whole). Then `cargo test -p chip8-core --test
-  shift_vy_into_vx` green, `cargo test --workspace`, `./verify.sh` OK; log in NOTES.md. Default
-  stays false (d-5 flips the remaining defaults together); no golden re-record — body run unchanged.
 - [ ] 2.12c-iii-d-4c CHECKS.md record: grep CHECKS.md for the `load-store-default` bullet (d-2) and
   add a sibling `shift-vy-into-vx` bullet: seen failing error[E0609] pre-implementation (NOTES
   d-4a), passing post d-4b; row-5 body run unchanged until d-5 flips the default, result golden
   stays stale-by-design. One file, one bullet.
+- [ ] regression [golden-quirks-result] — lead ruling 2026-12-10, replaces the auto-queued
+  diagnosis, which blamed 5e66a2b "openloop: lead": that commit touched DOCS ONLY
+  (ACCEPTANCE/CHECKS/DIRECTION/PLAN — `git show --stat` confirms no source change) and cannot
+  alter emulator output. Measured this session: the body run matches
+  roms/ref/5-quirks-result.ppm at only 98% of 2048 px (< goldens.min=100). Real cause: the
+  golden was recorded pre-flip (01:30) and the intentional default flips 2.12c-iii-d-2
+  (load_store_inc_i ON, row 2) + 2.12c-iii-d-3 (wrap OFF, row 4) changed the body run —
+  CHECKS.md already records this arm "STALE BY DESIGN ... expected to FAIL until d-5". Do NOT
+  revert the flips and do NOT re-record early: the re-record is 2.12c-iii-d-5's job and lands
+  only at 0 sampled-px diff vs quirks.png. Discharged by d-5. (verify:
+  `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
+  roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
+  /tmp/golden-quirks-result.ppm` exits 0)
 - [ ] 2.12c-iii-d-5 Rows 3 + close-out: the disp row is a timing/v-blank model question with no
-  quirk knob (NOTES iii-c) — diagnose and fix it, then in ONE increment flip the remaining defaults
-  together, re-record `roms/ref/5-quirks-result.ppm`, require the body run at 0 sampled-px diff vs
-  quirks.png, `scripts/check-milestones.sh` M4 PASS, and only then reclaim M4 quirks in ACCEPTANCE.md.
+  quirk knob (NOTES iii-c) — diagnose and fix it, AND explain the extra row-4 content (x50-57)
+  the wrap-OFF flip leaves on the result screen (NOTES d-3 finding) before any re-record; then
+  in ONE increment flip the remaining defaults together, re-record `roms/ref/5-quirks-result.ppm`,
+  require the body run at 0 sampled-px diff vs quirks.png, `scripts/check-milestones.sh` M4 PASS,
+  and only then reclaim M4 quirks in ACCEPTANCE.md.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
