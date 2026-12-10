@@ -23,7 +23,10 @@ const KEY_HOLD_FRAMES: u32 = 30;
 /// Map one terminal stdin byte to a CHIP-8 keypad key (0–F).
 /// QWERTY-left mirrors the VIP hex grid (Timendus guide):
 /// `1234`→`123C`, `QWER`→`456D`, `ASDF`→`789E`, `ZXCV`→`A0BF`, so
-/// br8kout's paddles are 'a'→7 and 'd'→9 (roms/LICENSES.md). Esc and
+/// br8kout's paddles are 'a'→7 and 'd'→9 — measured headless on
+/// roms/br8kout.ch8 (2026-12-10): key 7=left, 9=right (~1px/frame, wraps
+/// edges; hex A/D do nothing, so roms/LICENSES.md's "paddle: A and D"
+/// describes the keyboard, not this ROM). Esc and
 /// every other byte map to None (Esc is reserved for exit in `run()`).
 pub fn key_to_chip8(b: u8) -> Option<u8> {
     Some(match b {

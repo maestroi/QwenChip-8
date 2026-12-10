@@ -1,8 +1,10 @@
 //! B1 1/2: terminal byte -> CHIP-8 keypad mapping.
 //! Expected values from the Timendus guide's QWERTY->VIP grid
 //! (`1234`->`123C`, `QWER`->`456D`, `ASDF`->`789E`, `ZXCV`->`A0BF`);
-//! br8kout paddles per `roms/LICENSES.md` ("paddle: A and D") are
-//! 'a'->7 and 'd'->9. Esc and all other bytes map to None.
+//! br8kout paddles are 'a'->7 and 'd'->9 — measured headless on
+//! roms/br8kout.ch8 (2026-12-10): key 7=left, 9=right (~1px/frame, wraps
+//! edges; hex A/D do nothing, so `roms/LICENSES.md`'s "paddle: A and D"
+//! describes the keyboard, not this ROM). Esc and all other bytes map to None.
 
 use chip8_cli::tui::key_to_chip8;
 

@@ -97,7 +97,10 @@ program is alive). `verify.sh` runs `scripts/evidence.sh` automatically once it 
 - **No unsafe** (GOAL.md constraint) — consider a `#![deny(unsafe_code)]` in the crates.
 - **Timers:** ~60 Hz, ~500–700 IPS — headless `--frames N` mode needs a deterministic
   frame/tick model so scripted input is reproducible.
-- **Br8kout paddle keys are A and D** (per `roms/LICENSES.md`) — needed for the
+- **Br8kout paddle keys (measured headless 2026-12-10): key 7 = paddle LEFT,
+  key 9 = RIGHT** (~1px/frame, wraps edges; hex A/D do nothing in this ROM —
+  `roms/LICENSES.md`'s "paddle: A and D" describes the keyboard, not the ROM).
+  The TUI maps 'a'→7 / 'd'→9, so 'a' moves the paddle left — needed for the
   headless "paddle moved" evidence check.
 - **Quirks defaults must be chosen and documented** (GOAL.md constraint); the quirks
   test ROM failing is expected and acceptable.

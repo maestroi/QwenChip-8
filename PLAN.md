@@ -183,7 +183,7 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   running). TDD: `chip8-core/tests/b2.rs` FIRST → red (`no method named cycles`,
   E0599) → green 3 passed. `./verify.sh` rc 0, "== PASS: format, build, tests, clippy,
   evidence ratchet" + "OK: pixel-match 93.55%"; 37 ok suites. Evidence in NOTES.md.)
-- [ ] [core] B3a-1 fix the false direction citations (NO swap — NOTES.md 2026-12-10 handoff
+- [x] [core] B3a-1 fix the false direction citations (NO swap — NOTES.md 2026-12-10 handoff
   refutes this line's premise: measured headless on br8kout.ch8, key 7 moves the paddle
   LEFT (30→26→…→2→wrap) and 9 RIGHT (30→34→…→62→wrap), so `key_to_chip8`'s 'a'→7/'d'→9 is
   CORRECT and swapping would break "'a' moves left"): in `chip8-cli/src/tui.rs` (comment at
@@ -191,6 +191,12 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   100-101), replace each claim attributing the direction to `roms/LICENSES.md` with the
   measured ground truth (7=left, 9=right; 'a'=left, 'd'=right; A/D hex do nothing in this
   ROM). Comment-only change; `./verify.sh` rc=0, 0 FAILED.
+  (Done 2026-12-10: no swap — the handoff's measurements refute the swap premise. TDD: new
+  `chip8-cli/tests/paddle_direction.rs` doc-pin written FIRST → red on old code ("must state
+  the measured direction 7=left … none found", FAILED 0/1) → green after the three comment
+  fixes (1 passed). `./verify.sh` rc=0, 38 ok suites, 0 FAILED, "== PASS: format, build,
+  tests, clippy, evidence ratchet" + "OK: pixel-match 93.55%". No CHECKS.md bullet (test,
+  not script). See NOTES.md.)
 - [ ] [core] B3a-2 add `chip8-cli/tests/paddle_direction.rs` (behavior already correct, so
   both tests pass immediately — no red step, after B3a-1): (a) behavioral test — map 'a' and
   'd' via `key_to_chip8`, tap through the headless path (press frame 100, release frame 110,
