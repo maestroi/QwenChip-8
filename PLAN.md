@@ -161,8 +161,30 @@ until then verify with the direct headless commands plus a pixel-match against
   module doc; `cargo test -q -p chip8-core --test a9b` → "6 passed; 0 failed",
   `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet".
   No new CHECKS.md bullet (comment-only change; the scan is not a committed script).)
-- [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
-  Verify: unit tests.
+- [ ] [core] A9c (1/3) load/store `FX55`: add the `op & 0x00FF == 0x55` arm to the
+  decode in `chip8-core/src/cpu.rs` — ONE edit, patterned on the existing FX33 arm
+  (checked_add + get_mut): store V0..=VX into memory I..I+X, then `i = i + x + 1`
+  (the documented increment default: VIP behaviour; `load_store_inc` flag wiring is
+  left to 3/3). Write `chip8-core/tests/a9c.rs` FIRST in the same increment (pattern:
+  a9b.rs — `Machine::new(rom, Quirks::default())`, `run_cycles`, assert via
+  `m.memory()`/`m.i()`/`m.v()`), red on the parent, green after the arm;
+  `cargo test -q -p chip8-core --test a9c` and `./verify.sh` must exit 0.
+  (Split from the failed single A9c increment — attempt 1 timed out on context, not a
+  missing prerequisite; all semantics and ROM evidence are already in NOTES.md, so no
+  investigation increment is needed.)
+- [ ] [core] A9c (2/3) load/store `FX65`: add the `op & 0x00FF == 0x65` arm to the
+  decode in `chip8-core/src/cpu.rs` — ONE edit: load memory I..I+X+1 into V0..=VX,
+  then `i = i + x + 1` (same increment default; no quirk branch yet). Extend
+  `chip8-core/tests/a9c.rs` with FX65 tests: load-back, an FX55→FX65 round-trip, and
+  an FX33→FX65 read-back mirroring the corax+ `F633`/`F265` digit pattern verified in
+  A9b; red→green within this increment, `./verify.sh` exit 0.
+- [ ] [core] A9c (3/3) `load_store_inc` quirk: in the two new cpu.rs arms, branch on
+  `quirks.load_store_inc` so flag-ON leaves I unchanged instead of incrementing
+  (quirks.rs doc grammar: "leave I unchanged instead of incrementing it"; default
+  stays increment) — one edit in the decode; add quirk-on tests to
+  `chip8-core/tests/a9c.rs` asserting I is unchanged after FX55 and FX65, red→green
+  within this increment, `./verify.sh` exit 0. Per A9b NOTES, corax+ sites
+  0x434/0x44A become reachable through `F265` here — do not chase 5-quirks.
 - [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
   and its documented text line (fix whatever A1–A9 missed). Observed 2026-12-10: logo
   glyphs render (ours 230 / ref 349, overlap 230, extra 0) but the text line is missing
