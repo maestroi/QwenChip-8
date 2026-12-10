@@ -197,7 +197,7 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   fixes (1 passed). `./verify.sh` rc=0, 38 ok suites, 0 FAILED, "== PASS: format, build,
   tests, clippy, evidence ratchet" + "OK: pixel-match 93.55%". No CHECKS.md bullet (test,
   not script). See NOTES.md.)
-- [ ] [core] B3a-2 add `chip8-cli/tests/paddle_direction.rs` (behavior already correct, so
+- [x] [core] B3a-2 add `chip8-cli/tests/paddle_direction.rs` (behavior already correct, so
   both tests pass immediately — no red step, after B3a-1): (a) behavioral test — map 'a' and
   'd' via `key_to_chip8`, tap through the headless path (press frame 100, release frame 110,
   run to 140 per NOTES.md measurement), assert the paddle occupies x=22-27 for 'a' and
@@ -205,6 +205,14 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   test asserting the `chip8-cli/src/tui.rs` comment carries the measured-direction marker
   (7=left/9=right). `./verify.sh` rc=0, 0 FAILED; mark B3a done in PLAN with the refutation
   note.
+  (Done 2026-12-10: behavioral test added to the existing file (doc-pin from B3a-1 kept) —
+  maps 'a'→7/'d'→9 via `key_to_chip8`, taps through headless `--input` (press f100, release
+  f110, 140 frames) on br8kout.ch8, asserts row-30 lit x exactly 22-27 ('a'/LEFT) and 38-43
+  ('d'/RIGHT) vs baseline 30-35; values re-measured before writing (match the handoff).
+  Non-vacuous: wrong expected range 25-30 → FAILED showing left [22..27], restored →
+  "2 passed; 0 failed". `./verify.sh` rc=0, 38 ok suites, 0 FAILED, "== PASS: format, build,
+  tests, clippy, evidence ratchet". B3a fully done — no swap, refutation note stands on
+  B3a-1. See NOTES.md.)
 - [ ] [core] B3b scripted paddle input + m5 check: create `tests/keys/br8kout.txt` (WS7
   syntax, pressing 'a'/'d' between frames, matching the fixed mapping) and
   `scripts/checks/m5.sh` — two headless `roms/br8kout.ch8` runs with the keys file plus a
