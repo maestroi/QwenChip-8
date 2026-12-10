@@ -21,14 +21,29 @@
    3 times in a row, stop patching; write a failing unit test that isolates the exact opcode or
    quirk, record it in NOTES.md, and escalate per the lineage stall rule.
 
+## Phase 0a — Wire the first end-to-end run (do this first; nothing exists yet)
+
+Ruling (this session): no code, no scripts/evidence.sh, no NOTES.md exist (ls + `sh verify.sh`
+exit 0 in bootstrap state only — a weak pass proving cargo is on PATH, nothing else). No ROM check
+can run today, so there are no failing-check increments yet; the plan's first job is to make the
+ROM runnable end to end at all.
+
+- [ ] [wire] Bootstrap to the first real end-to-end run — today no ROM can run because nothing is
+  built. Create root `Cargo.toml` (workspace `chip8-core` + `chip8-cli`, version 0.1.0),
+  `chip8-core/src/lib.rs` with the thin slice of `memory.rs` + `screen.rs` + `emulator.rs` needed
+  to execute `00E0`, `chip8-cli/src/main.rs` + `headless.rs` (flags `--frames N`,
+  `--screenshot out.ppm`, PPM P6 writer), and `scripts/evidence.sh` v0 (saves per-check files
+  `<check>.ppm` / `<check>.ref.ppm` / `<check>.txt` plus the aggregate `frame.ppm`/`evidence.txt`
+  GOAL.md names, into `$(git rev-parse --git-dir)/openloop-evidence/`, ratchet `evidence.min`,
+  raise never lower). Command that must then pass:
+  `cargo build --workspace && printf '\x00\xe0' > /tmp/opencode/cls.ch8 && target/debug/chip8-cli
+  --frames 60 --screenshot /tmp/opencode/cls.ppm /tmp/opencode/cls.ch8` exits 0 and writes a
+  64x32 P6; then `sh scripts/evidence.sh` exits 0 and `sh verify.sh` exits 0 with the evidence
+  output. Paste the real output into NOTES.md. (Subsumes the Phase 1 scaffold + headless-CLI +
+  evidence-v0 increments' first pass; the per-module unit tests still follow in Phase 1.)
+
 ## Phase 0 — Measurement and pipeline (before any feature work)
 
-- [ ] [devops] CI pipeline, fresh-clone build, versioning: create `.github/workflows/ci.yml`
-  (runs `sh verify.sh` from a fresh checkout), `scripts/fresh-clone.sh` (clones the repo into
-  /tmp/opencode and runs verify.sh there), and a version check that both crates' Cargo.toml carry
-  the same pinned `0.1.0` once they exist (skips gracefully while the workspace is unbootstrapped).
-  Verify: `sh scripts/fresh-clone.sh` on the current repo → verify.sh prints its bootstrap note and
-  exits 0.
 - [ ] [checks] `scripts/checks/run.sh` — runner: executes every `scripts/checks/m*.sh`, prints
   `Mn: PASS|FAIL`, keeps a `known-open.txt` of milestones not yet met; exits 0 iff no
   non-known-open check fails. This is where progress gets measured.
@@ -165,6 +180,12 @@ under `.git/openloop-evidence/` (never committed), flip the check.
 - [ ] M9 evidence ratchet: `scripts/evidence.sh` compares every recorded reference (pixel-match
   percentage), raises `evidence.min` only, saves frame.ppm + evidence.txt; `sh verify.sh` exits 0
   with that output pasted into NOTES.md; `checks/m9.sh` PASS.
+- [ ] [devops] CI pipeline, fresh-clone build, versioning (moved here from the top of the plan:
+  process overhead must not queue ahead of the product working — GOAL.md/MVP-first rule 1):
+  create `.github/workflows/ci.yml` (runs `sh verify.sh` from a fresh checkout),
+  `scripts/fresh-clone.sh` (clones the repo into /tmp/opencode and runs verify.sh there), and a
+  version check that both crates' Cargo.toml carry the same pinned `0.1.0`. Verify:
+  `sh scripts/fresh-clone.sh` → verify.sh exits 0 with real build/test output.
 - [ ] Final conformance pass: `scripts/checks/run.sh` reports M1–M9 all PASS with nothing in
   known-open.txt; version 0.1.0 pinned in both crates; `git status` clean of `target/` and
   reference frames; finished PLAN items archived to PLAN-archive.md.
