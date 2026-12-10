@@ -86,8 +86,10 @@ until then verify with the direct headless commands plus a pixel-match against
 
 ### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
 
-- [ ] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
-  Verify: unit tests with hand-computed cases.
+- [x] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
+  Verify: unit tests with hand-computed cases. (Done 2026-12-10: `chip8-core/tests/a1.rs`,
+  7 tests, expected values from the `.8o` reference trace of `2-ibm-logo.ch8`; V0–VF/I
+  registers added to `Machine` with `v()`/`i()` accessors. See NOTES.md.)
 - [ ] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
   in `quirks.rs`). Verify: unit tests incl. call/return nesting.
 - [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.

@@ -3,10 +3,10 @@
 ## Where things live
 - Rust workspace: root `Cargo.toml` (`[workspace]`, members `chip8-core` lib + `chip8-cli` bin, resolver "2", edition 2021, cargo/rustc 1.100.1).
 - Core: `chip8-core/src/{lib,machine,cpu,quirks}.rs`. `Machine::new(rom, quirks)` loads the ROM at documented base 0x200; 64x32 `screen()`, `set_pixel` helper, `tick`/`frame` counters.
-- `Machine::frame()` = `tick()` + `run_cycles(CYCLES_PER_FRAME)`; budget is provisional `10` (~600 IPS; tune in B2/D6). `cpu.rs` executes only `00E0` (clear) and `0000` (nop) — everything else nops until Group A (A1+) lands, so blank frames are EXPECTED; the gap is opcodes, not wiring.
+- `Machine::frame()` = `tick()` + `run_cycles(CYCLES_PER_FRAME)`; budget is provisional `10` (~600 IPS; tune in B2/D6). `Machine` holds V0–VF (`v[16]`) and I; accessors `v(x)`/`i()`. `cpu.rs` executes `00E0` (clear), `0000` (nop) and A1: `6XNN`/`7XNN`/`8XY0` (guarded so 8XY1–8XYE stay nops)/`ANNN` — everything else nops until A2+, so blank frames are EXPECTED; the gap is opcodes, not wiring.
 - `quirks.rs`: `Quirks` with derived `Default` = all 5 flags off; real defaults deferred to Phase 4/D1.
 - CLI: `chip8-cli/src/main.rs` (no args → prints `chip8-cli 0.1.0`; `--frames N --screenshot PATH ROM` → headless) + `src/headless.rs` (`write_screenshot`: `Machine::new` + N×`frame()` + P3 PPM writer). chip8-cli has a path dep on chip8-core, used by headless.rs. No `--tui` yet.
-- Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks,wire}.rs`, `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
+- Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks,wire,a1}.rs`, `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
 - ROMs: `roms/` (Timendus suite `1`–`7`, br8kout, danm8ku; licences in `roms/LICENSES.md`). Upstream refs: `tests/refs/{ibm-logo,corax+}.png` + `README.md` licence note (GPL-3.0). flags ref still to commit (open PLAN item).
 - Gate: `./verify.sh` (fmt + build + test + clippy `-D warnings` + evidence ratchet). Ratchet: `scripts/evidence.sh` + threshold `evidence.min` (82.96).
 - Status docs: GOAL.md, PLAN.md (first unchecked item = next work), DIRECTION.md (focus/parked), CHECKS.md, ACCEPTANCE.md, TOOLS.md.

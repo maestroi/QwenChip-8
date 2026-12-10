@@ -26,6 +26,10 @@ pub struct Machine {
     pub(crate) memory: [u8; MEMORY_SIZE],
     pub(crate) screen: [[bool; SCREEN_WIDTH]; SCREEN_HEIGHT],
     pub(crate) pc: u16,
+    /// The 16 data registers V0–VF (A1: written by 6XNN/7XNN/8XY0).
+    pub(crate) v: [u8; 16],
+    /// The address register I (A1: written by ANNN).
+    pub(crate) i: u16,
     ticks: u64,
     frames: u64,
     quirks: Quirks,
@@ -44,6 +48,8 @@ impl Machine {
             memory,
             screen: [[false; SCREEN_WIDTH]; SCREEN_HEIGHT],
             pc: ROM_BASE,
+            v: [0u8; 16],
+            i: 0,
             ticks: 0,
             frames: 0,
             quirks,
@@ -63,6 +69,21 @@ impl Machine {
     /// Current program counter (tests/diagnostics; the CPU owns it).
     pub fn pc(&self) -> u16 {
         self.pc
+    }
+
+    /// One of the 16 data registers V0–VF (tests/diagnostics; the CPU
+    /// writes them via 6XNN/7XNN/8XY0, A1). Out-of-range indices read 0.
+    pub fn v(&self, x: u8) -> u8 {
+        if x < 16 {
+            self.v[x as usize]
+        } else {
+            0
+        }
+    }
+
+    /// The address register I (tests/diagnostics; written by ANNN, A1).
+    pub fn i(&self) -> u16 {
+        self.i
     }
 
     /// Number of `tick()` calls (timer clock, ~60 Hz once A7b lands).

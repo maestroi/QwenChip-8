@@ -1,9 +1,11 @@
 # ARCHITECTURE.md — CHIP-8 emulator (Rust cargo workspace)
 
-State (2026-12-10, WS-WIRE2): workspace exists with chip8-core (lib/machine/cpu/quirks
+State (2026-12-10, A1): workspace exists with chip8-core (lib/machine/cpu/quirks
 stubs; `Machine::frame()` wires the CPU in via `run_cycles(CYCLES_PER_FRAME=10)` —
-provisional budget, tuned in B2/D6 — and cpu executes `00E0`/`0000` only, opcodes land
-in Group A) and chip8-cli (main/headless: `--frames N --screenshot out.ppm`), plus
+provisional budget, tuned in B2/D6 — and cpu executes `00E0`/`0000` plus the A1
+group `6XNN`/`7XNN`/`8XY0`/`ANNN` (V0–VF and I registers live in `Machine`,
+accessors `v()`/`i()`); remaining opcodes land in Group A) and chip8-cli
+(main/headless: `--frames N --screenshot out.ppm`), plus
 `scripts/evidence.sh`, `evidence.min` and `tests/refs/{ibm-logo,corax+}.png`. Module
 boundaries below unchanged; the interface block lists a subset of the accessors Machine
 currently exposes (see NOTES.md).
