@@ -117,9 +117,17 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   `evidence.min` with the measured value. Verify: `sh scripts/evidence.sh && echo OK` prints
   OK, and `./verify.sh` picks it up automatically (verify.sh already runs it when present);
   paste real output.
-- [ ] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
+- [x] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
   `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
   Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
+  (Done 2026-12-10: `--input` arm in main.rs; `headless::parse_keys_file` +
+  `KeyEvent` in headless.rs (hex key 0-F, blank/# lines skipped, errors name the
+  line); events applied via `set_key` before frame f (0-based). TDD:
+  `chip8-cli/tests/scripted_input.rs` written FIRST — red "0 passed; 2 failed"
+  (old code: "unexpected extra argument" exit 1) → green "2 passed; 0 failed".
+  FX0A-polling ROM + keys file "0 1 press": blank run vs press run DIFFER (byte
+  404), key 2 run differs from key 1 run; both rc 0. `./verify.sh` exit 0,
+  29 ok suites. See NOTES.md.)
 - [ ] [cli] WS6a TUI rendering: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
   unicode half-block lines (` `/`▄`/`▀`/`█`) to stdout, one frame per tick. Verify: run
   `--tui` in a real terminal, the frame renders; paste the transcript.

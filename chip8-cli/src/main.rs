@@ -18,6 +18,7 @@ fn main() {
 
     let mut frames: Option<u32> = None;
     let mut screenshot: Option<String> = None;
+    let mut input: Option<String> = None;
     let mut rom: Option<String> = None;
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
@@ -34,6 +35,10 @@ fn main() {
                 Some(p) => screenshot = Some(p),
                 None => die("--screenshot needs a path"),
             },
+            "--input" => match it.next() {
+                Some(p) => input = Some(p),
+                None => die("--input needs a path"),
+            },
             other => {
                 if rom.is_none() {
                     rom = Some(other.to_string());
@@ -49,10 +54,14 @@ fn main() {
     let rom = rom.unwrap_or_else(|| die("missing ROM path"));
 
     let rom_bytes = std::fs::read(&rom).unwrap_or_else(|e| die(&format!("read {rom}: {e}")));
+    let events = match &input {
+        Some(path) => headless::parse_keys_file(path).unwrap_or_else(|e| die(&e)),
+        None => Vec::new(),
+    };
     let file = std::fs::File::create(&screenshot)
         .unwrap_or_else(|e| die(&format!("create {screenshot}: {e}")));
     let mut writer = std::io::BufWriter::new(file);
-    headless::write_screenshot(&rom_bytes, frames, &mut writer)
+    headless::write_screenshot(&rom_bytes, frames, &events, &mut writer)
         .unwrap_or_else(|e| die(&format!("write {screenshot}: {e}")));
 }
 
