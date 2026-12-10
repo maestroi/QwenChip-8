@@ -152,9 +152,26 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   31 frames, first frame "            ▄▄▄▄▄ ▄"; `stty -g` before/after inside one pty →
   byte-identical (RESTORED-IDENTICAL), prog-rc=0. Transcript
   .git/openloop-evidence/ws6b-esc.txt. `./verify.sh` rc 0, 31 ok suites. See NOTES.md.)
-- [ ] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
+- [x] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
   terminal over SSH, presses Esc, and reports whether the terminal is restored and what was
   drawn; report pasted into NOTES.md.
+  (Done 2026-12-10: pty walkthrough — start+wait+Esc rc 0 (19/75/62 frames ≈ 60 Hz), logo
+  animates 82→241→383→520 lit px then stable at 520 (deterministic first frame), 'a' key
+  changes nothing (B1 pending, expected), Esc → prog-rc=0 and stty before/after
+  RESTORED-IDENTICAL. Defect found: frames print back-to-back with no clear/home, so the
+  terminal scrolls/duplicates instead of redrawing in place — fix item added below;
+  transcript+measurements in .git/openloop-evidence/ws9-*. See NOTES.md.)
+- [ ] fix: [cli] TUI redraw in place: `tui.rs` `run()` must emit ANSI clear+home (`\x1b[2J\x1b[H`)
+  before each frame so the 64x32 screen redraws in place instead of scrolling (measured 2026-12-10
+  WS9: run3 printed 59 identical frames back-to-back with zero cursor control in the pty
+  transcript — a real user sees the logo scroll/duplicate, never a stable screen). Verify:
+  `(sleep 2; printf '\033') | timeout 10 script -qec "./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8" /dev/null > /tmp/opencode/tui-fix.txt; echo rc=$?`
+  → rc 0, `grep -c $'\033\[2J' /tmp/opencode/tui-fix.txt` ≈ frame count, and the last 16 lines
+  are the stable 520-px logo. (Note: `tests/tui.rs` asserts escape-free frames from `render()` —
+  keep the escape in `run()`, not `render()`.)
+- [ ] [ux] re-check: after the TUI redraw fix, repeat the WS9 walkthrough — start, wait, press a
+  key, wait, Esc; the pty transcript must show the clear/home sequence per frame (no scrolling),
+  Esc rc 0, and stty before/after RESTORED-IDENTICAL; paste the real outputs into NOTES.md.
 
 ## Phase 2 — Milestone checks early (progress measured, not claimed)
 
