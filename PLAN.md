@@ -725,7 +725,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   domain stored here is {0,1,6,7} — 8=ERR3 comes from the hires path, noted; string chain
   0x6A8-0x6C8 anchors 0x9A5/0x9C5/0x9CA confirmed. Old dis.py 6xkk/8xyF mislabels flagged.
   No verdict, no source edits, no ROM runs; ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the
+- [!] 2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the
   too-large i-1a-2 — NOTES.md only, zero source edits, zero ROM runs, no new disasm:
   analysis of i-1a-2a's recorded semantics, grep-only on /tmp/opencode/quirks.dis if a
   detail is missing). For each of the four comparisons record: which wired quirk dimensions
