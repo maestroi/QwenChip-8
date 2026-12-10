@@ -96,28 +96,34 @@ records both the diagnosis and the working script. Split into i1/i2:
   Diffstat citation corrected per NOTES.md's recorded fix: the failed c-4 attempt's
   "NOTES.md +13" was wrong (QA-measured real: NOTES.md +17/-0 + PLAN.md +5/-1, reflog-
   verified), replaced by the actual commit numbers above. ./verify.sh -> "verify: OK".)
-- [ ] 2.12a-0 Convert the m4 4-flags arm from the stale self-golden cmp pin to a
-  reference ratchet (golden rule: the 4-flags golden was recorded from our own output
-  and is known-stale since the intentional d-5c flip — checker match 99% FAILs and the
-  cmp form blocks every partial fix; ratchet it instead of planning to re-record later).
-  Absorbs re-verify 2.12a-1's measurement steps (that line is merged here, not lost).
-  Steps: (1) fetch the suite's documented flags screen ONCE (URL verified HTTP 200
-  2026-12-10, same repo layout as quirks.png; REFERENCES.md line 2):
+- [ ] 2.12a-0a Convert the m4 4-flags arm from the stale self-golden cmp pin to a
+  reference ratchet, step 1 of 2 (split from 2.12a-0 — measurement vs the arm rewrite,
+  one focused change each): fetch the reference and measure, absorbing re-verify
+  2.12a-1's measurement steps (that line is merged here, not lost). Golden rule: the
+  4-flags golden was recorded from our own output and is known-stale since the
+  intentional d-5c flip — checker match 99% FAILs and the cmp form blocks every partial
+  fix; ratchet it instead of planning to re-record later. Steps: (1) fetch the suite's
+  documented flags screen ONCE (URL verified HTTP 200 2026-12-10, same repo layout as
+  quirks.png; REFERENCES.md line 2):
   `curl -s -o roms/ref/flags-ref.png https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/flags.png`
   and confirm it is a real PNG (file size; roms/ is git-ignored — never commit);
   (2) fresh run `target/debug/chip8-cli --frames 5000 --screenshot
   /tmp/opencode/flags-now.ppm roms/4-flags.ch8` and measure the 2.12a sampled-px diff
   (12x block-centre, bright channel; quirks_ref_diff() in scripts/check-milestones.sh —
-  grep it, don't read the whole file) of the fresh frame vs roms/ref/flags-ref.png;
-  (3) rewrite the m4 4-flags arm in `scripts/check-milestones.sh` to the quirks-arm
-  pattern (5e-ii): PASS at diff <= a NEW tracked `flags-ratchet.min` initialized to the
-  measured diff (never raised; lower it in the same commit as any fix that shrinks it)
-  and print "reference diff N <= flags-ratchet.min" every run; the stale
-  roms/ref/4-flags.ppm stays on disk for 2.12a-2's 0-diff re-record decision. Zero
-  source edits; one script file + one new ratchet file + one ignored reference PNG.
-  Verify: `bash scripts/check-milestones.sh` prints the 4-flags reference diff and the
-  arm green at the ratchet ("4 milestone(s) FAIL" becomes "3 milestone(s) FAIL": M7x2 +
-  M8 remain); paste the real output into NOTES.md.
+  grep it, don't read the whole file) of the fresh frame vs roms/ref/flags-ref.png.
+  Zero tracked-file edits — one ignored reference PNG + /tmp scratch only. Verify: paste
+  the measured diff and the PNG file size into NOTES.md (check-milestones.sh and
+  verify.sh outputs unchanged — the 4-flags arm still FAILs at 99% as today).
+- [ ] 2.12a-0b Convert the m4 4-flags arm from the stale self-golden cmp pin to a
+  reference ratchet, step 2 of 2 (split from 2.12a-0a): rewrite the m4 4-flags arm in
+  `scripts/check-milestones.sh` to the quirks-arm pattern (5e-ii): PASS at diff <= a NEW
+  tracked `flags-ratchet.min` initialized to 2.12a-0a's measured diff (never raised;
+  lower it in the same commit as any fix that shrinks it) and print "reference diff
+  N <= flags-ratchet.min" every run; the stale roms/ref/4-flags.ppm stays on disk for
+  2.12a-2's 0-diff re-record decision. Zero source edits; one script file + one new
+  ratchet file. Verify: `bash scripts/check-milestones.sh` prints the 4-flags reference
+  diff and the arm green at the ratchet ("4 milestone(s) FAIL" becomes "3 milestone(s)
+  FAIL": M7x2 + M8 remain); paste the real output into NOTES.md.
 
 Lead ruling 2026-12-10 (MVP first): the remaining M4 conformance increments (row-4
 chain i-1a-3/i-1b/i-2a/i-2b, re-verify 2.12a-2, d-5d-ii close, and the new ref-persist
@@ -261,18 +267,37 @@ close -> golden strengthening)
   i.e. 2.12a-2 3a re-recorded, or its filed fix landed); by then M7x2/M8 should be green
   (Phase 4/5 landed) so "all PASS" is reachable. One checker run + one doc edit; paste
   the real output into NOTES.md.
-- [ ] ref-persist Strengthen the self-recorded goldens with upstream reference compares
+- [ ] ref-persist-1 Strengthen the self-recorded goldens with upstream reference compares
   (M2/M3/M4-corax/M5 pass only on cmp-against-our-own-recording = self-consistency;
-  CHECKS.md notes the weak spots): fetch the Timendus suite's documented pass screens
-  for 1-chip8-logo / 2-ibm-logo / 3-corax+ / 6-keypad ONCE from
+  CHECKS.md notes the weak spots) — test 1 of 4, 1-chip8-logo (split from ref-persist;
+  its "split one test per session if too big" note is now applied — one test per
+  increment). Fetch the suite's documented pass screen ONCE from
   https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/
-  (quirks.png, flags.png, quirks-platform.png are verified HTTP 200; verify each other
-  filename exists before persisting — list the repo's pictures directory if a name is
-  unknown), persist the verified ones into roms/ref/<test>-ref.png (quirks-ref.png
-  pattern; never commit), and wire a reference-diff ratchet per test into
-  scripts/check-milestones.sh (5e-ii pattern; tracked ratchet value, never raised).
-  Split one test per session if too big. Verify: `bash scripts/check-milestones.sh`
-  prints the reference diff for each wired test; paste into NOTES.md.
+  (quirks.png, flags.png, quirks-platform.png are verified HTTP 200; verify the filename
+  exists before persisting — list the repo's pictures directory if a name is unknown),
+  persist the verified one into roms/ref/1-chip8-logo-ref.png (quirks-ref.png pattern;
+  never commit), and wire its reference-diff ratchet into scripts/check-milestones.sh
+  (5e-ii pattern; tracked ratchet value, never raised). Verify: `bash
+  scripts/check-milestones.sh` prints the 1-chip8-logo reference diff; paste into
+  NOTES.md.
+- [ ] ref-persist-2 Same steps as ref-persist-1, test 2 of 4: 2-ibm-logo — fetch its
+  documented pass screen ONCE from the same pictures/ URL (verify the filename exists
+  first), persist into roms/ref/2-ibm-logo-ref.png (never commit), wire its
+  reference-diff ratchet into scripts/check-milestones.sh (5e-ii pattern; never raised).
+  Verify: `bash scripts/check-milestones.sh` prints the 2-ibm-logo reference diff; paste
+  into NOTES.md.
+- [ ] ref-persist-3 Same steps as ref-persist-1, test 3 of 4: 3-corax+ — fetch its
+  documented pass screen ONCE from the same pictures/ URL (verify the exact filename
+  exists first — list the repo's pictures directory if unknown), persist into
+  roms/ref/3-corax-ref.png (never commit), wire its reference-diff ratchet into
+  scripts/check-milestones.sh (5e-ii pattern; never raised). Verify: `bash
+  scripts/check-milestones.sh` prints the 3-corax reference diff; paste into NOTES.md.
+- [ ] ref-persist-4 Same steps as ref-persist-1, test 4 of 4: 6-keypad — fetch its
+  documented pass screen ONCE from the same pictures/ URL (verify the filename exists
+  first), persist into roms/ref/6-keypad-ref.png (never commit), wire its
+  reference-diff ratchet into scripts/check-milestones.sh (5e-ii pattern; never raised).
+  Verify: `bash scripts/check-milestones.sh` prints the 6-keypad reference diff; paste
+  into NOTES.md.
 
 ## Phase 6 — evidence ratchet and final proof (M9)
 
