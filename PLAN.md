@@ -1,0 +1,202 @@
+# PLAN.md — CHIP-8 emulator (qwenchip-8)
+
+Order of attack: **devops first → walking skeleton (every module, end to end) → milestone
+checks built early (measured, not claimed) → MVP (real games playable in the TUI) →
+deepen correctness/completeness milestone by milestone → polish and exact conformance last.**
+
+Rules for every increment below:
+- One focused change a small model can finish in ~10 minutes: one file, or one failing
+  test that the change fixes. Never a whole subsystem.
+- Done = a real command was run and its actual output pasted into NOTES.md (GOAL.md
+  evidence rule). A colour count alone proves nothing; wherever a reference exists,
+  compare against it and ratchet the match.
+- `./verify.sh` stays green from M1 on. No `unsafe`, no external emulation crates,
+  std-only, nothing built committed. Non-goals stay non-goals: no sound output (beep
+  flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
+- `evidence.min` is a ratchet: raise it, never lower it.
+
+## Phase 0 — Devops near the start (so every later increment is measured)
+
+- [ ] [devops] CI + fresh clone + versioning: add `.github/workflows/ci.yml` (checkout →
+  `./verify.sh`: fmt, build, test, clippy, evidence ratchet) and `scripts/fresh-clone.sh`
+  (clone the repo into a temp dir, run `./verify.sh` there, propagate its exit code).
+  Workspace version 0.1.0 goes into the first `Cargo.toml` (WS1). Until M1 both report the
+  honest failure "no Cargo.toml" — record the real output in NOTES.md. Verify: run
+  `sh scripts/fresh-clone.sh`; its output is pasted in NOTES.md.
+
+## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
+
+Goal: `chip8-cli --frames N --screenshot out.ppm ROM` and `chip8-cli --tui ROM` run end to
+end through Cargo.toml → core (lib/cpu/quirks/machine) → cli (main/tui/headless) → screen,
+even though the ROM does not fully render yet. One module per increment.
+
+- [ ] [core] WS1 workspace bootstrap: root `Cargo.toml` (members `chip8-core`, `chip8-cli`,
+  version 0.1.0, zero dependencies), `chip8-core/src/lib.rs` with `#![deny(unsafe_code)]`
+  and re-exports, `chip8-cli/src/main.rs` printing the version; add `target/`, `*.ppm`,
+  `out.ppm` to `.gitignore` (TOOLS.md gotcha). Verify: `cargo build --workspace` exits 0.
+- [ ] [core] WS2 machine state: `chip8-core/src/machine.rs` — `Machine::new(rom, quirks)`
+  loads the ROM into memory (base address documented; confirm against the Timendus suite
+  upstream docs and adjust if the ROMs expect another base), blank 64x32 `screen()`,
+  `tick()`/`frame()` counters. Verify: one unit test (screen is 64x32 blank; ROM bytes are
+  in memory at the documented base).
+- [ ] [core] WS3 cpu stub: `chip8-core/src/cpu.rs` — PC advance plus `00E0` (clear) and
+  `0000` (nop) executed via `run_cycles`. Verify: one unit test with hand-computed bytes
+  (a pixel is set, then cleared by `00E0`).
+- [ ] [core] WS4 quirks stub: `chip8-core/src/quirks.rs` — `Quirks` struct with `Default`
+  (placeholder: all flags off) wired into `Machine::new`; doc comment says the real
+  defaults are chosen in Phase 4. Verify: one unit test that `Quirks::default()` compiles
+  and is accepted by `Machine::new`.
+- [ ] [cli] WS5 headless path: `chip8-cli/src/headless.rs` + arg parsing in `main.rs` for
+  `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
+  Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
+  roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
+- [ ] [cli] WS6 TUI path: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
+  unicode half-block lines (` `/`▄`/`▀`/`█`), raw terminal via `stty` subprocess (std-only,
+  no crates), Esc exits cleanly and restores the terminal. Verify: run in a real terminal,
+  the frame renders, Esc restores the prompt; paste the transcript.
+- [ ] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
+  `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
+  Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
+- [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work):
+  `scripts/evidence.sh` runs the WS5 command on `roms/1-chip8-logo.ch8`, writes
+  `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and fails when the measured number
+  (pixel count) is worse than `evidence.min`; create `evidence.min` with the measured
+  value. Verify: `sh scripts/evidence.sh && echo OK` prints OK, and `./verify.sh` picks it
+  up automatically (verify.sh already runs it when present); paste real output.
+- [ ] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
+  terminal over SSH, presses Esc, and reports whether the terminal is restored and what was
+  drawn; report pasted into NOTES.md.
+
+## Phase 2 — Milestone checks early (progress measured, not claimed)
+
+One small check script per ACCEPTANCE.md milestone, built now; each fails until its
+milestone lands. Each is `scripts/checks/mN.sh`: runs the acceptance command, asserts the
+criterion, prints PASS/FAIL.
+
+- [ ] [check] M1 check: `scripts/checks/m1.sh` — `cargo build --workspace` and
+  `./verify.sh` both exit 0 ("PASS: format, build, tests, clippy"). Verify: `sh scripts/checks/m1.sh`.
+- [ ] [check] M2 check: `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8`
+  exits 0, PPM magic present, pixel count above a committed threshold (ratchet). Verify: run it.
+- [ ] [check] M3 check: `scripts/checks/m3.sh` — headless screenshot of `roms/2-ibm-logo.ch8`
+  compared against a committed reference capture (created in Phase 3, licensed) or the
+  upstream-documented pass text; prints a match percentage. Verify: run it (fails until M3).
+- [ ] [check] M4 check: `scripts/checks/m4.sh` — headless screenshots of `roms/3-corax+.ch8`
+  and `roms/4-flags.ch8` compared against the documented pass output from
+  github.com/Timendus/chip8-test-suite. Verify: run it (fails until M4).
+- [ ] [check] M5 check: `scripts/checks/m5.sh` — two headless `br8kout.ch8` runs with
+  `tests/keys/br8kout.txt` pressing A or D between frames; the paddle region must differ
+  (alive-check per GOAL.md); plus a printed prompt for the human `--tui` confirmation.
+  Verify: run it (fails until M5).
+- [ ] [check] M6 check: `scripts/checks/m6.sh` — same pattern for `danm8ku.ch8`: title
+  frame non-blank, frame after a scripted key differs from the frame before it. Verify: run it.
+- [ ] [check] M7 check: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo OK` prints
+  OK; then temporarily lower `evidence.min` and confirm the script FAILS (the ratchet is
+  real), restore the value. Verify: run it; paste output.
+
+## Phase 3 — MVP: real programs run; the user can actually play both games
+
+### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
+
+- [ ] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
+  Verify: unit tests with hand-computed cases.
+- [ ] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
+  in `quirks.rs`). Verify: unit tests incl. call/return nesting.
+- [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
+- [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
+  and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).
+- [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
+  Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
+  needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run
+  `sh scripts/checks/m2.sh`, paste output.
+- [ ] [core] A6 arithmetic/logic/shift: `8XY1`, `8XY2`, `8XY3`, `8XY4`, `8XY5`, `8XY6`,
+  `8XY7`, `8XYE` with VF flags, `CXNN`. Verify: unit tests per opcode group.
+- [ ] [core] A7 timers and beep flag: `FX15` (set delay), `FX18` (set sound/beep flag),
+  `FX07` (read delay), timer decay in `tick()` at ~60 Hz. Verify: unit test (timer set,
+  frames tick it down, `beep()` reflects FX18).
+- [ ] [core] A8 keypad and wait-for-key: `EX9E`/`EXA1` polling the machine keypad, `FX0A`
+  blocking wait-for-key. Verify: unit test driving `set_key`.
+- [ ] [core] A9 I/O and misc: `FX1E` (I += VX), `FX29` (sprite point), `FX33` (BCD),
+  `FX55`/`FX65` load/store with the documented increment default. Verify: unit tests.
+- [ ] [core] A10 IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo and
+  its documented text line; capture the reference for `m3.sh` (create + license it per
+  GOAL.md) and raise `evidence.min`. Verify: `sh scripts/checks/m2.sh && sh scripts/checks/m3.sh`.
+- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (logo + text
+  line) in a terminal or viewer and confirms it matches the upstream-documented output;
+  report pasted into NOTES.md.
+
+### Group B — Br8kout plays (M5)
+
+- [ ] [cli] B1 TUI key mapping: map terminal keys to the CHIP-8 0–F keypad (Br8kout paddle
+  is A and D per `roms/LICENSES.md`), press/release via `set_key`, Esc reserved for exit.
+  Verify: in `--tui`, a key visibly changes state; Esc restores the terminal.
+- [ ] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
+  number of `run_cycles` tuned toward GOAL's ~500–700 IPS; document the chosen value.
+  Verify: unit test that N frames execute a predictable cycle count.
+- [ ] [core] B3 scripted paddle input: commit `tests/keys/br8kout.txt` (A/D press/release
+  frames); headless frames before/after input differ in the paddle region. Verify:
+  `sh scripts/checks/m5.sh` prints PASS; paste output.
+- [ ] [ux] UX after Group B: a tester plays Br8kout with `cargo run -p chip8-cli -- --tui
+  roms/br8kout.ch8` over SSH: title screen, a key starts play, paddle slides with A/D, ball
+  bounces, bricks disappear, score changes, Esc restores the terminal; report pasted in.
+
+### Group C — Danm8ku plays (M6)
+
+- [ ] [core] C1 opcode gaps Danm8ku hits: run it headless, find the one failing opcode or
+  behaviour, fix it (one opcode per increment; repeat this item only if more than one gap).
+  Verify: unit test for the fixed behaviour.
+- [ ] [core] C2 scripted input for Danm8ku: commit `tests/keys/danm8ku.txt` (start key +
+  movement); title frame non-blank, frame after input differs. Verify:
+  `sh scripts/checks/m6.sh` prints PASS; paste output.
+- [ ] [ux] UX after Group C: a tester plays Danm8ku with `--tui roms/danm8ku.ch8`: title,
+  starts on a key press, ship moves and shoots, bullets appear; Esc restores the terminal;
+  report pasted in NOTES.md.
+
+MVP is reached when both games are playable in the TUI and `m5.sh`/`m6.sh` pass with real
+pasted output.
+
+## Phase 4 — Deepen correctness and completeness, milestone by milestone
+
+- [ ] [core] D1 quirks defaults chosen and documented (GOAL constraint): settle
+  shift / load-store increment / jump-with-offset / vF-reset / wrap-clip defaults to a
+  baseline that makes `roms/` play correctly (start: standard, all off; change only with
+  evidence); document in `quirks.rs` doc comments and a README section. Verify: re-run
+  `m2.sh`, `m3.sh`, `m5.sh`, `m6.sh` — all still PASS.
+- [ ] [core] D2 corax+ (3) passes: run `sh scripts/checks/m4.sh`, diff against the
+  upstream-documented result, fix each opcode edge case it finds as its own increment
+  (e.g. shift VF behaviour, `BNNN`, `FX55`/`FX65`). Verify: `m4.sh` reports corax+ PASS.
+- [ ] [core] D3 flags (4) passes: with the D1 defaults, `4-flags.ch8` shows its documented
+  pass screen; adjust defaults only if the games in `roms/` break (they win over the flags
+  ROM's preference). Verify: `m4.sh` reports flags PASS.
+- [ ] [core] D4 beep tracking: `7-beep.ch8` sets and clears the beep flag via `FX18`;
+  flag only, no sound (GOAL non-goal). Verify: one unit test + headless run of `7-beep.ch8`.
+- [ ] [core] D5 keypad ROM sanity (`6-keypad.ch8`, not required): key matrix polling works
+  through `set_key`; one integration test. Verify: headless run with a keys file shows
+  pressed-key output.
+- [ ] [core] D6 timing measured: count executed instructions per wall-second in headless
+  mode and tune the cycles-per-frame value into GOAL's ~500–700 IPS with ~60 Hz timers.
+  Verify: paste the measured IPS numbers into NOTES.md.
+- [ ] [devops] D7 evidence ratchet raised and held: raise `evidence.min` to the current
+  measured value (pixel-match or frame metric — never lower); confirm the ratchet fails on
+  a regression. Verify: `sh scripts/checks/m7.sh` prints OK; paste output.
+- [ ] [ux] UX after Phase 4: a tester runs `--tui` on every required ROM (`1`–`4`,
+  `br8kout`, `danm8ku`), reads the pass screens, plays both games again, and reports any
+  visual or input anomaly; report pasted into NOTES.md.
+
+## Phase 5 — Polish and exact conformance (last)
+
+- [ ] [docs] P1 README: usage (`--tui`, `--frames N`, `--screenshot`, `--input`), the
+  `keys.txt` syntax `<frame> <key> <press|release>` with an example, the quirks defaults
+  and rationale, and a pointer to `roms/LICENSES.md`. Verify: README commands actually run.
+- [ ] [docs] P2 committed key scripts: `tests/keys/br8kout.txt` and `tests/keys/danm8ku.txt`
+  exist, are referenced by the README and by `m5.sh`/`m6.sh`. Verify: `m5.sh` and `m6.sh`
+  run from a clean state.
+- [ ] [devops] P3 final ratchet and clean gate: raise `evidence.min` to the final measured
+  value; `./verify.sh` fully green including the evidence ratchet. Verify: paste the full
+  `./verify.sh` output.
+- [ ] [check] P4 acceptance sweep: run `scripts/checks/m1.sh` … `m7.sh` and
+  `sh scripts/fresh-clone.sh` (build from a fresh clone, version 0.1.0) and paste every
+  real output into NOTES.md; confirm `git status` shows no committed build output.
+- [ ] [ux] P5 final walkthrough: a tester plays both games over SSH end to end (start,
+  play, score, Esc restore), confirms the test ROMs show their documented pass screens, and
+  signs off; report pasted into NOTES.md. The goal is met only when this report and the
+  P4 outputs are in NOTES.md.
