@@ -394,12 +394,18 @@ records both the diagnosis and the working script. Split into i1/i2:
   self.st != 0`; ./verify.sh OK; check-milestones unchanged (3 parked FAILs); CHECKS.md +=
   sound-flag-fx18-fx15. Known limit recorded: the flag is not cleared when st later
   counts down to 0 — PLAN scope is FX15/FX18 driving it; no audio.)
-- [ ] 3.3a-i Strengthen the M6 check, part 1 of 2 (the check is weak today: m6 passes on
+- [x] 3.3a-i Strengthen the M6 check, part 1 of 2 (the check is weak today: m6 passes on
   exit 0 only — the Watch pattern of QA claiming "M6 met"): add a chip8-core test that
   loads `roms/7-beep.ch8` and asserts st becomes non-zero (Fx15) and the sound flag is
   set (do NOT duplicate the dt/st decrement assertion — tests/timer_tick.rs already has
   it, 2.12c-ii-c-pre). One new test file. Verify: the test passes, and the test is red when the 3.3
   sound-flag/decrement code is removed; paste both real outputs into NOTES.md.
+  (Done: chip8-core/tests/beep_rom.rs loads roms/7-beep.ch8, asserts st != 0 within
+  60 frames and sound set; red proven by deleting the two `self.sound = self.st != 0`
+  lines from lib.rs -> "FAILED. 0 passed; 1 failed", restored -> "ok. 1 passed";
+  CHECKS.md += beep-rom-st-sound; ./verify.sh OK. Pitfall caught: a wrong ROM path
+  (../../roms) made the first run skip vacuously — the path is ../roms from
+  CARGO_MANIFEST_DIR; the red proof exposed it.)
 - [ ] 3.3a-ii Strengthen the M6 check, part 2 of 2: make `scripts/check-milestones.sh` m6
   run the 3.3a-i test, so M6 PASS requires the assertion. One file. Verify:
   `scripts/check-milestones.sh` M6 PASS with the assertion; paste output into NOTES.md.
