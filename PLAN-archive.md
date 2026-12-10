@@ -395,3 +395,83 @@
   50ada4a8…d1f18d, 768x384 = 12x scale), README entry added. Sanity compare: our frame 10
   point-sampled vs it = AE 0 — EXACT match, so m2.sh gets a real pixel-match ratchet, no
   lit-px-floor fallback needed. `ls tests/refs/` output in NOTES.md.)
+
+## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
+
+- [x] [check] M2 check script, strengthened (split from the original M2 item — was
+  exit-0 + pixel count, weak, GOAL.md: a count alone is never proof):
+  `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8` exits 0 with PPM
+  magic AND a pixel-match ratchet against the reference committed by the increment
+  above; if that increment recorded no upstream picture, fall back to a committed
+  lit-px floor ratchet at the measured 520 plus an alive-check: frame 10 differs from
+  frame 1 — never a bare count. Verify: `sh scripts/checks/m2.sh` exits 0; paste output.
+  (Done 2026-12-10: upstream picture existed (prior increment), so the ratchet path —
+  no lit-px fallback. `sh scripts/checks/m2.sh` exit 0: "OK: m2 chip8-logo exact match —
+  overlap 520, extra 0, missed 0 (ours 520 / ref 520)". Fail-proof with
+  `tests/refs/corax+.png`: "FAIL: overlap 147 (want 520), extra 373 (want 0),
+  missed 416 (want 0)" exit 1. Output in NOTES.md.)
+- [x] [ux] UX after Group A (1/2) — split from the failed UX increment (NOTES.md records the
+  cause: the session blew its context cap, the increment was too big for one session — NOT a
+  missing prerequisite, so no prerequisite items): generate the screenshot with
+  `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/ibm-logo.ppm
+  roms/2-ibm-logo.ch8` (assert exit 0 + P3 magic), convert it with `convert` to a small PNG
+  (64x32), open that small image with the read tool, and confirm the IBM logo blocks are
+  visibly drawn and there is NO text line (A10a: the upstream ROM has no text line — its own
+  reference pixels prove it); paste the real command output and the reading into NOTES.md.
+  No source change; `./verify.sh` must exit 0.
+- [x] (Done 2026-12-10: screenshot rc 0 + P3, 13681 B; 2 colours 1818 black + 230 white;
+  f5/f10/f60 byte-identical; 64x32 PNG read shows the IBM logo, no text line; verify.sh rc 0.)
+- [x] fix: [cli] `--help` shows usage: `chip8-cli --help` (or `-h`) prints usage
+  (`--frames N --screenshot out.ppm [--input keys.txt] ROM`, `--tui`) and exits 0; measured
+  2026-12-10 UX run: it prints "chip8-cli: missing --frames N" and exits 1 (UX defect, no
+  README yet either). Verify: `cargo run -q -p chip8-cli -- --help; echo rc=$?` -> usage
+  text and rc=0.
+  (Done 2026-12-10: `-h | --help` arm in `chip8-cli/src/main.rs` + `usage()`; new
+  `chip8-cli/tests/help.rs` written FIRST, red "0 passed; 2 failed" (old code dies
+  "missing --frames N" exit 1) → green "2 passed; 0 failed"; `cargo run -q -p chip8-cli
+  -- --help; echo rc=$?` → usage text + rc=0; `./verify.sh` exit 0. See NOTES.md.)
+- [x] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
+  so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
+  `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
+  fails when the measured number is worse than `evidence.min`. Metric: pixel-match against
+  the committed upstream reference `tests/refs/ibm-logo.png` (Timendus suite picture,
+  GPL-3.0, license note per GOAL.md) as soon as it exists; pixel count only as a labelled
+  stopgap until then (GOAL.md: a pixel/colour count alone is never proof). Create
+  `evidence.min` with the measured value. Verify: `sh scripts/evidence.sh && echo OK` prints
+  OK, and `./verify.sh` picks it up automatically (verify.sh already runs it when present);
+  paste real output.
+- [x] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
+  `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
+  Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
+  (Done 2026-12-10: `--input` arm in main.rs; `headless::parse_keys_file` +
+  `KeyEvent` in headless.rs (hex key 0-F, blank/# lines skipped, errors name the
+  line); events applied via `set_key` before frame f (0-based). TDD:
+  `chip8-cli/tests/scripted_input.rs` written FIRST — red "0 passed; 2 failed"
+  (old code: "unexpected extra argument" exit 1) → green "2 passed; 0 failed".
+  FX0A-polling ROM + keys file "0 1 press": blank run vs press run DIFFER (byte
+  404), key 2 run differs from key 1 run; both rc 0. `./verify.sh` exit 0,
+  29 ok suites. See NOTES.md.)
+- [x] [cli] WS6a TUI rendering: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
+  unicode half-block lines (` `/`▄`/`▀`/`█`) to stdout, one frame per tick. Verify: run
+  `--tui` in a real terminal, the frame renders; paste the transcript.
+  (Done 2026-12-10: `tui.rs` `render()`+`run()` (~16 ms/tick), `--tui` arm in main.rs
+  (no --frames/--screenshot needed). TDD: `chip8-cli/tests/tui.rs` FIRST — red "0 passed;
+  1 failed" ("--tui must render 16 half-block lines, got None": old code died "missing
+  --frames N") → green "1 passed; 0 failed"; asserts the exact 16-line frame for a
+  spec-derived 0xFF sprite row at (1,2) = ' '+8×'▀'+55×' ' on line 1, rest blank.
+  Real terminal: `script -qec` pty run of br8kout rendered 412 half-block lines (~60
+  frames, CRLF); piped logo run rc 124 = timeout kill (Esc exit is WS6b). Transcript in
+  .git/openloop-evidence/tui-frame1.txt. `./verify.sh` rc 0, 30 ok suites.)
+- [x] [cli] WS6b TUI raw mode and clean exit: raw terminal via `stty` subprocess in `tui.rs`
+  (std-only, no crates), Esc exits cleanly and restores the terminal. Verify: run in a real
+  terminal, Esc restores the prompt; paste the transcript.
+  (Done 2026-12-10: `save_term_settings` (`stty -g`) + `enter_raw_mode` (`-icanon -echo
+  min 1 time 0`) + stdin reader thread + `restore_term_settings` in `tui.rs`; Esc (0x1B)
+  exits, every exit path restores, non-tty stdin degrades silently. TDD:
+  `chip8-cli/tests/tui_exit.rs` FIRST — red "0 passed; 1 failed" ("still running after 3s";
+  first attempt was compile error E0382, restructured via `child.id()`+`kill`) → green
+  "1 passed; 0 failed" (0.02s). pty: `(sleep 0.5; printf '\033') | timeout 10 script -qec
+  "./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8" /dev/null` → rc 0, 496 lines =
+  31 frames, first frame "            ▄▄▄▄▄ ▄"; `stty -g` before/after inside one pty →
+  byte-identical (RESTORED-IDENTICAL), prog-rc=0. Transcript
+  .git/openloop-evidence/ws6b-esc.txt. `./verify.sh` rc 0, 31 ok suites. See NOTES.md.)
