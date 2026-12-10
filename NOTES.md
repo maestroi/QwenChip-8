@@ -62,3 +62,34 @@
 - Next: d-5c flips logical_vf_reset + shift_vy_into_vx -> true (+ 5 test files per the
   d-5a-ii list), then d-5d-i re-records roms/ref/5-quirks-result.ppm at 0 total diff.
 - [qa] QA-PASS 2.12c-iii-d-5b (disp timing model in run_frame): all claims true against real output. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test -p chip8-core --test draw_throttle -> "ok. 4 passed". | Body run rc=0, frame byte-identical to author's d5b-body.ppm; d5b-row3.py -> "row3 (y11-14) sampled-px diff: 0", mark extent (42,61)==ref; pre-fix d5a-iii.ppm via d5a2-row3.py -> diff 14 (fix changed observed behaviour; frames differ at byte 2270). | Collateral: 1-chip8-logo/2-ibm-logo/3-corax+/4-flags/5-quirks/6-keypad all cmp SAME vs roms/ref; check-milestones -> "4 milestone(s) FAIL" (M4 result 97% stale-by-design, M7x2, M8) = claimed parked baseline. | Frame viewed (/tmp/qa-frame.png): 5-quirks result screen, 6 check rows with ON states incl. narrow DISP.WAIT ON, WRAPPING OFF — matches ref.
+
+## 2.12c-iii-d-5c — Flip the remaining quirk defaults (ONE edit site)
+- `impl Default for Quirks` (chip8-core/src/lib.rs): logical_vf_reset false->true,
+  shift_vy_into_vx false->true (exactly the d-5a-ii list; wrap/shift_vf_reset/
+  load_store_inc_i/jump_offset untouched). TDD: new chip8-core/tests/quirks_defaults_d5c.rs
+  red first "FAILED. 0 passed; 2 failed" on the pre-flip defaults, then "ok. 2 passed".
+  Re-pinned old-default pins per the d-5a-ii 5-file list: initial_state.rs (+2 asserts),
+  quirks_shift_vy_field.rs (defaults_off -> defaults_on), logical_vf_reset.rs run() sets
+  logical_vf_reset=false explicitly, shift_shl.rs/shift_shr.rs got a vf_quirks(bool) helper
+  pinning shift_vy_into_vx=false (ALL their tests broke, not just the VF ones — the
+  shift_vf_reset:true literals used ..default() too), plus quirks_config.rs
+  shift_quirk_flip_changes_flags_screen (both runs now pin shift_vy_into_vx=false so the
+  comparison stays on the VF dimension). cargo test --workspace: 44 suites ok, 0 FAILED.
+- Collateral measured (real runs): goldens 1-chip8-logo/2-ibm-logo/3-corax+/6-keypad and
+  the 5-quirks MENU (no --input) all cmp SAME; ONLY 4-flags changed (16 px, rows y12-13/
+  y23-24, cols 9-15/53-59) — probe in /tmp/opencode/d5c-probe: both-off(old defaults)
+  4-flags SAME (probe valid), logical-off-still-DIFFERS => shift_vy_into_vx is the cause.
+  The 4-flags golden was recorded under the OLD config, so it is now STALE (checker:
+  "FAIL M4 4-flags golden FAIL (match 99%)") — NOT re-recorded: it is unproven against
+  the suite's documented flags screen (DIRECTION watch), left for the lead/d-5d chain.
+  Dead end avoided: my first menu cmp used --input quirks.txt (the 312-px menu-EXIT
+  screen) and read DIFFERS — the menu golden is the untouched 316-px menu; without
+  --input it is SAME.
+- Ground truth direction: body run rc=0 (1524 non-black B = 508 lit px), sampled-px diff
+  vs /tmp/opencode/quirks.png (2.12a method) 66 -> 24, remaining diffs ONLY y16-19
+  (row 4 = the recorded d-3 extra content x50-57); rows 1/2/3/5/6 now equal the ref
+  exactly. check-milestones: "5 milestone(s) FAIL" = new baseline (M4 4-flags 99% stale,
+  M4 result 96% stale-by-design, M7x2, M8). ./verify.sh -> "verify: OK" (evidence OK
+  1560). CHECKS.md += quirks-defaults-d5c (seen red pre-flip) + field bullet re-pinned.
+- Next: d-5d-i must resolve the row-4 extra content (x50-57) to reach 0 diff before
+  re-recording roms/ref/5-quirks-result.ppm; the 4-flags golden needs the same treatment.

@@ -34,8 +34,8 @@ impl Default for Quirks {
             shift_vf_reset: false,
             load_store_inc_i: true,
             jump_offset: false,
-            logical_vf_reset: false,
-            shift_vy_into_vx: false,
+            logical_vf_reset: true,
+            shift_vy_into_vx: true,
         }
     }
 }

@@ -8,6 +8,8 @@ use chip8_core::Emulator;
 
 fn run(op_hi: u8, op_lo: u8) -> (u8, u8) {
     let mut emu = Emulator::new();
+    // d-5c: the default is now ON; these quirk-off cases pin it off explicitly.
+    emu.quirks.logical_vf_reset = false;
     emu.v[1] = 0x0C;
     emu.v[2] = 0x03;
     emu.v[0xF] = 0x77; // must be overwritten (quirk on) or preserved (quirk off)

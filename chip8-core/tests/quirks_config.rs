@@ -65,9 +65,19 @@ fn menu_screen_is_quirk_independent() {
 
 #[test]
 fn shift_quirk_flip_changes_flags_screen() {
-    let base = run("4-flags.ch8", Quirks::default());
+    // d-5c: shift_vy_into_vx now defaults ON; this test pins shift_vf_reset,
+    // so both runs pin the Vy-into-Vx default off to keep the comparison
+    // on the VF dimension only.
+    let base = run(
+        "4-flags.ch8",
+        Quirks {
+            shift_vy_into_vx: false,
+            ..Quirks::default()
+        },
+    );
     let q = Quirks {
         shift_vf_reset: true,
+        shift_vy_into_vx: false,
         ..Quirks::default()
     };
     assert_ne!(

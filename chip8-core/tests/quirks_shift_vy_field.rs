@@ -1,15 +1,14 @@
-// 2.12c-iii-d-4pre-1: the shift_vy_into_vx quirk field exists with default OFF.
-// (Behaviour — 8xy6/8xyE shifting Vy into Vx — lands in d-4b; this file only
-// pins the field's existence and default, per NOTES iii-c: shift_vf_reset is
-// the wrong dimension.)
+// 2.12c-iii-d-4pre-1: the shift_vy_into_vx quirk field exists. Re-pinned by
+// d-5c: default is now ON (5-quirks result row 5 "shift", per NOTES iii-c:
+// shift_vf_reset is the wrong dimension). Behaviour wired in d-4b.
 use chip8_core::Emulator;
 
 #[test]
-fn shift_vy_into_vx_defaults_off() {
+fn shift_vy_into_vx_defaults_on() {
     let emu = Emulator::new();
     assert!(
-        !emu.quirks.shift_vy_into_vx,
-        "shift_vy_into_vx must default to false (5-quirks result row 5)"
+        emu.quirks.shift_vy_into_vx,
+        "shift_vy_into_vx must default to true since d-5c (5-quirks result row 5)"
     );
 }
 

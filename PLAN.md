@@ -624,11 +624,20 @@ records both the diagnosis and the working script. Split into i1/i2:
   byte-identical (cmp SAME x6); checker unchanged 4 parked FAILs (M4 result 97%, stale by
   design until d-5d-i); CHECKS.md += draw-throttle-8xyD + quirks-row3-disp-ref (row-3 check
   seen rc=1 on the pre-fix frame, diff 14); ./verify.sh -> "verify: OK".)
-- [ ] 2.12c-iii-d-5c Flip the remaining quirk defaults — ONE edit site: `impl Default for Quirks`
+- [x] 2.12c-iii-d-5c Flip the remaining quirk defaults — ONE edit site: `impl Default for Quirks`
   in chip8-core/src/lib.rs, setting exactly the flags d-5a listed (wrap / load_store_inc_i stay
   as d-2/d-3 left them), plus updating only the tests that pin the old defaults
   (chip8-core/tests/initial_state.rs, chip8-core/tests/quirks_shift_vy_field.rs) so
   `cargo test --workspace` is green. Golden stays stale-by-design; no re-record yet.
+  (Done: logical_vf_reset + shift_vy_into_vx -> true, one edit site; TDD via new
+  chip8-core/tests/quirks_defaults_d5c.rs red "0 passed; 2 failed" pre-flip -> green;
+  6 test files re-pinned (the d-5a-ii 5 + quirks_config's flags-screen test, which needed
+  shift_vy pinned off in both runs); workspace 44 suites ok. Collateral: 4-flags golden
+  now stale 99% (16 px, shift_vy cause proven by /tmp probe) — NOT re-recorded (unproven
+  vs the suite's flags screen); all other goldens + menu SAME. Ground truth: result diff
+  vs quirks.png 66 -> 24, only row 4 (d-3 x50-57 content) remains; checker baseline now
+  "5 milestone(s) FAIL" (M4 flags 99% + M4 result 96% stale, M7x2, M8); ./verify.sh OK;
+  CHECKS.md += quirks-defaults-d5c (seen red). NOTES.md has the real outputs.)
 - [ ] 2.12c-iii-d-5d-i Close-out, step i of 2 (split from the too-large d-5d — record vs
   assert, one file each per the iii-a/iii-b precedent): require the body run at 0 sampled-px
   diff vs quirks.png (2.12a method) and only then re-record

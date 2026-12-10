@@ -34,4 +34,8 @@ fn quirks_defaults_are_original_vip_behaviour() {
     assert!(!q.shift_vf_reset);
     assert!(q.load_store_inc_i);
     assert!(!q.jump_offset);
+    // 5-quirks result screen (PLAN 2.12c-iii-d-5c): row 1 "vf" and row 5
+    // "shift" are ON (quirks.png, per NOTES d-5a-ii flip list).
+    assert!(q.logical_vf_reset);
+    assert!(q.shift_vy_into_vx);
 }
