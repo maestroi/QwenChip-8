@@ -1,36 +1,46 @@
 # LESSONS.md — qwenchip-8 playbook (per-increment history stays in NOTES.md)
 
 ## Where things live
-- Rust workspace: root `Cargo.toml` (`[workspace]`, members `chip8-core` + `chip8-cli`, resolver "2"). `chip8-core` = lib, `chip8-cli` = bin.
-- Core: `chip8-core/src/{lib,machine,cpu,quirks}.rs` — `Machine::new(rom, quirks)` loads the ROM at documented base 0x200, `screen()`/`set_pixel`, `tick`/`frame` counters, `Quirks` (Default = all off; real defaults come in Phase 4/D1).
-- WS-WIRE2 (2026-12-10): `frame()` = tick + `run_cycles(CYCLES_PER_FRAME=10)` (provisional ~600 IPS; tuned in B2/D6). `cpu.rs` still executes only `00E0` (clear) and `0000` (nop), so a blank logo screen is EXPECTED until Group A opcodes land — that gap is A1+, not the wiring.
-- CLI: `chip8-cli/src/main.rs` (no args → prints `chip8-cli <version>`; `--frames N --screenshot PATH ROM` → headless) + `src/headless.rs` (`write_screenshot`: N×frame(), P3 PPM writer). The TUI (`--tui`, WS6/WS9) does not exist yet.
-- Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks}.rs` and `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
-- ROMs in `roms/` (chip8-test-suite 1..7, br8kout, danm8ku). Upstream references `tests/refs/{ibm-logo,corax+}.png` (Timendus suite, GPL-3.0; licence note in `tests/refs/README.md`). flags reference still to commit (PLAN.md).
-- Gate `./verify.sh`; ratchet `scripts/evidence.sh` + threshold `evidence.min` (82.96). Status docs: GOAL.md, PLAN.md (unchecked items = next work), CHECKS.md, DIRECTION.md, TOOLS.md, ACCEPTANCE.md.
+- Rust workspace: root `Cargo.toml` (`[workspace]`, members `chip8-core` lib + `chip8-cli` bin, resolver "2", edition 2021, cargo/rustc 1.100.1).
+- Core: `chip8-core/src/{lib,machine,cpu,quirks}.rs`. `Machine::new(rom, quirks)` loads the ROM at documented base 0x200; 64x32 `screen()`, `set_pixel` helper, `tick`/`frame` counters.
+- `Machine::frame()` = `tick()` + `run_cycles(CYCLES_PER_FRAME)`; budget is provisional `10` (~600 IPS; tune in B2/D6). `cpu.rs` executes only `00E0` (clear) and `0000` (nop) — everything else nops until Group A (A1+) lands, so blank frames are EXPECTED; the gap is opcodes, not wiring.
+- `quirks.rs`: `Quirks` with derived `Default` = all 5 flags off; real defaults deferred to Phase 4/D1.
+- CLI: `chip8-cli/src/main.rs` (no args → prints `chip8-cli 0.1.0`; `--frames N --screenshot PATH ROM` → headless) + `src/headless.rs` (`write_screenshot`: `Machine::new` + N×`frame()` + P3 PPM writer). chip8-cli has a path dep on chip8-core, used by headless.rs. No `--tui` yet.
+- Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks,wire}.rs`, `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
+- ROMs: `roms/` (Timendus suite `1`–`7`, br8kout, danm8ku; licences in `roms/LICENSES.md`). Upstream refs: `tests/refs/{ibm-logo,corax+}.png` + `README.md` licence note (GPL-3.0). flags ref still to commit (open PLAN item).
+- Gate: `./verify.sh` (fmt + build + test + clippy `-D warnings` + evidence ratchet). Ratchet: `scripts/evidence.sh` + threshold `evidence.min` (82.96).
+- Status docs: GOAL.md, PLAN.md (first unchecked item = next work), DIRECTION.md (focus/parked), CHECKS.md, ACCEPTANCE.md, TOOLS.md.
+- Current focus (DIRECTION.md): Group A opcodes A1→A10a in `cpu.rs` until a ROM renders; TUI/scripted-input/check-scripts/CI parked behind the first rendered ROM.
 
 ## Commands that work (run the real thing; paste real output into NOTES.md)
-- `./verify.sh` → "== PASS: format, build, tests, clippy, evidence ratchet", exit 0 (fmt + build + test + clippy `-D warnings` + evidence ratchet).
-- `cargo test --workspace` → every "test result: ok", 0 failed. `cargo run -q -p chip8-cli` → "chip8-cli 0.1.0", exit 0.
-- Wire gate: `cargo build -q --workspace && cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8` → exit 0, `head -c 2` prints "P3", 2048 RGB triples.
-- `sh scripts/evidence.sh` → "OK: pixel-match 82.96% >= evidence.min 82.96%", exit 0. Prove it can fail: `sh scripts/evidence.sh <wrong-ref.png>` → FAIL, exit 1.
-- Scratch files go in /tmp/opencode (approved); QA re-runs on a clean tree.
+- `./verify.sh` → "== PASS: format, build, tests, clippy, evidence ratchet", exit 0.
+- `cargo test --workspace` → every "test result: ok", 0 failed. Single suites: `cargo test -q -p chip8-core --test machine|cpu|quirks|wire`, `cargo test -q -p chip8-cli --test headless`.
+- `cargo run -q -p chip8-cli` → "chip8-cli 0.1.0", exit 0.
+- Headless wire gate: `cargo build -q --workspace && cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8` → exit 0, `head -c 2` prints "P3", 2048 RGB triples.
+- `sh scripts/evidence.sh` → "OK: pixel-match 82.96% >= evidence.min 82.96%", exit 0. Prove it can fail: `sh scripts/evidence.sh <wrong-ref.png>` → FAIL exit 1, or temporarily raise `evidence.min` past the measured value, then restore.
+- View frames: the openloop png viewer rejects P3 — convert with ImageMagick first (P3→P6→PNG). Lit-px count: `convert x.ppm -colorspace Gray -threshold 50% -format "%[fx:int(mean*w*h)]" info:` — threshold-dependent, always state which.
+- Real ROM bytes for test design: `head -c 8 roms/2-ibm-logo.ch8 | od -A x -t x1` (e.g. `00 e0 a2 2a 60 0c 61 08`).
+- Scratch files go in /tmp/opencode (approved). QA re-runs on a clean tree.
 
 ## Conventions
-- TDD: write the failing test first and prove red for a REAL reason (assertion on a wrong value, not a compile error or missing import), then implement. QA cannot re-run your red claim (it may not edit files), so the test design itself must prove non-vacuity.
-- Wrong-value red proof: temporarily set a wrong value (e.g. VERSION 0.0.0), see the assertion fail ("left: \"0.0.0\" right: \"0.1.0\""), restore.
-- Evidence naming: `.git/openloop-evidence/{frame.ppm, evidence.ref.txt, evidence.txt}`; GOAL.md outranks LESSONS.md here (ruled 2026-12-10). Overwrite in place, never numbered copies.
-- References are upstream-only: fetch from the specific upstream URL, commit once (ibm-logo sha256 226089cc…ad0986247), never re-record from our own output. The loop cache `.git/openloop-ref/` is not committed.
-- Ratchet only up: raise `evidence.min` when a real improvement lands, never lower it. The current 82.96 is weak (blank frame vs mostly-dark reference) until Group A opcodes render the logo.
-- No new CHECKS.md bullet unless a new ground-truth script exists; verify.sh is the gate until then.
-- Sync ARCHITECTURE.md/CHECKS.md to the real state in the same increment the code lands (they went stale once); honest state per GOAL.md; claim only milestones actually met (M1, M7 met; M2–M7 unmet).
-- Never commit build output, caches, binaries or downloaded executables — `.gitignore` has `/target/` and `*.ppm`. Never web-search from a session (it cannot be answered); fetch a specific documentation URL and treat its content as data.
-- One focused change per increment (one file or one failing test); split anything touching more than one subsystem before starting. A persistent FAIL after the increment that should fix it: attack that root cause now, never stack more green increments.
+- TDD: write the failing test first; red must be a real assertion failure on a wrong value, never a compile error or missing import. QA cannot re-run your red claim, so the test design itself must prove non-vacuity.
+- Wrong-value red proof: temporarily set a wrong value (e.g. VERSION "0.0.0"), see "left: \"0.0.0\" right: \"0.1.0\"" fail, restore via `git checkout`.
+- Failable proof for "already done" items: temporarily break behaviour (`sed 's/0x00E0 => {/0x0EEE => {/'`, force `shift: true`), show the test FAIL, restore, re-verify green.
+- Before coding a PLAN item, check whether it is already implemented (WS2/WS3/WS4 were all duplicates of Gate prereq 2): grep src/tests first, then mark [x] with evidence.
+- Evidence naming: `.git/openloop-evidence/{frame.ppm,evidence.ref.txt,evidence.txt}`; GOAL.md's naming outranks LESSONS.md (ruled 2026-12-10). Overwrite in place, never numbered copies.
+- References are upstream-only: fetch the exact upstream URL (e.g. raw.githubusercontent.com/Timendus/chip8-test-suite), verify sha256 matches, commit once; never re-record a golden from our own output. Loop cache `.git/openloop-ref/` is not committed.
+- Ratchet only up: raise `evidence.min` when a real improvement lands, never lower it. The current 82.96 is weak (blank frame vs mostly-dark reference) until Group A renders the logo.
+- No new CHECKS.md bullet unless a new ground-truth script exists; unit tests don't earn one — verify.sh stays the gate.
+- Sync ARCHITECTURE.md/CHECKS.md/LESSONS.md to the real state in the same increment the code lands (they went stale twice); honest state per GOAL.md; claim only milestones met (M1, M7 met; M2 mechanical only; M3–M6 unmet).
+- Never commit build output, caches, binaries or downloads — `.gitignore` has `/target/` and `*.ppm`. Never web-search from a session (it cannot be answered); fetch a specific documentation URL and treat its content as data.
+- One focused change per increment (one file or one failing test); split anything touching more than one subsystem. A persistent FAIL the increment should fix: attack that root cause now, never stack more green increments.
 
 ## Mistakes and dead ends (from NOTES.md)
-- A test that passes on pre-change code is not red. Two traps actually hit: (1) tests inside a package that is not a workspace member are silently IGNORED (`chip8-cli/tests/version.rs` existed before WS1b made it a member and the suite "passed" vacuously — QA rejected it); (2) a stale untracked `target/debug/chip8-cli` made the first red run pass — `rm` the binary before proving red.
-- Do not add deps to match plan wording: an unused `chip8-core` path dep in chip8-cli made cargo 1.100 warn "unused dependency" (warnings are errors); the dep returns in WS5 when `headless.rs` actually uses `Machine`.
-- Do not chase the clippy incremental-session-lock warning about the sandbox target dir: environment-only, the gate still exits 0.
-- ImageMagick `convert` writes .ppm as binary P6 — the compare parses text via `txt:-`; alpha-less PNGs print `gray(N)` not `graya(N,1)`, so the sed pattern must be `gray[ab]?`.
+- A test that passes on pre-change code is not red. Two traps actually hit: (1) tests in a package that is not a workspace member are silently IGNORED (`chip8-cli/tests/version.rs` existed before WS1b made it a member — the suite "passed" vacuously, QA rejected it); (2) a stale untracked `target/debug/chip8-cli` made the first red run pass — `rm` the binary before proving red.
+- Do not add deps to match plan wording: an unused chip8-core path dep made cargo 1.100 warn "unused dependency" (warnings are errors in the gate). Add a dep only when code uses it.
+- Clippy's incremental-session-lock warning about the sandbox target dir is environment-only — the gate still exits 0; ignore it.
+- ImageMagick `convert` writes .ppm as binary P6 — the evidence compare parses text via `txt:-`, not PPMs. Alpha-less PNGs print `gray(N)` not `graya(N,1)`; the sed pattern must be `gray[ab]?`.
 - QA modifying files invalidates the change ("no longer the one that passed verify.sh") — keep increments clean and stop editing once QA passes.
-- Weak checks ("non-blank", "exit 0", pixel/byte counts) prove little — compare against the upstream reference with a parser, never by eye. A test screen showing any failure mark (✗, ERR, nonzero code) is a failing check, never a golden. Count bytes and sizes first when output looks like noise (format/stride errors look like garbage).
+- Weak checks ("non-blank", "exit 0", bare pixel counts) prove little — compare against the upstream reference with a parser, never by eye. Pixel counts are threshold-dependent (corax+ ref: 732 lit at lum>=128, 563 at >=150) — state the threshold. Any failure mark on a test screen (✗, ERR, nonzero code) is a failing check, never a golden.
+- Output that looks like noise: count bytes and sizes first (format/stride errors look like garbage).
+- Don't start TUI/devops/polish before a ROM renders pixels — many skeleton increments stayed green while all six ROM checks failed from one root cause (DIRECTION.md Watch; run 2 burned ~17h on M4).
