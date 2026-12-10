@@ -161,7 +161,7 @@ until then verify with the direct headless commands plus a pixel-match against
   module doc; `cargo test -q -p chip8-core --test a9b` → "6 passed; 0 failed",
   `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet".
   No new CHECKS.md bullet (comment-only change; the scan is not a committed script).)
-- [ ] [core] A9c (1/3) load/store `FX55`: add the `op & 0x00FF == 0x55` arm to the
+- [x] [core] A9c (1/3) load/store `FX55`: add the `op & 0x00FF == 0x55` arm to the
   decode in `chip8-core/src/cpu.rs` — ONE edit, patterned on the existing FX33 arm
   (checked_add + get_mut): store V0..=VX into memory I..I+X, then `i = i + x + 1`
   (the documented increment default: VIP behaviour; `load_store_inc` flag wiring is
@@ -172,6 +172,8 @@ until then verify with the direct headless commands plus a pixel-match against
   (Split from the failed single A9c increment — attempt 1 timed out on context, not a
   missing prerequisite; all semantics and ROM evidence are already in NOTES.md, so no
   investigation increment is needed.)
+  (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9c.rs`, 4 tests; red→green;
+  `cargo test -q -p chip8-core --test a9c` → "4 passed; 0 failed"; `./verify.sh` exit 0.)
 - [ ] [core] A9c (2/3) load/store `FX65`: add the `op & 0x00FF == 0x65` arm to the
   decode in `chip8-core/src/cpu.rs` — ONE edit: load memory I..I+X+1 into V0..=VX,
   then `i = i + x + 1` (same increment default; no quirk branch yet). Extend

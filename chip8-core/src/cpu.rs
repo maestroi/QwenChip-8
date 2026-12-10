@@ -277,12 +277,31 @@ impl Machine {
                     }
                 }
             }
+            // A9c load/store: FX55 stores V0..=VX at I, I+1, ..., I+X
+            // (Timendus guide: "V0 will be stored at the address in I,
+            // V1 will be stored in I + 1, and so on, until VX is stored
+            // in I + X"). The original COSMAC VIP incremented I while it
+            // worked, ending with I = I + X + 1; that increment is this
+            // project's default (PLAN A9c 1/3) — the `load_store_inc`
+            // flag wiring (flag-ON leaves I unchanged) lands in A9c 3/3.
+            0xF000..=0xFFFF if op & 0x00FF == 0x55 => {
+                let x = ((op >> 8) & 0xF) as usize;
+                for n in 0..=x {
+                    let addr = self.i.checked_add(n as u16);
+                    if let Some(addr) = addr {
+                        if let Some(slot) = self.memory.get_mut(addr as usize) {
+                            *slot = self.v[n];
+                        }
+                    }
+                }
+                self.i = self.i.wrapping_add(x as u16 + 1);
+            }
             // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
-            // timer; the remaining FXNN opcodes (FX55/FX65) stay
-            // nops until A9c. FX0A is the A8b arm below.
+            // timer; FX65 stays a nop until A9c 2/3. FX0A is the A8b arm
+            // below.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
                 match op & 0x00FF {
