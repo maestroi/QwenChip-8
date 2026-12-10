@@ -305,10 +305,15 @@ records both the diagnosis and the working script. Split into i1/i2:
   TDD — 5 red first on the --input stub, then green; main.rs parses --input, reads the
   script via parse_key_script, applies events with frame == f before frame f runs;
   CHECKS.md += scripted-input-cli; ./verify.sh OK.)
-- [ ] 3.2a-i M5 keypad script file: create `roms/inputs/keypad.txt` — 16 press/release
+- [x] 3.2a-i M5 keypad script file: create `roms/inputs/keypad.txt` — 16 press/release
   pairs for keys 0-f spaced across frames, format `frame key press|release` (per 3.1a).
   One new file. Verify: `cargo run -q --bin chip8-cli -- --frames 2000 --input
   roms/inputs/keypad.txt roms/6-keypad.ch8` exits 0 (script parses, no error).
+  (Done: roms/inputs/keypad.txt, 32 lines — keys in the ROM's expected reading order
+  1,2,3,c,4,5,6,d,7,8,9,e,a,0,b,f, presses at frame 20+100i, releases +50; 6-keypad
+  run exits 0 with 137 lit px. NOTE: the CLI requires --screenshot with --frames, so
+  the verify command needed `--screenshot /tmp/opencode/keypad2000.ppm` added; the
+  literal PLAN command without it exits 1 on usage. ./verify.sh OK.)
 - [ ] 3.2a-ii M5 keypad liveness: run `roms/6-keypad.ch8` with `roms/inputs/keypad.txt`
   at two frame counts (e.g. `--frames 500` vs `--frames 5000`), screenshots to
   /tmp/opencode, `cmp` the two PPMs — they must differ (frames change between press
