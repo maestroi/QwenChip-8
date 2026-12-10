@@ -650,15 +650,45 @@ records both the diagnosis and the working script. Split into i1/i2:
   `a85ef055`) but the results section loads from I=0x85C. Append the verdict to NOTES.md.
   No traced run, no source edits; do NOT redo the row-4 pixel decode, the 24-px body
   measurement, or the recorded probes (LESSONS).
-- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] regression [golden-flags]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` passed at 21f9244 but fails since eaf1c97 "openloop: regression queued". Read `git show eaf1c97`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0)
-- [ ] 2.12c-iii-d-5d-i-1a-2 Identify WHICH clip comparison diverges (handoff NEXT STEP,
-  part 2, using i-1a-1's resolved load): grep-only on /tmp/opencode/quirks.dis (never read
-  it whole) for the four clip comparisons at 0x42E–0x498 (V0=1/6/7/8) and the
-  string-selection branch (ON @0x9A5 vs ERR1 @0x9C5 vs ERR2 @0x9CA); one traced body run
-  (rc=0, `--frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`),
-  grep-only on its output, to record the diverging opcode address, its semantics, and the
-  resulting selection (ERR1 vs ERR2 vs OK). Append to NOTES.md. Zero source edits.
+- [ ] 2.12c-iii-d-5e Convert the 5-quirks-result golden pin into a reference ratchet
+  (TOP PRIORITY — it blocks every partial fix). `roms/ref/5-quirks-result.ppm` was recorded
+  from OUR OWN output (2.12c-iii-a) and pins a screen known WRONG: row 4 draws the ERR1/ERR2
+  fail marks instead of the reference's "ON"; the fresh body run differs from the suite's
+  quirks.png by 24/656 sampled px (rows y16-19 only — lead re-measured 2026-12-10), so the
+  cmp-vs-own-golden pin in m4()/golden() gives partial fixes no signal and invites blind
+  re-recording. Change `scripts/check-milestones.sh` ONLY: (1) persist the reference once —
+  copy /tmp/opencode/quirks.png to `roms/ref/quirks-ref.png` (/tmp is ephemeral; roms/ is
+  git-ignored like the goldens); (2) m4()'s result arm computes the 2.12a sampled-px diff
+  (12x block-centre, bright channel — the /tmp/opencode/quirksdiff.py pattern) of the fresh
+  body frame vs roms/ref/quirks-ref.png instead of cmp against roms/ref/5-quirks-result.ppm,
+  FAILing only when the diff EXCEEDS the ratchet in a new tracked file `quirks-ratchet.min`
+  (start 24 — today's measured diff); print the actual diff every run; lower
+  quirks-ratchet.min in the same commit as any fix that shrinks the diff, never raise it
+  (same discipline as evidence.min/goldens.min). At diff 0 the arm equals the cmp pin and
+  i-2b's re-record closes it. The 4-flags pin keeps its cmp form until re-verify 2.12a-1
+  measures it vs the suite's flags.png. (The two auto-queued regression lines for these
+  goldens are deleted as misattributed duplicates: `git show --stat` re-verified 2026-12-10 —
+  5e66a2b and eaf1c97 are docs-only; the real causes are the intentional d-5c flips, fixed
+  by d-5d-i-2 / re-verify 2.12a. Do NOT re-add or `git show` them.) Verify:
+  `bash scripts/check-milestones.sh` prints the quirks-result reference diff 24 and that arm
+  no longer FAILs on staleness alone (the other 4 FAILs — flags 99%, M7x2, M8 — stay), plus
+  a deliberately worsened diff makes it exit 1 (prove the gate can fail per LESSONS, on a
+  /tmp copy); paste both real outputs into NOTES.md.
+- [ ] 2.12c-iii-d-5d-i-1a-2 Identify WHICH clip comparison diverges — bounded disasm ONLY,
+  no run (RE-SCOPED by the lead 2026-12-10: this increment died twice on the ~100k context
+  cap, 107.0k/108.7k — LESSONS "keep increments tiny"; the "traced body run" half is
+  UNREACHABLE — `grep trace chip8-cli/src/main.rs` finds no trace mode and source edits are
+  forbidden — so it is deleted, not retried). Using i-1a-1's resolved load: bounded disasm of
+  roms/5-quirks.ch8 file bytes 0x22E–0x298 (addr 0x42E–0x498, the four clip comparisons ->
+  V0=1/6/7/8 stored at 0x85E) with the capped /tmp/opencode/d5di1a1-dis.py pattern (i-1a-1
+  did 188 instrs at 41.4k context — this range is smaller); cap EVERY command output with
+  `head -40`; grep-only on /tmp/opencode/quirks.dis for the string-selection branch
+  (ON @0x9A5 vs ERR1 @0x9C5 vs ERR2 @0x9CA). For each of the four comparisons record: the
+  opcode semantics, which wired quirk dimensions it touches (clip-draw / VF logical_vf_reset
+  / shift_vf_reset / d-5b throttle timing), and whether our semantics can yield the ERR-domain
+  {6,7,8} while the ref yields 1 (V2=1 => "ON"). Append the verdict to NOTES.md. Zero source
+  edits, zero ROM runs; if the disasm alone cannot decide, record the candidate dimensions
+  and hand off — do NOT instrument the CLI.
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
@@ -715,12 +745,13 @@ records both the diagnosis and the working script. Split into i1/i2:
   and file the fix increment — never re-record. Verify:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8
   && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0 (only after a 3a re-record).
-- [ ] 2.12c-iii-d-5d-ii Close-out, step ii of 2: run `scripts/check-milestones.sh`, require
-  NO M4 FAIL line — both arms green: the 5-quirks-result golden (d-5d-i-2) AND the 4-flags
-  golden (the re-verify 2.12a increment above re-recorded it or filed its fix); M7x2/M8 stay
-  parked FAILs. Only then reclaim M4 quirks in ACCEPTANCE.md (the only sanctioned way to
-  clear the parked M4 entries). One checker run + one doc edit; paste the real output into
-  NOTES.md.
+- [ ] 2.12c-iii-d-5d-ii Close-out, step ii of 2: reclaim M4 quirks in ACCEPTANCE.md —
+  NOT on "no M4 FAIL" alone: since 2.12c-iii-d-5e the quirks-result arm is a reference
+  ratchet that passes at any diff <= quirks-ratchet.min, so require the measured reference
+  diff == 0 (`python3 /tmp/opencode/quirksdiff.py /tmp/golden-quirks-result.ppm` prints 0
+  after i-2b re-recorded at diff 0) AND the 4-flags arm green (re-verify 2.12a re-recorded
+  at 0 diff or its filed fix landed); M7x2/M8 stay parked FAILs. One checker run + one doc
+  edit; paste the real output into NOTES.md.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
