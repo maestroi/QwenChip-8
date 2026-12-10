@@ -54,3 +54,18 @@ Learnings / dead ends:
   cargo's `unused_dependencies` warning (LESSONS: warnings are errors); it goes back in the
   increment where the CLI first calls core.
 - rustfmt here wants a trailing newline on every source file; run `cargo fmt --all` before verify.- [qa] QA-PASS 2026-12-10 (increment: workspace scaffold, commit 1767ed9) | sh verify.sh -> "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0 (real gate: Cargo.toml exists, build+test+fmt+clippy all ran). | cargo build --workspace && ls target/debug/chip8-cli -> binary exists (ACCEPTANCE M1 met). | ./target/debug/chip8-cli (no ROM) -> prints "usage: chip8-cli [--frames N] ... <rom.ch8>", exit=1 (no fake success). | cargo test -p chip8-cli --test scaffold -> "test cli_without_rom_fails_with_usage ... ok; 1 passed". | Goal met: scaffold only — no ROM can run yet (scripts/evidence.sh absent, M2–M9 unclaimed and unmet, as stated). No image claims, so 4b not applicable.
+
+---
+[qwenchip-8] [wire] chip8-core state slice (memory.rs/screen.rs/quirks.rs + tests/state.rs)
+
+- TDD: `cargo test -p chip8-core --test state` first failed to compile (modules absent), then
+  after implementing: `test result: ok. 9 passed; 0 failed` (full output in
+  `.git/openloop-evidence/state.txt`). Proven able to fail: FONTSET_ADDRESS→0x060 and
+  ROM_ADDRESS→0x100 made 3 tests fail with assertion diffs (`left: 96`), restored green.
+- `./verify.sh 2>&1 | tail -2` → "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0.
+- Learnings/dead ends: std implements `Default` for arrays only up to length 32, so
+  `[[bool; 64]; 32]` needs a manual `Default` impl (derive failed to compile). The downloaded
+  ref material (.git/openloop-ref/CHIP-8 = Wikipedia HTML, README = Timendus suite doc) has no
+  fontset bytes; the test uses the standard documented 4x5 fontset (Cowgod), to be confirmed at
+  ROM level by the M3/M4 checks later. Out-of-range `Screen::set` is a documented no-op (draw
+  clip-vs-wrap is a Phase 2/quirks decision, not a pixel-primitive one).

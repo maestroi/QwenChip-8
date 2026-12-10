@@ -42,7 +42,7 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   commit `Cargo.lock`. `scripts/checks/m1.sh` then reports PASS on its own once the runner exists.
   Paste the real output into NOTES.md.
 
-- [ ] [wire] chip8-core state — `chip8-core/src/memory.rs` (4 KB RAM, fontset at 0x050, ROM loaded
+- [x] [wire] chip8-core state — `chip8-core/src/memory.rs` (4 KB RAM, fontset at 0x050, ROM loaded
   at 0x200) and `chip8-core/src/screen.rs` (64x32 framebuffer: `pixel`, `set`, `clear`), plus the
   `Quirks` struct fields from ARCHITECTURE.md in `chip8-core/src/quirks.rs`. Thin slice only: the
   per-module unit tests and the rest of each module's API are the Phase 1 increments. Command that

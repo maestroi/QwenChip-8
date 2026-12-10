@@ -2,5 +2,9 @@
 //!
 //! Per ARCHITECTURE.md the modules are `vm.rs`, `memory.rs`, `screen.rs`,
 //! `keypad.rs`, `quirks.rs`, `emulator.rs`. Module declarations arrive with
-//! each module file; this scaffold declares none yet because declaring a
-//! module whose file does not exist would break `cargo build --workspace`.
+//! each module file; `memory`, `screen` and `quirks` landed with the Phase
+//! 0a state slice, the rest with their own increments.
+
+pub mod memory;
+pub mod quirks;
+pub mod screen;
