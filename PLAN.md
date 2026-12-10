@@ -578,12 +578,15 @@ records both the diagnosis and the working script. Split into i1/i2:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] 2.12c-iii-d-5a-i-1 Capture (NOTES.md only, zero source edits; split from the
+- [x] 2.12c-iii-d-5a-i-1 Capture (NOTES.md only, zero source edits; split from the
   too-large d-5a-i — NOTES.md records the attempt-1 timeout, "increment likely too big"):
   run the body ROM once — `target/debug/chip8-cli --frames 5000 --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm` —
   confirm rc=0 and the PPM is written (non-blank), paste both real outputs into NOTES.md.
   No comparison, no model claim yet — that is d-5a-i-2's job.
+  (Done: rc=0, 6157-byte PPM at /tmp/opencode/d5a-iii.ppm, 1542 non-black bytes =
+  514 lit px — non-blank, matches LESSONS's recorded body-run count; outputs pasted in
+  NOTES.md; zero source edits, no comparison made; ./verify.sh OK.)
 - [ ] 2.12c-iii-d-5a-i-2 Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
   dt/frames model — compare ONLY the row-3 ("disp") region of the d-5a-i-1 screenshot
   (/tmp/opencode/d5a-iii.ppm) against roms/ref/quirks.png (row-scoped byte cmp via a small

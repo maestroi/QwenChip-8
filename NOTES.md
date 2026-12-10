@@ -44,3 +44,11 @@
 - [qa] QA-PASS regression [golden-quirks-result] — all claims re-verified independently. | git show --stat 5e66a2b -> 4 files ACCEPTANCE/CHECKS/DIRECTION/PLAN only, zero source; HEAD d1f2604 = NOTES.md only; git status clean — docs-only as claimed. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK" rc=0. | chip8-cli --frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 + cmp -> "differ: byte 1310, line 4" exactly as claimed; python px compare -> match 2016 of 2048 = 98.4%, lit golden 510 vs run 514 — matches ruling (98.4%, byte 1310, 514-vs-510); CHECKS.md's stale "504 lit px / 99%" confirmed stale. | Flips intact (lib.rs: wrap:false, load_store_inc_i:true — d-2/d-3 not reverted); PLAN ruling says "Discharged by d-5", d-5 line "- [ ]" unchecked as claimed. scripts/check-milestones.sh -> "4 milestone(s) FAIL" (M7x2+M8 parked + M4 stale-by-design golden), M5/M6/M9 PASS — documented baseline. Goal met: measurement-only confirmation increment, ruling re-derived from real output, no forbidden action taken.
 - [openloop] attempt 1 on "2.12c-iii-d-5 Rows 3 + close-out: the disp row is a timing/v-blank model question with no" failed: session failed or timed out (increment likely too big): aborted after the context passed 103.0k (cap 100.0k): the increment is too big for one session
 - [openloop] attempt 1 on "2.12c-iii-d-5a Investigate (NOTES.md only, zero source edits): run the body ROM" failed: session failed or timed out (increment likely too big): aborted after the context passed 102.4k (cap 100.0k): the increment is too big for one session
+
+## 2.12c-iii-d-5a-i-1 — Capture body-run screenshot (NOTES.md only, no source edits)
+- Ran `target/debug/chip8-cli --frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm`
+  -> `rc=0`; `ls -l` -> `-rw-r--r-- 1 openloop openloop 6157 Dec 10 07:42 /tmp/opencode/d5a-iii.ppm`
+  (= 13-byte header + 6144 px); lit px = `tail -c +14 ... | LC_ALL=C tr -d '\0' | wc -c` -> `1542`
+  = 514 lit px — non-blank, consistent with LESSONS's recorded 514 body-run count.
+- No comparison, no model claim (d-5a-i-2's job: row-scoped compare vs roms/ref/quirks.png for the
+  row-3 disp dt/frames model). ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK".
