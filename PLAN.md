@@ -236,7 +236,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   leaves the menu and hangs on the splash grid), and the body cannot reach the result
   screen anyway — dt/st never decrement (3.3's job). ii-b3's key-append premise is moot;
   re-scope it behind 3.3.)
-- [ ] 2.12c-ii-b3 Strengthen M4 quirks, step 2b-3 of 3 (only if ii-b-2 recorded a
+- [x] 2.12c-ii-b3 Strengthen M4 quirks, step 2b-3 of 3 (only if ii-b-2 recorded a
   non-result screen): append exactly ONE press/release pair to `roms/inputs/quirks-body.txt`,
   chosen from ii-b-2's recorded band layout (release frame >= press frame + 1 per the 3.1b
   timing rule — e.g. the body's confirm/start key if ii-b-2 shows it waits for one), then
@@ -244,7 +244,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   identification in NOTES.md. One file edit + one run, no code change. If the body still
   halts on a non-result screen after the appended keys, record the exact blocker (0x1FF
   preset? frame budget? key timing?) as a NEW increment — never re-claim M4 quirks on the
-  menu golden alone.
+  menu golden alone. (Done: appended `100 1 press` + `4000 1 release` to quirks-body.txt;
+  5000-frame run rc=0, DIFFERS from the menu golden, 521 lit px = the splash/title screen,
+  byte-identical to ii-b2's long-hold diagnostic — the appended pair works, the menu
+  samples the hold. Still non-result: the blocker is the missing dt/st decrement = existing
+  planned 3.3, so no NEW increment. NOTES ii-b3.)
 - [ ] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
   suite's quirks.png once into /tmp/opencode (never commit) and diff the ii-b result-
   screen run against it with the 2.12a method (12x block-centre sampling, bright-channel
