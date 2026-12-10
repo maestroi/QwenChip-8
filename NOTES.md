@@ -105,3 +105,4 @@
   0x9CA (ERR2); V2==8 -> 0x9CF (ERR3) — the PLAN's three anchor addresses confirmed.
   No divergence verdict (i-1a-2b's job). Next: i-1a-2b.
 - [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the" failed: session failed or timed out (increment likely too big): aborted after no model output for 6m0s
+- [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b-alt Replace the blocked `- [!] ...2.12c-iii-d-5d-i-1a-2b`" failed: session failed or timed out (increment likely too big): aborted after the context passed 91.3k (cap 90.0k): the increment is too big for one session
