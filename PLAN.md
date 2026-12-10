@@ -28,6 +28,13 @@ TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
 
+- [ ] [core] Prerequisite for the CI increment below (this is WS1 from Phase 1, pulled up
+  because NOTES.md attempt 1 failed with "no Cargo.toml"): create root `Cargo.toml`
+  (members `chip8-core`, `chip8-cli`, version 0.1.0, zero dependencies),
+  `chip8-core/src/lib.rs` with `#![deny(unsafe_code)]` and re-exports, and
+  `chip8-cli/src/main.rs` printing the version. Verify: `cargo build --workspace &&
+  ./verify.sh` exits 0 ("PASS: format, build, tests, clippy"; evidence step is skipped
+  because `scripts/evidence.sh` does not exist yet).
 - [ ] [devops] CI workflow: add `.github/workflows/ci.yml` (checkout → `./verify.sh`:
   fmt, build, test, clippy, evidence ratchet). Workspace version 0.1.0 goes into the first
   `Cargo.toml` (WS1). Until M1 its step reports the honest failure "no Cargo.toml" — record
