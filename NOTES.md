@@ -174,3 +174,29 @@
   +17/-0, PLAN.md +5/-1) and is not reused; the PLAN.md tick + (Done:) annotation for
   this chain is c-4c's job, not this increment's.
 - [qa] QA PASS 2.12c-iii-d-5d-i-1a-2b-c-4a (verdict paragraph 1 in NOTES.md; no on-screen claims, 4b N/A). | `git show --stat 62c771c` -> "NOTES.md | 22 ++++++, 1 file changed, 22 insertions(+)" — matches claimed +22/-0, NOTES-only, no test/source edits. | `cargo test -p chip8-core --test clip_probe_replay` -> "test result: ok. 4 passed; 0 failed"; grep confirms v[0]==1 asserts at lines 85/147/204/270 (default, wrap:ON, logical-off, throttle) — verdict "comparison 1 not the divergence" supported by real passing pins. | `./verify.sh` -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; `bash scripts/check-milestones.sh` -> PASS M1/M2/M3/M4-corax/M4-quirks/M4-quirks-result(24<=24)/M5/M6/M9, FAIL M4-4-flags 99% + M7x2 + M8 ("4 milestone(s) FAIL") — matches ACCEPTANCE.md's recorded state, unchanged by this increment. | Diffstat-correction claim verified against reflog: discarded failed-c-4 commit c009615 numstat = NOTES.md 17/0 + PLAN.md 5/1, exactly as claimed (prior QA's `git diff --stat dc39593..HEAD` measurement, openloop.log:903).
+- [openloop] 2.12c-iii-d-5d-i-1a-2b-c-4b Verdict paragraph 2, appended to the c-4 verdict
+  entry from c-4a (NOTES.md only, one append; zero new runs, zero test/source edits —
+  analysis only, per PLAN c-4b). REMAINING DIVERGENCE CANDIDATES — both explicitly
+  UNVERIFIED (no replay run exists for either; chip8-core/tests/clip_probe_replay.rs
+  replays ONLY comparison 1): (1) the wrap check 0x492 `3904` SKIP_EQ V9,04 + 0x494
+  `6007` LD V0,07 — under our default wrap:OFF the wrap probe draw (110,50,n=6) is fully
+  off-screen (it would wrap to 46,18 under wrap:ON) and the four follow-up draws
+  (40,17),(52,17),(52,23),(40,23) n=2 never collide with each other, so V9=0 != 4 ->
+  V0=7 (ERR2) — matches the observed "OURS ERR*" row-4 symptom, but UNVERIFIED (2b-b's
+  FINDING is analysis only, never replayed). (2) comparisons 2-4 at 0x486-0x490: `5560`/
+  `5570`/`5580` SKIP_EQ (V5,V6 / V5,V7 / V5,V8) + `6006` LD V0,06 -> V0=6 (ERR1) on any
+  mismatch; later comparisons overwrite earlier ones (last match wins), then 0x496
+  `A85E` + 0x498 `F055` STORE V0 -> mem[0x85E] — this lo-res range's stored domain is
+  {0,1,6,7}; 8=ERR3 comes only from the hires re-compare path outside this range.
+  Cited verdict inputs (NOTES.md entries, NOT re-run): i-1a-2a record (comparisons 2-4,
+  wrap check, store, last-match-wins, domain) and 2b-b "wrap:OFF -> wrap probe off-screen
+  -> V9=0!=4 -> V0=7 ERR2, analysis only, unverified". THIS VERDICT IS i-1a-3'S INPUT
+  (decide (a) unflipped quirk dimension / (b) VF logical_vf_reset interaction / (c) d-5b
+  throttle timing + name the ONE edit site in `step`). M4 quirks NOT re-claimed: reference
+  diff stays 24; lower quirks-ratchet.min in the same commit as any fix that shrinks the
+  measured diff, never raise it. Evidence (run today): `./verify.sh` -> "evidence: OK
+  nonblank=1560 >= evidence.min=1560 / verify: OK". Diffstat of THIS commit, actual
+  `git show --stat`: NOTES.md +26/-0 (`git show --stat HEAD`: 1 file changed, 26
+  insertions(+), 0 deletions(-)). Learned: the whole lo-res comparison chain stores into
+  mem[0x85E] with last-match-wins, so a single wrap:OFF V9=0 already explains the ERR
+  mark without any 8xy-family bug — i-1a-3 should test that hypothesis first.
