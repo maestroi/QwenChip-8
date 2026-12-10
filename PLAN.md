@@ -425,7 +425,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   pixel bytes, 2 colours, 137 lit px, pixel region identical between the two runs (0
   bytes differ), ASCII dump shows the 4x4 grid; evidence in .git/openloop-evidence/
   ux-3.4-i/; NOTES.md 3.4-i block.)
-- [ ] 2.12c-ii-c-s2a Diagnose band 1 of the 70-px result-screen diff (ASCII dump only;
+- [x] 2.12c-ii-c-s2a Diagnose band 1 of the 70-px result-screen diff (ASCII dump only;
   NOTES.md only, no source edit; successor to the falsified `- [!] 2.12c-ii-c` goal).
   The diff has ALREADY run — 70/656 differing sampled px and the band coords are the
   authoritative record per NOTES 2.12c-ii-c-s1a/s1b: do NOT re-run the diff count and
@@ -438,6 +438,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   CAPPED side-by-side ASCII glyph dump; paste the dump and WHICH characters/rows differ
   into NOTES.md. No root-cause claim yet (that is s2b). Watch pattern: capped dumps
   only — no open-ended screen/ROM probes (the 100k context cap killed the combined s2).
+  (Done: /tmp/opencode/s2a-band1.py capped dump pasted in NOTES.md; band 1 = ref's FIRST
+  check row vs ours' LAST row (different strings, 45 px x1-31); aligned ref/ours y1-4
+  identical x1-41, diffs only the right mark glyph (y1 ours-only x48,50,51,52; y2 x48/x50;
+  y3 ref-only x48,59, ours-only x47,50,51; y4 ref-only x48, ours-only x50,61); mark-glyph
+  pattern swapped between row groups; NOTES.md + PLAN.md only, no fetch, no re-diff.)
 - [ ] 2.12c-ii-c-s2b Diagnose band 2 + root cause of the 70-px diff (ASCII dump + one
   sentence; NOTES.md only, no source edit; no re-diff per NOTES 2.12c-ii-c-s1a; M4
   quirks stays unmet; the fix increment is planned next session from this record, ahead

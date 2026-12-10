@@ -20,3 +20,21 @@
 - M5 verdicts: "shows a 4x4 grid of the 16 keys" = met (ASCII dump); "finishes ... after all 16" = met at run level (rc=0 with the full 16-key script) — cannot tell whether the ROM halted itself or the frame budget was consumed (CLI always exits at budget); "frame must change between presses" = deferred to 3.4-ii (NOTES 3.2a-ii: settled frames are static between press groups). No user-visible defects found; no fix increments added.
 - [qa] QA PASS 3.4-i: all claims reproduce; goal (one CLI invocation: keypad ROM + input file completes) met; no overclaim. | ./verify.sh -> rc=0, "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK". | chip8-cli --frames 2000/--frames 5000 with --input roms/inputs/keypad.txt roms/6-keypad.ch8 -> both rc=0; 5000 PPM 6157 B = 13-B header + 6144; colors {0,255}, 137 lit px, diff(2000,5000)=0; correct-stride ASCII render shows the 4x4 grid of 16 glyph cells, byte-identical to .git/openloop-evidence/ux-3.4-i/keypad-in-5000.ppm (cmp IDENTICAL) and matching ascii-5000.txt. | bash scripts/check-milestones.sh -> unchanged baseline: exactly 3 parked FAILs (M7 br8kout, M7 danm8ku, M8 tui); M5 keypad and M6 PASS. Commit 726c0f9 touches only NOTES.md/PLAN.md; NOTES honestly defers "frame must change between presses" to 3.4-ii and notes the halt-vs-budget ambiguity.
 - [openloop] attempt 1 on "2.12c-ii-c-s2 Diagnose the 70-px result-screen diff vs the suite's quirks.png" failed: session failed or timed out (increment likely too big): aborted after the context passed 100.1k (cap 100.0k): the increment is too big for one session
+
+## 2.12c-ii-c-s2a Band 1 diagnosis (ASCII dump only; no source edit, no re-diff)
+- Reused /tmp/opencode/quirks.png (NO fetch) + roms/ref/5-quirks-result.ppm; new capped script /tmp/opencode/s2a-band1.py (in /tmp, not committed) prints band 1 per PLAN (ref y1-4 vs ours y21-24, left text cols x1-31). `$ python3 /tmp/opencode/s2a-band1.py` -> all 4 rows differ, 10/12/12/11 = 45 px scattered x1-x31 (+ s1a's glyph-window (y3,x59),(y4,x61) = the recorded 47):
+```
+ref  y1  #.#.###.....##..###..##.###.###
+ours y21 .##.#.#.###.###.###.###.##...##
+diff      XX...X..XXX...X.....X.....X.X..  (10, cols x1-x29)
+ref  y2  #.#.#.......#.#.##..##..##...#.   ours y22 ##..###..#..#....#...#..#.#.#..
+diff      .XX..XX..X....X.X...X....XX.XX.  (12, cols x2-x30)
+ref  y3  #.#.##......##..#.....#.#....#.   ours y23 ..#.#.#..#..##...#...#..#.#.#.#
+diff      X....XX..X......XX...XX...X.XXX  (12, cols x1-x31)
+ref  y4  .#..#.......#.#.###.##..###..#.
+ours y24 ##..#.#.###.#....#..###.#.#..##
+diff      X.....X.XXX...X.X.X...X..X....X  (11, cols x1-x31)
+```
+  (dump above is cols x1-31 of each row; full 64-col rows in the script output.)
+- Finding (NOT a root-cause claim — that is s2b): the two "swapped" bands are DIFFERENT text rows — ref y1-4 is the FIRST quirk-check row, ours y21-24 is the LAST (6th) row — so band 1's 45 px are two different strings, not one character drawn wrongly. A capped full-screen dump + aligned per-column check shows the real diff: ref y1-4 vs ours y1-4 are IDENTICAL across x1-41 (`x1-41 identical y1-4: True`); aligned diffs are only the right-hand mark glyph — y1 ours-only x48,50,51,52 / y2 ref-only x48, ours-only x50 / y3 ref-only x48,59, ours-only x47,50,51 / y4 ref-only x48, ours-only x50,61. The full dump shows the mark-glyph pattern is SWAPPED between row groups: ref rows y1-19 carry one mark (with the 2-px tail at x59/x61 on y3/y4) and rows y21-29 another (`###.###.###`), ours is the reverse for rows y1-19 vs y21-24 (rows y26-29 identical in both).
+- Dead end: hand-decoding the bands as fontset characters failed — the text rows are 4 sampled px tall (not 5-row 4x5 font glyphs) and a decode script crashed (IndexError on a malformed font table); the rows are not readable ASCII at 12x block-centre sampling, so "which characters differ" can only be answered at mark-glyph/row level, not per letter.
