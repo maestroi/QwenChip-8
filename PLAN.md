@@ -97,8 +97,17 @@ until then verify with the direct headless commands plus a pixel-match against
   call stack added to `Machine`; quirk `jump_offset` renamed `jump_plain` and documented.
   See NOTES.md.)
 - [x] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
-- [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
-  and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).
+- [ ] [core] A4a drawing default: `DXYN` arm in `chip8-core/src/cpu.rs` implementing the
+  chosen default — start coords wrap `&63`/`&31`, sprite body clips at the screen edge,
+  XOR into video memory, VF=1 on any cleared pixel — with the default documented in the
+  arm's doc comment; add the default-only tests (draw at edges, collision sets VF, no
+  wrap_clip) to `chip8-core/tests/a4.rs`. Resume from the NOTES.md A4 handoff (drafted
+  `tests/a4.rs` + DXYN arm, red: 1 passed/7 failed). Verify: unit tests.
+- [ ] [core] A4b drawing quirk: wire the already-declared `wrap_clip` quirk
+  (`chip8-core/src/quirks.rs`) into the `DXYN` arm in `chip8-core/src/cpu.rs` so the body
+  wraps instead of clipping when set — one edit there plus `pub(crate)` on the `Machine`
+  quirks field in `chip8-core/src/machine.rs`; add the wrap_clip test to
+  `chip8-core/tests/a4.rs`. Verify: unit tests.
 - [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
   Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
   needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run
