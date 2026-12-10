@@ -1,28 +1,5 @@
 # Notes (older entries: NOTES-archive.md)
 
-## 2.12c-iii-d-5b — Fix the disp timing model (v-blank throttle in run_frame)
-- Model (1) from d-5a-i-2 landed: run_frame peeks the opcode at pc, steps, and breaks
-  the loop when op>>12 == 0xD — a draw ends the frame; dt/st still tick once per frame.
-  TDD: chip8-core/tests/draw_throttle.rs first "FAILED. 2 passed; 2 failed" (v0=3/6 vs
-  expected 1/2; dt/st + no-draw pins passed), after the run_frame edit "ok. 4 passed";
-  cargo test --workspace all ok. Note: my first non_draw pin wrongly expected v0=10 —
-  a 2-instruction loop gives 5 increments in a 10-instruction frame; fixed to 5.
-- Ground truth (d-5a-i-2's requirement, v2==6 / mark ON): body run rc=0 —
-  `target/debug/chip8-cli --frames 5000 --screenshot /tmp/opencode/d5b-body.ppm --input
-  roms/inputs/quirks-body.txt roms/5-quirks.ch8` then `python3 /tmp/opencode/d5b-row3.py`
-  -> "row3 (y11-14) sampled-px diff: 0", ours mark extent x (42,61) == ref (42,61),
-  narrow ON glyph (was diff 14, wide OFF). Can-fail proof: same grep on the pre-fix frame
-  /tmp/opencode/d5a-iii.ppm -> "row3 (y11-14) sampled-px diff: 14", rc=1.
-- Collateral check: all six other goldens byte-identical (1-chip8-logo, 2-ibm-logo,
-  3-corax+, 4-flags, 5-quirks menu, 6-keypad — cmp SAME x6 at their CHECKS.md frame
-  counts); the timing shift only moved the 5-quirks result screen (row 3), so the
-  result golden stays stale-by-design for d-5d-i. check-milestones: "4 milestone(s) FAIL"
-  unchanged parked baseline (M4 result 97% < 100, M7x2, M8). ./verify.sh -> "verify: OK"
-  (evidence OK 1560). CHECKS.md += draw-throttle-8xyD + quirks-row3-disp-ref.
-- Next: d-5c flips logical_vf_reset + shift_vy_into_vx -> true (+ 5 test files per the
-  d-5a-ii list), then d-5d-i re-records roms/ref/5-quirks-result.ppm at 0 total diff.
-- [qa] QA-PASS 2.12c-iii-d-5b (disp timing model in run_frame): all claims true against real output. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test -p chip8-core --test draw_throttle -> "ok. 4 passed". | Body run rc=0, frame byte-identical to author's d5b-body.ppm; d5b-row3.py -> "row3 (y11-14) sampled-px diff: 0", mark extent (42,61)==ref; pre-fix d5a-iii.ppm via d5a2-row3.py -> diff 14 (fix changed observed behaviour; frames differ at byte 2270). | Collateral: 1-chip8-logo/2-ibm-logo/3-corax+/4-flags/5-quirks/6-keypad all cmp SAME vs roms/ref; check-milestones -> "4 milestone(s) FAIL" (M4 result 97% stale-by-design, M7x2, M8) = claimed parked baseline. | Frame viewed (/tmp/qa-frame.png): 5-quirks result screen, 6 check rows with ON states incl. narrow DISP.WAIT ON, WRAPPING OFF — matches ref.
-
 ## 2.12c-iii-d-5c — Flip the remaining quirk defaults (ONE edit site)
 - `impl Default for Quirks` (chip8-core/src/lib.rs): logical_vf_reset false->true,
   shift_vy_into_vx false->true (exactly the d-5a-ii list; wrap/shift_vf_reset/
