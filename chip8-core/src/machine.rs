@@ -21,8 +21,10 @@ pub const ROM_BASE: u16 = 0x200;
 pub const FONT_BASE: u16 = 0x050;
 /// CHIP-8 address space is 4 KiB.
 pub const MEMORY_SIZE: usize = 4096;
-/// Provisional instructions executed per `frame()`: 10 at ~60 Hz ≈ 600 IPS,
-/// inside GOAL's ~500-700 IPS target. PLACEHOLDER until B2/D6 tune it.
+/// Instructions executed per `frame()` (B2, chosen value): 10 at the ~60 Hz
+/// frame rate = 600 IPS, inside GOAL's ~500-700 IPS window (GOAL.md line 15).
+/// The frame loop is deterministic: one frame = one `tick()` + exactly this
+/// many `run_cycles` (fewer only while an FX0A blocks).
 pub const CYCLES_PER_FRAME: u32 = 10;
 /// Call-stack depth (A2): 16 levels, used as a ring; overflow wraps
 /// (documented placeholder — no games in `roms/` nest that deep).
@@ -44,6 +46,9 @@ pub struct Machine {
     pub(crate) sp: usize,
     ticks: u64,
     frames: u64,
+    /// Instructions actually executed (B2): observable so tests can assert
+    /// that N unblocked frames execute exactly N * `CYCLES_PER_FRAME`.
+    pub(crate) cycles: u64,
     quirks: Quirks,
     /// xorshift32 state for `CXNN` (A6d). Fixed non-zero seed: the stream
     /// is deterministic per process so headless runs/tests are
@@ -108,6 +113,7 @@ impl Machine {
             sp: 0,
             ticks: 0,
             frames: 0,
+            cycles: 0,
             quirks,
             rand_state: 0x2545_F491, // classic non-zero xorshift32 seed
             delay_timer: 0,
@@ -167,6 +173,12 @@ impl Machine {
         self.frames
     }
 
+    /// Instructions actually executed (B2): counts every opcode `execute`
+    /// ran, so a blocked FX0A freezes it while `tick()` keeps advancing.
+    pub fn cycles(&self) -> u64 {
+        self.cycles
+    }
+
     /// The quirks configuration this machine runs with.
     pub fn quirks(&self) -> Quirks {
         self.quirks
@@ -206,10 +218,11 @@ impl Machine {
         self.sound_timer = self.sound_timer.saturating_sub(1);
     }
 
-    /// One frame: tick (~60 Hz clock) plus the provisional cycles-per-frame
-    /// budget of opcodes (WS-WIRE2). The budget is a placeholder until B2/D6
-    /// tune it; `run_cycles` lives in `cpu.rs` and executes the opcodes that
-    /// have landed so far (00E0/0000; Group A adds the rest).
+    /// One frame (B2 deterministic loop): one `tick()` on the ~60 Hz timer
+    /// clock plus a fixed budget of `CYCLES_PER_FRAME` opcodes via
+    /// `cpu::run_cycles` — 600 IPS total, inside GOAL's ~500-700 window.
+    /// The budget executes in full unless an FX0A wait blocks execution
+    /// (timers still tick while blocked; see `chip8-core/tests/b2.rs`).
     pub fn frame(&mut self) {
         self.tick();
         self.run_cycles(CYCLES_PER_FRAME);

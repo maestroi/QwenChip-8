@@ -174,9 +174,15 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   handoff's "released == baseline" is stale). pty br8kout proof: all pre-press frames
   (0–120) in the no-press baseline set, first new frame index 125 = the press (~2 s);
   evidence `.git/openloop-evidence/b1-keys.txt`. `./verify.sh` rc 0, 36 ok suites.)
-- [ ] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
+- [x] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
   number of `run_cycles` tuned toward GOAL's ~500–700 IPS; document the chosen value.
   Verify: unit test that N frames execute a predictable cycle count.
+  (2026-12-10: chosen value = `CYCLES_PER_FRAME=10` → 10 × 60 Hz = 600 IPS, already
+  inside GOAL's window; made deterministic/observable via new `Machine::cycles()`
+  counter incremented per executed opcode in `run_cycles` (FX0A blocks it, ticks keep
+  running). TDD: `chip8-core/tests/b2.rs` FIRST → red (`no method named cycles`,
+  E0599) → green 3 passed. `./verify.sh` rc 0, "== PASS: format, build, tests, clippy,
+  evidence ratchet" + "OK: pixel-match 93.55%"; 37 ok suites. Evidence in NOTES.md.)
 - [ ] [core] B3 scripted paddle input + m5 check: commit `tests/keys/br8kout.txt` (A/D
   press/release frames, WS7 syntax) and create `scripts/checks/m5.sh` — two headless
   `br8kout.ch8` runs with the keys file pressing A or D between frames; the paddle region

@@ -2,7 +2,8 @@
 
 State (2026-12-10, A3): workspace exists with chip8-core (lib/machine/cpu/quirks
 stubs; `Machine::frame()` wires the CPU in via `run_cycles(CYCLES_PER_FRAME=10)` —
-provisional budget, tuned in B2/D6 — and cpu executes `00E0`/`0000` plus the A1
+B2 chose 10 (= 600 IPS at ~60 Hz, GOAL's ~500-700 window; deterministic loop:
+one frame = one `tick()` + the fixed budget, observable via `cycles()`) — and cpu executes `00E0`/`0000` plus the A1
 group `6XNN`/`7XNN`/`8XY0`/`ANNN`, the A2 flow-control group `1NNN`/`2NNN`/
 `00EE`/`BNNN` (BNNN default V0-based, documented in `quirks.rs`) and the A3
 conditionals `3XNN`/`4XNN`/`5XY0`/`9XY0` (skip-one-instruction; a 16-level call
@@ -43,9 +44,10 @@ state, timers, input and advances one frame; `tui`/`headless` only render or dri
 pub struct Machine { /* vram, stack, regs, keypad, timers, quirks */ }
 impl Machine {
     pub fn new(rom: &[u8], quirks: Quirks) -> Self;
-    pub fn run_cycles(&mut self, cycles: u32);      // execute ~500-700 IPS worth
+    pub fn run_cycles(&mut self, cycles: u32);      // execute up to `cycles` (FX0A may block)
     pub fn tick(&mut self);                         // timers + keypad decay (~60 Hz)
-    pub fn frame(&mut self);                        // tick + run one frame's cycles
+    pub fn frame(&mut self);                        // tick + fixed CYCLES_PER_FRAME budget (B2)
+    pub fn cycles(&self) -> u64;                    // instructions actually executed (B2)
     pub fn screen(&self) -> &[[bool; 64]; 32];      // pixels
     pub fn set_key(&mut self, key: u8, pressed: bool);
     pub fn beep(&self) -> bool;                     // flag only, no sound

@@ -33,6 +33,7 @@ impl Machine {
             }
             let op = self.fetch();
             self.execute(op);
+            self.cycles += 1; // B2: observable executed-instruction count
         }
     }
 
