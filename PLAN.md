@@ -183,7 +183,7 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   overlap 520, extra 0, missed 0 (ours 520 / ref 520)". Fail-proof with
   `tests/refs/corax+.png`: "FAIL: overlap 147 (want 520), extra 373 (want 0),
   missed 416 (want 0)" exit 1. Output in NOTES.md.)
-- [ ] [ux] UX after Group A (1/2) — split from the failed UX increment (NOTES.md records the
+- [x] [ux] UX after Group A (1/2) — split from the failed UX increment (NOTES.md records the
   cause: the session blew its context cap, the increment was too big for one session — NOT a
   missing prerequisite, so no prerequisite items): generate the screenshot with
   `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/ibm-logo.ppm
@@ -192,6 +192,16 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   visibly drawn and there is NO text line (A10a: the upstream ROM has no text line — its own
   reference pixels prove it); paste the real command output and the reading into NOTES.md.
   No source change; `./verify.sh` must exit 0.
+- [x] (Done 2026-12-10: screenshot rc 0 + P3, 13681 B; 2 colours 1818 black + 230 white;
+  f5/f10/f60 byte-identical; 64x32 PNG read shows the IBM logo, no text line; verify.sh rc 0.)
+- [ ] fix: [cli] `--help` shows usage: `chip8-cli --help` (or `-h`) prints usage
+  (`--frames N --screenshot out.ppm [--input keys.txt] ROM`, `--tui`) and exits 0; measured
+  2026-12-10 UX run: it prints "chip8-cli: missing --frames N" and exits 1 (UX defect, no
+  README yet either). Verify: `cargo run -q -p chip8-cli -- --help; echo rc=$?` -> usage
+  text and rc=0.
+- [ ] [ux] re-check: after the `--help` fix, re-run the UX sequence — `--help` shows usage
+  rc=0; the 10-frame `2-ibm-logo.ch8` screenshot is still rc 0 / P3 and the reading is
+  unchanged (IBM logo, no text line).
 - [ ] [ux] UX after Group A (2/2) — compare the screenshot reading with the upstream reference:
   reduce `tests/refs/ibm-logo.png` with `convert -filter point -resize 64x32!` to a small PNG
   (never read the 768x384 original — keep context small), open it with the read tool, and
