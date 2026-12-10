@@ -638,18 +638,26 @@ records both the diagnosis and the working script. Split into i1/i2:
   vs quirks.png 66 -> 24, only row 4 (d-3 x50-57 content) remains; checker baseline now
   "5 milestone(s) FAIL" (M4 flags 99% + M4 result 96% stale, M7x2, M8); ./verify.sh OK;
   CHECKS.md += quirks-defaults-d5c (seen red). NOTES.md has the real outputs.)
-- [ ] 2.12c-iii-d-5d-i-1a Identify the failing clip-test comparison behind the row-4
-  ERR-vs-ON result. NOTES.md's d-5d-i handoff already decodes row 4 (ours = "ERR"+stray
-  glyph+flag-err @0x872, ref = "ON"+flag-ok @0x86F) — do NOT repeat that decode, the
-  recorded body-run/24-px measurement, or the recorded probes (LESSONS). grep-only on
-  /tmp/opencode/quirks.dis (never read it whole): locate the clip-test region (~0x400s)
-  and the string-selection branch (ON vs ERR1 @0x9C5 vs ERR2 @0x9CA); one traced body run
-  (rc=0, `--frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`) to see
-  which comparison instruction diverges (v2 = ERR1 vs ERR2 vs OK) and why; record the
-  diverging opcode address, its semantics, the verdict on hypotheses (a) unflipped quirk
-  dimension / (b) VF-logical_vf_reset interaction / (c) d-5b throttle timing, and the
-  exact chip8-core edit site (sprite-draw/clip code inside `step`, chip8-core/src/lib.rs)
-  that i-2a must apply — all into NOTES.md. Zero source edits.
+- [ ] 2.12c-iii-d-5d-i-1a-1 Resolve the 0x85C-vs-0x85E load anomaly (handoff NEXT STEP,
+  part 1): disassemble ONLY roms/5-quirks.ch8 file bytes 0x356–0x4CE (addr 0x556–0x6CE,
+  the result-rendering section — bounded dump, never the whole ROM) to determine which of
+  the F165 block loads at 0x628 (`a85cf165`) / 0x67C (`a85cf265`) actually fetches the
+  clip result for row 4, given the clip result is stored at 0x85E (0x496/0x550
+  `a85ef055`) but the results section loads from I=0x85C. Append the verdict to NOTES.md.
+  No traced run, no source edits; do NOT redo the row-4 pixel decode, the 24-px body
+  measurement, or the recorded probes (LESSONS).
+- [ ] 2.12c-iii-d-5d-i-1a-2 Identify WHICH clip comparison diverges (handoff NEXT STEP,
+  part 2, using i-1a-1's resolved load): grep-only on /tmp/opencode/quirks.dis (never read
+  it whole) for the four clip comparisons at 0x42E–0x498 (V0=1/6/7/8) and the
+  string-selection branch (ON @0x9A5 vs ERR1 @0x9C5 vs ERR2 @0x9CA); one traced body run
+  (rc=0, `--frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`),
+  grep-only on its output, to record the diverging opcode address, its semantics, and the
+  resulting selection (ERR1 vs ERR2 vs OK). Append to NOTES.md. Zero source edits.
+- [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
+  i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
+  logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
+  edit site inside `step` (chip8-core/src/lib.rs) that i-2a must apply, into NOTES.md.
+  Analysis of what i-1a-1/i-1a-2 already produced — no new runs, zero source edits.
 - [ ] 2.12c-iii-d-5d-i-1b Resolve the stray-2px double-draw hypothesis {(55,17),(56,17)}
   (4th glyph = '2' XOR that run; handoff "not yet done": why v0 before CALL 29C matters).
   grep-only on /tmp/opencode/quirks.dis for drawText @0x29C / drawChar @0x302: confirm or
