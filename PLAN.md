@@ -406,9 +406,15 @@ records both the diagnosis and the working script. Split into i1/i2:
   CHECKS.md += beep-rom-st-sound; ./verify.sh OK. Pitfall caught: a wrong ROM path
   (../../roms) made the first run skip vacuously — the path is ../roms from
   CARGO_MANIFEST_DIR; the red proof exposed it.)
-- [ ] 3.3a-ii Strengthen the M6 check, part 2 of 2: make `scripts/check-milestones.sh` m6
+- [x] 3.3a-ii Strengthen the M6 check, part 2 of 2: make `scripts/check-milestones.sh` m6
   run the 3.3a-i test, so M6 PASS requires the assertion. One file. Verify:
   `scripts/check-milestones.sh` M6 PASS with the assertion; paste output into NOTES.md.
+  (Done: m6() now runs `cargo test -p chip8-core --test beep_rom` after the 600-frame run
+  and fails M6 on non-zero — "PASS M6 7-beep ran 600 frames, exit 0; beep_rom st+sound
+  assertion passed"; red proof: sed-deleted both `self.sound = self.st != 0` lines from
+  lib.rs -> "FAIL M6 beep_rom assertion failed" (4 milestone FAILs), restored (git diff
+  empty) -> green, checker rc=1 with exactly the 3 parked FAILs; CHECKS.md milestones
+  bullet updated; ./verify.sh OK.)
 - [ ] 3.4 [ux] Tester runs the keypad ROM with the input file and the beep ROM, confirms
   the 4x4 grid advances per key press and the run completes, reports in NOTES.md.
 

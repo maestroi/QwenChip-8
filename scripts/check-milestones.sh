@@ -105,13 +105,20 @@ m5() { # Keypad: scripted input drives all 16 keys; input-vs-no-input liveness +
   rm -f "$out_a" "$out_b"
 }
 
-m6() { # Beep: run N frames without error; sound flag tracked (no audio)
+m6() { # Beep: run N frames without error; M6 PASS also requires the 3.3a-i assertion
   local out
   [ -f roms/7-beep.ch8 ] || { fail M6 "roms/7-beep.ch8 missing"; return; }
   [ -x "$BIN" ] || { fail M6 "$BIN missing"; return; }
   out=$(mktemp /tmp/chip8-M6.XXXXXX.ppm)
   run 7-beep.ch8 600 "$out" || { fail M6 "run exited nonzero"; rm -f "$out"; return; }
-  pass M6 "7-beep ran 600 frames, exit 0"
+  # M6 is exit-0-only weakness (Watch/LESSONS): require the real-ROM assertion from
+  # 3.3a-i — chip8-core/tests/beep_rom.rs (st non-zero + sound flag set on 7-beep.ch8).
+  # The ROM exists (checked above), so the test cannot skip vacuously.
+  if ! cargo test -p chip8-core --test beep_rom >/dev/null 2>&1; then
+    fail M6 "beep_rom assertion failed (cargo test -p chip8-core --test beep_rom)"
+    rm -f "$out"; return
+  fi
+  pass M6 "7-beep ran 600 frames, exit 0; beep_rom st+sound assertion passed"
   rm -f "$out"
 }
 
