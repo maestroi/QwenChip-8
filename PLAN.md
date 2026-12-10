@@ -249,6 +249,20 @@ records both the diagnosis and the working script. Split into i1/i2:
   byte-identical to ii-b2's long-hold diagnostic — the appended pair works, the menu
   samples the hold. Still non-result: the blocker is the missing dt/st decrement = existing
   planned 3.3, so no NEW increment. NOTES ii-b3.)
+- [ ] 2.12c-ii-c-pre Prerequisite gate for the result-screen assertion — do NOT start
+  2.12c-ii-c until this is done: the dt/st per-frame decrement (the first half of planned
+  3.3, Phase 3, which is currently scheduled AFTER this step — that ordering is why
+  ii-c failed) must land first. Exact edit: in `chip8-core/src/lib.rs`, inside
+  `run_frame` (lib.rs line 334, the loop that steps OPS_PER_FRAME instructions), add once
+  per frame `self.dt = self.dt.saturating_sub(1); self.st = self.st.saturating_sub(1)`.
+  Diagnosis already recorded — do NOT re-investigate: grep shows dt/st only at field/init
+  (lib.rs 43-44, 90-91), the FX07 read (line 283) and FX15/FX18 writes (lines 303-306),
+  no decrement anywhere, so get-frames-per-second-chip8's `delay := 180; vE := delay;
+  if vE != 0` spin never ends and the body run halts on the splash screen (NOTES
+  ii-b2/ii-b3; the failed attempt confirmed the result screen is unreachable). Verify: a
+  chip8-core test asserting dt/st decrement per frame passes — `cargo test -p chip8-core
+  --test timer_tick` reported 3 passed while src had no decrement, so timer_tick.rs does
+  not assert it yet; add the assertion there or in a new test file — and ./verify.sh OK.
 - [ ] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
   suite's quirks.png once into /tmp/opencode (never commit) and diff the ii-b result-
   screen run against it with the 2.12a method (12x block-centre sampling, bright-channel
