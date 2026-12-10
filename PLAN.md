@@ -184,13 +184,18 @@ until then verify with the direct headless commands plus a pixel-match against
   (8 total); red "FAILED. 5 passed; 3 failed" (sentinels left in place), green
   "ok. 8 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%; all 9
   ROMs exit 0; corax+ 60 frames extra 5→0. See NOTES.md.)
-- [ ] [core] A9c (3/3) `load_store_inc` quirk: in the two new cpu.rs arms, branch on
+- [x] [core] A9c (3/3) `load_store_inc` quirk: in the two new cpu.rs arms, branch on
   `quirks.load_store_inc` so flag-ON leaves I unchanged instead of incrementing
   (quirks.rs doc grammar: "leave I unchanged instead of incrementing it"; default
   stays increment) — one edit in the decode; add quirk-on tests to
   `chip8-core/tests/a9c.rs` asserting I is unchanged after FX55 and FX65, red→green
   within this increment, `./verify.sh` exit 0. Per A9b NOTES, corax+ sites
   0x434/0x44A become reachable through `F265` here — do not chase 5-quirks.
+   (Done 2026-12-10: both cpu.rs arms now guard the increment with
+   `if !self.quirks().load_store_inc`; 3 new quirk tests in a9c.rs (11 total),
+   red "FAILED. 9 passed; 2 failed" (I 1025 vs 1024) → green
+   "ok. 11 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%;
+   all 9 ROMs exit 0. See NOTES.md.)
 - [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
   and its documented text line (fix whatever A1–A9 missed). Observed 2026-12-10: logo
   glyphs render (ours 230 / ref 349, overlap 230, extra 0) but the text line is missing

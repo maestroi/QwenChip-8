@@ -282,8 +282,8 @@ impl Machine {
             // V1 will be stored in I + 1, and so on, until VX is stored
             // in I + X"). The original COSMAC VIP incremented I while it
             // worked, ending with I = I + X + 1; that increment is this
-            // project's default (PLAN A9c 1/3) — the `load_store_inc`
-            // flag wiring (flag-ON leaves I unchanged) lands in A9c 3/3.
+            // project's default (PLAN A9c 1/3); the `load_store_inc` flag
+            // (flag-ON leaves I unchanged) is wired in A9c 3/3 below.
             0xF000..=0xFFFF if op & 0x00FF == 0x55 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 for n in 0..=x {
@@ -294,12 +294,17 @@ impl Machine {
                         }
                     }
                 }
-                self.i = self.i.wrapping_add(x as u16 + 1);
+                // A9c (3/3): `load_store_inc` ON leaves I unchanged (the
+                // modern CHIP-48/SUPER-CHIP reading, quirks.rs doc grammar);
+                // the default (flag off) keeps the VIP increment.
+                if !self.quirks().load_store_inc {
+                    self.i = self.i.wrapping_add(x as u16 + 1);
+                }
             }
             // A9c (2/3) load: the mirror image — memory I, I+1, ..., I+X
             // is loaded into V0..=VX (Timendus guide; the VIP incremented
             // I while it worked, ending at I + X + 1, the same default as
-            // FX55 above; `load_store_inc` wiring lands in A9c 3/3).
+            // FX55 above; `load_store_inc` is wired in A9c 3/3 below).
             0xF000..=0xFFFF if op & 0x00FF == 0x65 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 for n in 0..=x {
@@ -310,7 +315,12 @@ impl Machine {
                         }
                     }
                 }
-                self.i = self.i.wrapping_add(x as u16 + 1);
+                // A9c (3/3): `load_store_inc` ON leaves I unchanged (the
+                // modern CHIP-48/SUPER-CHIP reading, quirks.rs doc grammar);
+                // the default (flag off) keeps the VIP increment.
+                if !self.quirks().load_store_inc {
+                    self.i = self.i.wrapping_add(x as u16 + 1);
+                }
             }
             // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,

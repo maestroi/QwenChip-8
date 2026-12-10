@@ -9,8 +9,8 @@
 //! until VX is stored in I + X."). The original COSMAC VIP incremented
 //! I while it worked, "after the instruction was finished, I would end
 //! up being set to the new value I + X + 1" — that increment is this
-//! project's default (PLAN A9c 1/3); the `load_store_inc` flag wiring
-//! (flag-ON leaves I unchanged) lands in A9c 3/3.
+//! project's default (PLAN A9c 1/3); the `load_store_inc` flag
+//! (flag-ON leaves I unchanged) is wired in A9c 3/3, tested below.
 //!
 //! ROM note: corax+ FX55/FX65 sites are all followed by ANNN resets
 //! (polarity-neutral); the only committed ROM that discriminates the
@@ -237,4 +237,71 @@ fn op_fx65_leaves_memory_untouched_and_advances_pc() {
         "FX65 must not write memory"
     );
     assert_eq!(m.pc(), ROM_BASE + 16, "FX65 must advance the PC by 2");
+}
+
+// --- A9c (3/3): the `load_store_inc` quirk ---------------------------------
+//
+// quirks.rs doc grammar: "FX55/FX65 leave I unchanged instead of incrementing
+// it" — flag ON is the modern (CHIP-48/SUPER-CHIP) behaviour the Timendus
+// guide describes ("modern interpreters ... used a temporary variable for
+// indexing, so when the instruction was finished, I would still hold the same
+// value as it did before"); the default (flag off) keeps the VIP increment
+// pinned by the tests above. The store/load itself still happens either way.
+
+/// Run a ROM with a specific quirks configuration.
+fn run_rom_q(rom: &[u8], cycles: u32, quirks: Quirks) -> Machine {
+    let mut m = Machine::new(rom, quirks);
+    m.run_cycles(cycles);
+    m
+}
+
+/// With `load_store_inc` ON, FX55 still stores V0..=VX but leaves I unchanged.
+#[test]
+fn op_fx55_with_load_store_inc_quirk_leaves_i_unchanged() {
+    let quirks = Quirks {
+        load_store_inc: true,
+        ..Default::default()
+    };
+    // I = 0x300; V0 = 0xAB; store V0 at I (X = 0).
+    let m = run_rom_q(&[0xA3, 0x00, 0x60, 0xAB, 0xF0, 0x55], 3, quirks);
+    assert_eq!(
+        m.memory()[0x300],
+        0xAB,
+        "the quirk must not disable the store itself"
+    );
+    assert_eq!(
+        m.i(),
+        0x300,
+        "load_store_inc ON must leave I unchanged (VIP default would give 0x301)"
+    );
+}
+
+/// With `load_store_inc` ON, FX65 still loads V0..=VX but leaves I unchanged.
+#[test]
+fn op_fx65_with_load_store_inc_quirk_leaves_i_unchanged() {
+    let quirks = Quirks {
+        load_store_inc: true,
+        ..Default::default()
+    };
+    // I = 0x400; V0 = 0x89 (137); FX33 writes digits 1,3,7 at I..I+2
+    // (corax+ F633 pattern, verified in A9b) without moving I; FX65 then
+    // loads V0 = memory[0x400] = 1 with X = 0.
+    let m = run_rom_q(&[0xA4, 0x00, 0x60, 0x89, 0xF0, 0x33, 0xF0, 0x65], 4, quirks);
+    assert_eq!(m.v(0), 1, "the quirk must not disable the load itself");
+    assert_eq!(
+        m.i(),
+        0x400,
+        "load_store_inc ON must leave I unchanged (VIP default would give 0x401)"
+    );
+}
+
+/// Guard: the default (flag off) still increments — the two modes differ.
+#[test]
+fn op_fx55_default_quirks_still_increments_i() {
+    let m = run_rom(&[0xA3, 0x00, 0x60, 0xAB, 0xF0, 0x55], 3);
+    assert_eq!(
+        m.i(),
+        0x301,
+        "default (flag off) must keep the documented VIP increment I + X + 1"
+    );
 }
