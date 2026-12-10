@@ -530,6 +530,13 @@ records both the diagnosis and the working script. Split into i1/i2:
   FINDING: the flip changes ONLY row 4 (d2-vs-d3 dump): the mark becomes ref's narrow ON
   (x42-47) but gains extra x50-57 content the ref lacks -> row-4 sampled diff 14->24, total
   56->66 (row 4 WORSE); d-5 must resolve the extra content before re-recording.)
+- [ ] 2.12c-iii-d-4pre-1 Prereq for d-4a (NOTES: d-4a attempt 1 died on error[E0609] no field
+  `shift_vy_into_vx` — the test cannot compile because the flag only lands in d-4b below):
+  chip8-core/src/lib.rs ONLY, one edit — add `pub shift_vy_into_vx: bool` to the `Quirks` struct
+  (~line 16) and `shift_vy_into_vx: false` to `Quirks::default()` (~line 30); read lib.rs only at
+  offsets ~10-35, never whole; do NOT touch the 0x8 match arms (that stays d-4b). Then
+  `cargo build -p chip8-core` must compile clean, so shift_vy_into_vx.rs compiles and its red is a
+  runtime assert failure (default OFF), not E0609; log in NOTES.md.
 - [ ] 2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs
   (pattern: d-1's tests/logical_vf_reset.rs) pinning the not-yet-existing `shift_vy_into_vx` flag
   (NOTES iii-c: our `shift_vf_reset` is the wrong dimension): default OFF; with it ON, 8xy6/8xyE
