@@ -6,7 +6,7 @@
 - `frame()` runs no opcodes until Group A (cycles-per-frame budget is B2/D6): a blank logo screen is EXPECTED, not a bug to fix. `cpu.rs` currently fetches big-endian (PC+=2) and executes only `00E0` (clear) and `0000` (nop).
 - CLI: `chip8-cli/src/main.rs` (no args → prints `chip8-cli <version>`; `--frames N --screenshot PATH ROM` → headless) + `src/headless.rs` (`write_screenshot`: N×frame(), P3 PPM writer). The TUI (`--tui`, WS6/WS9) does not exist yet.
 - Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks}.rs` and `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
-- ROMs in `roms/` (chip8-test-suite 1..7, br8kout, danm8ku). Upstream reference `tests/refs/ibm-logo.png` (Timendus suite, GPL-3.0; licence note in `tests/refs/README.md`). corax+ and flags references still to commit (PLAN.md).
+- ROMs in `roms/` (chip8-test-suite 1..7, br8kout, danm8ku). Upstream references `tests/refs/{ibm-logo,corax+}.png` (Timendus suite, GPL-3.0; licence note in `tests/refs/README.md`). flags reference still to commit (PLAN.md).
 - Gate `./verify.sh`; ratchet `scripts/evidence.sh` + threshold `evidence.min` (82.96). Status docs: GOAL.md, PLAN.md (unchecked items = next work), CHECKS.md, DIRECTION.md, TOOLS.md, ACCEPTANCE.md.
 
 ## Commands that work (run the real thing; paste real output into NOTES.md)

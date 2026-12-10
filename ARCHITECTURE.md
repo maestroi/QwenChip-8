@@ -57,4 +57,5 @@ impl Machine {
 - Checks: `./verify.sh` (fmt, build, test, clippy, then scripts/evidence.sh); evidence ratchet
   in `evidence.min` + `scripts/evidence.sh`; real output pasted into `NOTES.md`.
 - Reference data: `roms/` fixtures (test ROMs 2/3/4 must show pass screens; 5 is a non-goal).
-  No reference images exist; if added they need a licence and a pixel-match percentage.
+  Upstream reference images live in `tests/refs/` (ibm-logo, corax+; GPL-3.0,
+  upstream-only, licence note in `tests/refs/README.md`); flags reference still to come.

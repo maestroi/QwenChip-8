@@ -116,7 +116,7 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
   GPL-3.0, licence note per GOAL.md — as `tests/refs/ibm-logo.png`. References come from
   upstream ONLY — never record a golden from this project's own output (LESSONS.md).
   Verify: `ls tests/refs/`; paste output.
-- [ ] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
+- [x] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/corax+`, GPL-3.0, licence note per GOAL.md — as
   `tests/refs/corax+.png`. Verify: `ls tests/refs/`; paste output.
 - [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
