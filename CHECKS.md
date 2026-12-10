@@ -14,6 +14,12 @@
   Seen red on purpose: FONTSET_ADDRESS 0x050→0x060 and ROM_ADDRESS 0x200→0x100 fail 3 tests with
   assertion diffs (left: 96 ...), restored to green.
 
+- **core-emulator**: `cargo test -p chip8-core --test emulator` — exit 0 = pass. Documented
+  opcode semantics (00E0 = CLS clears set pixels; 0000 = nop leaves the screen and lets a
+  following 00E0 clear it; oversize ROM rejected), exact pixel assertions, not "exit 0".
+  Output: `.git/openloop-evidence/emulator.txt` (4 passed). Seen red on purpose: mutating
+  `00E0 => self.screen.clear()` to a no-op fails 2 tests with assertion panics; restored green.
+
 No ROM/reference check passes yet: no emulator binary exists, so `chip8-cli --frames N
 --screenshot` cannot run any ROM in `roms/` (checked 2026-12-10, bootstrap state). The
 `scripts/checks/m*.sh` runner and per-milestone checks are Phase 0 increments; each must report

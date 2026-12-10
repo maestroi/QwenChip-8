@@ -48,7 +48,7 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   per-module unit tests and the rest of each module's API are the Phase 1 increments. Command that
   must pass: `cargo build --workspace` exits 0 and `sh verify.sh` exits 0.
 
-- [ ] [wire] chip8-core executes `00E0` — `chip8-core/src/emulator.rs`: `Emulator::new(rom, quirks)`
+- [x] [wire] chip8-core executes `00E0` — `chip8-core/src/emulator.rs`: `Emulator::new(rom, quirks)`
   wiring memory/screen and `step()` decoding `00E0` (CLS) and `0000` (nop), returning cycles
   consumed. Command that must pass: `cargo build --workspace` exits 0; the CLS ROM run in the next
   increment is what proves it end to end.

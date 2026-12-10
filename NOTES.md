@@ -70,3 +70,19 @@ Learnings / dead ends:
   ROM level by the M3/M4 checks later. Out-of-range `Screen::set` is a documented no-op (draw
   clip-vs-wrap is a Phase 2/quirks decision, not a pixel-primitive one).
 - [qa] QA-PASS 2026-12-10 (increment: chip8-core state slice, commit 90dff39) | | ./verify.sh -> "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0 (real gate: build+tests+fmt+clippy all ran). | | cargo test -p chip8-core --test state -> "9 passed; 0 failed"; matches claim and .git/openloop-evidence/state.txt. | | Mutation re-run by QA on a /tmp/opencode copy (project untouched): FONTSET_ADDRESS->0x060, ROM_ADDRESS->0x100 -> "FAILED. 6 passed; 3 failed" (fontset/ram/rom tests) — claim of 3 failing tests reproduced; author's quoted "left: 96" diff not seen in the three diffs I captured (left: 144, left: 256), a minor misquote, not a rejection. | | Goal met: memory.rs has RAM_SIZE=4096, fontset bytes match the documented Cowgod standard at 0x050, ROM loads at 0x200, oversize ROM rejected; tests assert documented constants, not code-internal values. ACCEPTANCE M1 met (target/debug/chip8-cli exists, build exit 0); M2-M9 honestly unclaimed (scripts/ absent, CLI not wired to core yet). No frame/image claims, 4b N/A.
+
+---
+[qwenchip-8] [wire] emulator slice: Emulator::new + step() for 00E0/0000 (+ tests/emulator.rs)
+
+- TDD: `cargo test -p chip8-core --test emulator` first failed to compile (no `emulator`
+  module), then after implementing: `test result: ok. 4 passed; 0 failed` (full output in
+  `.git/openloop-evidence/emulator.txt`). Proven able to fail: mutating `00E0 => screen.clear()`
+  to a no-op → `2 passed; 2 failed` with assertion panics; restored green. `./verify.sh` →
+  "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0.
+- Boundary change (ARCHITECTURE.md updated, reason recorded there): `Emulator::new` returns
+  `Result<Self, MemoryError>` instead of `Self` — `Memory::load_rom` already rejects oversize
+  ROMs, so the constructor propagates that failure rather than panicking or ignoring it.
+- Learnings/dead ends: untracked files are NOT restored by `git checkout --` — the mutation
+  check above briefly left the mutant in place until caught by `git status --short`; verify
+  the restore (grep the line) before trusting a later run. Cycles-per-instruction is a design
+  constant (1), not a reference value; the 60 Hz timer accuracy that will consume it is Phase 2.

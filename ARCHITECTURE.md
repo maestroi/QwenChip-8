@@ -1,7 +1,7 @@
 # ARCHITECTURE.md — qwenchip-8
 
-No code yet (no Cargo.toml/src); verify.sh already gates build/test/fmt/clippy and will call
-scripts/evidence.sh — no change needed there.
+Workspace scaffolded (`chip8-core` + `chip8-cli`, Cargo workspace); verify.sh gates
+build/test/fmt/clippy and calls scripts/evidence.sh when it exists — no change needed there.
 
 ## Modules (cargo workspace, 2 crates)
 
@@ -19,7 +19,7 @@ scripts/evidence.sh — no change needed there.
 pub struct Quirks { shift, load_store_inc, jump_offset, vf_reset, wrap: bool }
 pub struct Emulator { pub screen: Screen, pub beep_flag: bool }
 impl Emulator {
-    pub fn new(rom: &[u8], quirks: Quirks) -> Self;
+    pub fn new(rom: &[u8], quirks: Quirks) -> Result<Self, MemoryError>;
     pub fn step(&mut self) -> u32;               // one instruction; cycles consumed
     pub fn timers_tick(&mut self, cycles: u32);
     pub fn press_key(&mut self, key: u8);        // 0..=0xF
@@ -29,6 +29,9 @@ impl Emulator {
 ```
 
 chip8-cli → chip8-core only; core never touches files/terminal (ROMs are `&[u8]` in).
+`Emulator::new` returns `Result<Self, MemoryError>` (updated with the emulator slice):
+`Memory::load_rom` already rejects oversize ROMs, so the constructor must propagate that
+failure rather than panic or ignore it.
 
 ## Tests, checks, reference data
 
