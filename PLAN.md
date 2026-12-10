@@ -650,6 +650,8 @@ records both the diagnosis and the working script. Split into i1/i2:
   `a85ef055`) but the results section loads from I=0x85C. Append the verdict to NOTES.md.
   No traced run, no source edits; do NOT redo the row-4 pixel decode, the 24-px body
   measurement, or the recorded probes (LESSONS).
+- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
+- [ ] regression [golden-flags]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` passed at 21f9244 but fails since eaf1c97 "openloop: regression queued". Read `git show eaf1c97`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0)
 - [ ] 2.12c-iii-d-5e-i Persist the reference + ratchet floor (split from the too-large
   2.12c-iii-d-5e — data persistence vs checker rewrite, one focused change each;
   TOP PRIORITY — it blocks every partial fix): `roms/ref/5-quirks-result.ppm` was recorded
