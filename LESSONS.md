@@ -9,7 +9,7 @@
 - `chip8-cli` has a lib target (`src/lib.rs` → `pub mod headless`) because `tests/` cannot import a bin-only crate; argv/file I/O stays in `main.rs`; `headless.rs`: `run_headless`, `PPM_HEADER = b"P6\n64 32\n255\n"`, `INSTRUCTIONS_PER_FRAME=500`, `DEFAULT_FRAMES=60`.
 - Tests: `chip8-core/tests/{state,emulator}.rs`, `chip8-cli/tests/{scaffold,headless}.rs`.
 - `roms/` is tracked (GOAL.md's "git-ignored" is wrong): Timendus `1-chip8-logo.ch8`…`7-beep.ch8` (GPL-3.0) plus `br8kout.ch8`, `danm8ku.ch8` (CC0); record source/licence in `roms/LICENSES.md`.
-- Evidence lives in `$(git rev-parse --git-dir)/openloop-evidence/` (never committed); `scripts/evidence.sh` v0 exists: cls-frame check (byte-compare vs the documented all-black P6, reference constructed from the spec, never from our output) + `evidence.min` ratchet (6157 = header+payload bytes, raise only, regression → exit 1); TDD test `scripts/test_evidence.sh`; the m*.sh runner does not exist yet.
+- Evidence lives in `$(git rev-parse --git-dir)/openloop-evidence/` (never committed); `scripts/evidence.sh` v0 exists: cls-frame check (byte-compare vs the documented all-black P6, reference constructed from the spec, never from our output) + `evidence.min` ratchet (6157 = header+payload bytes, raise only, regression → exit 1); TDD test `scripts/test_evidence.sh`; `scripts/checks/run.sh` exists (m*.sh runner, known-open.txt ledger, empty dir → exit 0), TDD test `scripts/test_run_checks.sh`.
 - Bookkeeping: CHECKS.md = one bullet per check passing right now; ARCHITECTURE.md records boundary changes with reasons; PLAN.md = increment list; NOTES.md = per-increment log.
 
 ## Commands that work

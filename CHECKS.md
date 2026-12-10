@@ -38,6 +38,13 @@
   frame). Seen red on purpose: mutating `headless.rs` blank-pixel 0→1 → "matched 13 bytes,
   evidence.min=6157" → exit 1, ratchet unchanged; restored → exit 0.
 
+- **checks-runner**: `sh scripts/test_run_checks.sh` — exit 0 = pass. TDD test for
+  `scripts/checks/run.sh` with exact values: sandbox fake checks give "M1: PASS"/"M2: FAIL",
+  exit 1 while M2 is unlisted, exit 0 once `M2` is in known-open.txt (still printed FAIL),
+  known-open.txt auto-created when absent, empty checks dir → exit 0 with "no m*.sh checks".
+  Seen red on purpose: before run.sh existed → "FAIL: scripts/checks/run.sh does not exist",
+  exit 1; the sandbox case proves the runner exits 1 on a failing unlisted check.
+
 No ROM/reference check passes yet: no emulator binary exists, so `chip8-cli --frames N
 --screenshot` cannot run any ROM in `roms/` (checked 2026-12-10, bootstrap state). The
 `scripts/checks/m*.sh` runner and per-milestone checks are Phase 0 increments; each must report

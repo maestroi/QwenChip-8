@@ -145,3 +145,21 @@ Learnings / dead ends:
   ratchet; test-ROM checks will join later with recorded .ref.ppm comparisons (ratchet-only
   until a reference exists, per LESSONS).
 - [qa] QA-PASS 2026-12-10 (increment: scripts/evidence.sh v0, commit f347470) | ./verify.sh -> "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" / "OK — evidence ratchet at 6157" / "verify.sh: OK", EXIT=0 — matches NOTES verbatim; git status clean. | sh scripts/evidence.sh -> PASS EXIT=0; .git/openloop-evidence/ has cls-frame.ppm/.ref.ppm/.txt, frame.ppm, evidence.txt, evidence.min=6157; sh scripts/test_evidence.sh -> "PASS — evidence.min=6157". | Mutation reproduced on /tmp/opencode copy (project untouched, then deleted): else { 0 } -> else { 1 } -> "cls-frame: FAIL (matched 13 bytes, evidence.min=6157)" / "FAIL — cls-frame regression", EXIT=1, ratchet stayed 6157 — the can-fail claim is real. | Frame viewed (openloop png -> /tmp/qa-frame.png): fully black 64x32; header is "P6\n64 32\n255\n" (13 bytes) and the 6144 pixel bytes are all zero — matches the all-black CLS reference. | ACCEPTANCE.md: M1 and M9 met by real output (evidence.sh exists, writes frame.ppm+evidence.txt, reference-compare, fails on regression, verify.sh calls it, output pasted in NOTES.md); M2-M8 correctly open. No misquotes; CHECKS.md evidence-ratchet and LESSONS.md updates present.
+
+## 2026-12-10 — increment: scripts/checks/run.sh (check runner, PLAN Phase 0)
+- TDD: wrote `scripts/test_run_checks.sh` FIRST; red on old code:
+  "test_run_checks.sh: FAIL: scripts/checks/run.sh does not exist" EXIT=1. After
+  implementing: "test_run_checks.sh: PASS — run.sh prints Mn PASS/FAIL, known-open
+  gates exit code, empty dir exits 0" EXIT=0. Test asserts exact values (sandbox fake
+  m1.sh exit 0 / m2.sh exit 1 → "M1: PASS"/"M2: FAIL", exit 1 unlisted, exit 0 with
+  "M2" in known-open.txt, known-open auto-created, empty dir → exit 0 "no m*.sh checks")
+  — a POSIX test script is the standalone-test analog: no Rust/Go/Python file exercises it.
+- Real runs: `sh scripts/checks/run.sh` → "run.sh: no m*.sh checks found — nothing to
+  measure yet" EXIT=0 (no m*.sh exist until the next increments); `./verify.sh` tail →
+  "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" / "verify.sh: OK
+  — build, tests, fmt and clippy all passed" EXIT=0.
+- Learnings: dash leaves an unmatched glob literal, so `[ -e "$script" ] || continue` is
+  required for the empty-dir case; known-open.txt is committed empty as the ledger the
+  m*.sh increments will populate (each currently-FAILing milestone gets listed there so
+  the runner stays green until the milestone is met). No ARCHITECTURE.md boundary change:
+  the runner only shells out to sibling m*.sh scripts and writes known-open.txt beside itself.

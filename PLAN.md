@@ -70,9 +70,10 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
 
 ## Phase 0 — Measurement and pipeline (before any feature work)
 
-- [ ] [checks] `scripts/checks/run.sh` — runner: executes every `scripts/checks/m*.sh`, prints
+- [x] [checks] `scripts/checks/run.sh` — runner: executes every `scripts/checks/m*.sh`, prints
   `Mn: PASS|FAIL`, keeps a `known-open.txt` of milestones not yet met; exits 0 iff no
-  non-known-open check fails. This is where progress gets measured.
+  non-known-open check fails. This is where progress gets measured. (Done 2026-12-10;
+  TDD test `scripts/test_run_checks.sh`; empty checks dir → exit 0 "nothing to measure yet".)
 - [ ] [checks] `scripts/checks/m1.sh` per ACCEPTANCE (M1: `cargo build` + binary exists). Must
   currently report FAIL — that is the honest baseline.
 - [ ] [checks] `scripts/checks/m2.sh` per ACCEPTANCE (M2: IBM-logo frame is 64x32, non-blank,
