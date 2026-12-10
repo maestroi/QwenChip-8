@@ -164,3 +164,18 @@ Learnings / dead ends:
   the runner stays green until the milestone is met). No ARCHITECTURE.md boundary change:
   the runner only shells out to sibling m*.sh scripts and writes known-open.txt beside itself.
 - [qa] QA-PASS 2026-12-10 (increment: scripts/checks/run.sh, commit 2badb58) | sh scripts/checks/run.sh -> "run.sh: no m*.sh checks found — nothing to measure yet" EXIT=0 — matches NOTES verbatim; known-open.txt committed empty. | sh scripts/test_run_checks.sh -> "test_run_checks.sh: PASS — run.sh prints Mn PASS/FAIL, known-open gates exit code, empty dir exits 0" EXIT=0; I read the test: it genuinely asserts sandbox fake m1(exit 0)/m2(exit 1) -> "M1: PASS"/"M2: FAIL", exit 1 unlisted, exit 0 with M2 in known-open, known-open auto-created, empty dir exit 0. | ./verify.sh -> "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" / "verify.sh: OK — build, tests, fmt and clippy all passed" EXIT=0. | Goal met: runner exists, is POSIX-sh, TDD-tested with exact-value assertions; no m*.sh exist yet (next increment per notes) and the runner says so aloud instead of silently passing — behaviour proven in the sandbox test, not just "tests pass". git status clean. No misquotes found.
+
+## 2026-12-10 — increment: scripts/checks/m1.sh (ACCEPTANCE M1 check, PLAN Phase 0)
+- TDD: wrote `scripts/test_m1.sh` FIRST; red on old code: "test_m1.sh: FAIL: scripts/checks/
+  m1.sh does not exist" EXIT=1. After implementing: "test_m1.sh: PASS — m1.sh passes on the
+  built repo and fails where cargo build fails" EXIT=0. Can-fail proven: a sandbox copy with no
+  Cargo.toml -> cargo build fails -> m1.sh exit 1 + FAIL (test case 3).
+- Real runs: `sh scripts/checks/m1.sh` -> "m1.sh: PASS — cargo build ok, target/debug/chip8-cli
+  exists (4748456 bytes)" EXIT=0; `sh scripts/checks/run.sh` -> "M1: PASS" / "run.sh: OK — 1
+  check(s) run, no unlisted failure" EXIT=0 (M1 not added to known-open.txt — it is met);
+  `./verify.sh` tail -> "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" /
+  "verify.sh: OK — build, tests, fmt and clippy all passed" EXIT=0.
+- Learnings: the plan's "must currently report FAIL" was stale — the binary already exists from
+  Phase 0a, so the honest M1 report is PASS; CHECKS.md's "no emulator binary exists" claim fixed
+  in the same increment. No ARCHITECTURE.md boundary change: m1.sh only shells out to cargo and
+  checks the binary path, nothing new in the module graph.

@@ -45,9 +45,16 @@
   Seen red on purpose: before run.sh existed → "FAIL: scripts/checks/run.sh does not exist",
   exit 1; the sandbox case proves the runner exits 1 on a failing unlisted check.
 
-No ROM/reference check passes yet: no emulator binary exists, so `chip8-cli --frames N
---screenshot` cannot run any ROM in `roms/` (checked 2026-12-10, bootstrap state). The
-`scripts/checks/m*.sh` runner and per-milestone checks are Phase 0 increments; each must report
-FAIL until its milestone is met. Golden/reference frames do not exist yet — per LESSONS.md, record
-a reference only against something outside our own output (Timendus documented pass screens,
-REFERENCES.md), and use a ratchet (mismatch may not grow) while a screen is known-wrong.
+- **checks-m1**: `sh scripts/checks/m1.sh` — exit 0 = pass. ACCEPTANCE M1: `cargo build
+  --workspace` must succeed and `target/debug/chip8-cli` must exist; prints a PASS line naming
+  the binary and its byte size (4748456 bytes at 2026-12-10). TDD test:
+  `scripts/test_m1.sh` — asserts exit 0 + PASS in the real repo and exit 1 + FAIL in a sandbox
+  with no Cargo.toml (where cargo build really fails). Seen red on purpose: before m1.sh existed
+  → "test_m1.sh: FAIL: scripts/checks/m1.sh does not exist", exit 1.
+
+No ROM/render check passes yet: M1 (build + binary) is met, but no ROM has been run against a
+recorded reference. The remaining `scripts/checks/m*.sh` per-milestone checks are later Phase 0
+increments; each must report FAIL until its milestone is met. Golden/reference frames do not exist
+yet — per LESSONS.md, record a reference only against something outside our own output (Timendus
+documented pass screens, REFERENCES.md), and use a ratchet (mismatch may not grow) while a screen
+is known-wrong.

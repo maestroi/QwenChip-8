@@ -74,8 +74,10 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   `Mn: PASS|FAIL`, keeps a `known-open.txt` of milestones not yet met; exits 0 iff no
   non-known-open check fails. This is where progress gets measured. (Done 2026-12-10;
   TDD test `scripts/test_run_checks.sh`; empty checks dir → exit 0 "nothing to measure yet".)
-- [ ] [checks] `scripts/checks/m1.sh` per ACCEPTANCE (M1: `cargo build` + binary exists). Must
-  currently report FAIL — that is the honest baseline.
+- [x] [checks] `scripts/checks/m1.sh` per ACCEPTANCE (M1: `cargo build` + binary exists). Must
+  currently report FAIL — that is the honest baseline. (Done 2026-12-10; the baseline assumption
+  is stale — the binary already exists from Phase 0a, so the honest report is PASS, not FAIL.
+  TDD test `scripts/test_m1.sh`; can-fail proven in a no-Cargo.toml sandbox → exit 1.)
 - [ ] [checks] `scripts/checks/m2.sh` per ACCEPTANCE (M2: IBM-logo frame is 64x32, non-blank,
   matches the recorded reference). Currently FAIL.
 - [ ] [checks] `scripts/checks/m3.sh` per ACCEPTANCE (M3: CHIP-8-logo frame matches golden).
