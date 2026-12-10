@@ -68,7 +68,7 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
 - [x] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/corax+`, GPL-3.0, licence note per GOAL.md — as
   `tests/refs/corax+.png`. Verify: `ls tests/refs/`; paste output.
-- [ ] [core] WS-WIRE2 wire the CPU into the frame loop: `chip8-core/src/machine.rs`
+- [x] [core] WS-WIRE2 wire the CPU into the frame loop: `chip8-core/src/machine.rs`
   `frame()` runs NO opcodes (`tick()` only increments a counter) — make it call
   `cpu::run_cycles` with a provisional cycles-per-frame budget (document as a placeholder
   until B2/D6 tune it) so a loaded ROM actually executes. Verify:

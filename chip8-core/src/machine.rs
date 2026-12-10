@@ -3,7 +3,8 @@
 //! WS2: `Machine::new` loads the ROM at the documented base 0x200 (CHIP-8
 //! convention: 0x000-0x1FF is reserved), the screen starts blank, counters
 //! start at zero. Timers/keypad/beep land with the increments that need them
-//! (A7/A8); the cycles-per-frame budget is B2/D6.
+//! (A7/A8). WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
+//! `CYCLES_PER_FRAME` budget (placeholder until B2/D6 tune it).
 
 use crate::quirks::Quirks;
 
@@ -15,6 +16,9 @@ pub const SCREEN_HEIGHT: usize = 32;
 pub const ROM_BASE: u16 = 0x200;
 /// CHIP-8 address space is 4 KiB.
 pub const MEMORY_SIZE: usize = 4096;
+/// Provisional instructions executed per `frame()`: 10 at ~60 Hz ≈ 600 IPS,
+/// inside GOAL's ~500-700 IPS target. PLACEHOLDER until B2/D6 tune it.
+pub const CYCLES_PER_FRAME: u32 = 10;
 
 /// The whole emulator state. `cpu.rs` executes opcodes against these fields;
 /// the cli only reads `screen()` / drives `frame()` and `set_key()`.
@@ -89,11 +93,13 @@ impl Machine {
         self.ticks += 1;
     }
 
-    /// One frame: tick plus the cycles this frame executes. The cycles-per-
-    /// frame budget is chosen in B2/D6 (target ~500-700 IPS); for now a frame
-    /// runs no opcodes, so WS2/WS3 tests drive `run_cycles` directly.
+    /// One frame: tick (~60 Hz clock) plus the provisional cycles-per-frame
+    /// budget of opcodes (WS-WIRE2). The budget is a placeholder until B2/D6
+    /// tune it; `run_cycles` lives in `cpu.rs` and executes the opcodes that
+    /// have landed so far (00E0/0000; Group A adds the rest).
     pub fn frame(&mut self) {
         self.tick();
+        self.run_cycles(CYCLES_PER_FRAME);
         self.frames += 1;
     }
 }

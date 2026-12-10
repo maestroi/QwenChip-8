@@ -3,7 +3,7 @@
 ## Where things live
 - Rust workspace: root `Cargo.toml` (`[workspace]`, members `chip8-core` + `chip8-cli`, resolver "2"). `chip8-core` = lib, `chip8-cli` = bin.
 - Core: `chip8-core/src/{lib,machine,cpu,quirks}.rs` — `Machine::new(rom, quirks)` loads the ROM at documented base 0x200, `screen()`/`set_pixel`, `tick`/`frame` counters, `Quirks` (Default = all off; real defaults come in Phase 4/D1).
-- `frame()` runs no opcodes until Group A (cycles-per-frame budget is B2/D6): a blank logo screen is EXPECTED, not a bug to fix. `cpu.rs` currently fetches big-endian (PC+=2) and executes only `00E0` (clear) and `0000` (nop).
+- WS-WIRE2 (2026-12-10): `frame()` = tick + `run_cycles(CYCLES_PER_FRAME=10)` (provisional ~600 IPS; tuned in B2/D6). `cpu.rs` still executes only `00E0` (clear) and `0000` (nop), so a blank logo screen is EXPECTED until Group A opcodes land — that gap is A1+, not the wiring.
 - CLI: `chip8-cli/src/main.rs` (no args → prints `chip8-cli <version>`; `--frames N --screenshot PATH ROM` → headless) + `src/headless.rs` (`write_screenshot`: N×frame(), P3 PPM writer). The TUI (`--tui`, WS6/WS9) does not exist yet.
 - Tests: `chip8-core/tests/{version,cli_version,machine,cpu,quirks}.rs` and `chip8-cli/tests/{version,headless}.rs` (cli tests use `CARGO_BIN_EXE`).
 - ROMs in `roms/` (chip8-test-suite 1..7, br8kout, danm8ku). Upstream references `tests/refs/{ibm-logo,corax+}.png` (Timendus suite, GPL-3.0; licence note in `tests/refs/README.md`). flags reference still to commit (PLAN.md).
