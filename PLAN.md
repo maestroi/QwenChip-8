@@ -115,7 +115,7 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   README documents no text line for this ROM (only 00E0/6XNN/ANNN/7XNN/DXYN + 1NNN).
   `./verify.sh` exit 0, ratchet now measures 93.55% (was 87.74% on the interpolated
   reference). See NOTES.md.)
-- [ ] [check] Wire the m3 ground-truth check that already passes (split from the wiring
+- [x] [check] Wire the m3 ground-truth check that already passes (split from the wiring
   increment, lead 2026-12-10, fifth pass — the loop's m3 check fails only because this
   script does not exist, while the compare underneath passes today): create
   `scripts/checks/m3.sh` — headless 10 frames of `roms/2-ibm-logo.ch8` vs
@@ -124,6 +124,9 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   `.git/openloop-evidence/m3.ppm` + `m3.txt`. Reference is upstream-only — never capture
   a golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m3.sh && echo OK`
   — exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `scripts/checks/m3.sh` created; `sh scripts/checks/m3.sh && echo OK` →
+  "OK: m3 exact match — overlap 230, extra 0, missed 0 (ours 230 / ref 230)" exit 0;
+  fail-proof with `tests/refs/corax+.png` → exit 1. See NOTES.md.)
 - [ ] [check] Wire the m4 ground-truth check that already passes (split from the wiring
   increment — same rule: the corax+ compare passes today, the script is missing): create
   `scripts/checks/m4.sh` — headless 60 frames of `roms/3-corax+.ch8` vs

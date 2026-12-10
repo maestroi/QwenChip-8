@@ -121,10 +121,13 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream
   reference image (PLAN.md "Strengthen the weak checks").
-- **m3-ibm-logo** (M3): `sh scripts/checks/m3.sh` — pixel-match percentage of the IBM logo
-  screen against the committed upstream reference (`tests/refs/ibm-logo.png`, Timendus
-  suite, GPL-3.0). Strong when it asserts the match against the reference; ratchet, never
-  re-record from our own output.
+- **m3-ibm-logo** (M3): PASS — `sh scripts/checks/m3.sh` exit 0, "OK: m3 exact match —
+  overlap 230, extra 0, missed 0 (ours 230 / ref 230)" (2026-12-10). Headless 10 frames of
+  `roms/2-ibm-logo.ch8` vs the committed upstream reference `tests/refs/ibm-logo.png`
+  (Timendus suite, GPL-3.0), reduced with `-filter point -resize 64x32!`, luminance>=128
+  binarized; asserts the EXACT match (overlap==230, extra==0, missed==0) — never re-recorded
+  from our own output. Proven able to fail: `sh scripts/checks/m3.sh tests/refs/corax+.png`
+  → "FAIL: overlap 70 (want 230), extra 160 (want 0), missed 493 (want 0)" exit 1.
 - **m4-corax-flags** (M4): `sh scripts/checks/m4.sh` — corax+ and flags pass screens vs the
   upstream-documented output. Strong against the reference; ANY cross/ERR on the screen is a
   FAIL, never a golden (run 2 burned ~17h here — keep it behind the MVP).
