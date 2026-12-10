@@ -800,7 +800,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   wrong diffstat citation; quote the ACTUAL `git show --stat` numbers of the NOTES.md-only
   commit. `cargo test -p chip8-core --test clip_probe_replay` -> "ok. 4 passed"; ./verify.sh
   -> OK.
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4b NOTES.md ONLY, one append to the c-4 verdict entry from
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-4b NOTES.md ONLY, one append to the c-4 verdict entry from
   c-4a, no test/source edits: verdict paragraph 2 — remaining divergence candidates marked
   explicitly UNVERIFIED (analysis only, zero new runs): the wrap check V9!=4 -> V0=7 (ERR2)
   under wrap:OFF, and comparisons 2-4 at 0x486-0x490 (SKIP_EQ V5,V8 -> V0=6; STORE V0 ->
