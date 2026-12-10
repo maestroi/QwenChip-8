@@ -115,30 +115,44 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   README documents no text line for this ROM (only 00E0/6XNN/ANNN/7XNN/DXYN + 1NNN).
   `./verify.sh` exit 0, ratchet now measures 93.55% (was 87.74% on the interpolated
   reference). See NOTES.md.)
-- [ ] [check] WIRE THE GROUND-TRUTH CHECKS THAT ALREADY PASS (lead 2026-12-10, fifth
-  pass — top unchecked item; the loop's m3/m4 checks fail only because these scripts do
-  not exist, while the compares underneath pass today): create `scripts/checks/m3.sh`
-  (headless 10 frames of `roms/2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png` reduced with
-  `-filter point -resize 64x32!`, luminance>=128 binarized; assert overlap==230, extra==0,
-  missed==0; write `.git/openloop-evidence/m3.ppm` + `m3.txt`) and `scripts/checks/m4.sh`
-  (headless 60 frames of `roms/3-corax+.ch8` vs `tests/refs/corax+.png`, same reduction;
-  assert overlap==563, extra==0, missed==0; `m4.ppm` + `m4.txt`; the flags half of M4
-  stays out until `tests/refs/flags.png` is committed below). References are upstream-only
-  — never capture a golden from our own output (LESSONS.md). Then raise `evidence.min`
-  87.74 → 93.55, the measured value (ratchet up only). Verify:
-  `sh scripts/checks/m3.sh && sh scripts/checks/m4.sh && sh scripts/evidence.sh && echo OK`
-  — all exit 0; paste real output into NOTES.md.
+- [ ] [check] Wire the m3 ground-truth check that already passes (split from the wiring
+  increment, lead 2026-12-10, fifth pass — the loop's m3 check fails only because this
+  script does not exist, while the compare underneath passes today): create
+  `scripts/checks/m3.sh` — headless 10 frames of `roms/2-ibm-logo.ch8` vs
+  `tests/refs/ibm-logo.png` reduced with `-filter point -resize 64x32!`, luminance>=128
+  binarized; assert overlap==230, extra==0, missed==0; write
+  `.git/openloop-evidence/m3.ppm` + `m3.txt`. Reference is upstream-only — never capture
+  a golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m3.sh && echo OK`
+  — exits 0; paste real output into NOTES.md.
+- [ ] [check] Wire the m4 ground-truth check that already passes (split from the wiring
+  increment — same rule: the corax+ compare passes today, the script is missing): create
+  `scripts/checks/m4.sh` — headless 60 frames of `roms/3-corax+.ch8` vs
+  `tests/refs/corax+.png`, same point-sampled reduction; assert overlap==563, extra==0,
+  missed==0; `m4.ppm` + `m4.txt`. The flags half of M4 stays out until
+  `tests/refs/flags.png` is committed below. Reference is upstream-only — never capture a
+  golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m4.sh && echo OK` —
+  exits 0; paste real output into NOTES.md.
+- [ ] [check] Raise the evidence ratchet to the measured value (split from the wiring
+  increment — one line, ratchet up only): raise `evidence.min` 87.74 → 93.55, the value
+  A10a measured (`sh scripts/evidence.sh` reports 93.55% and compares the rounded
+  percent, so the new floor holds). Verify: `sh scripts/evidence.sh && echo OK` prints OK
+  at the raised floor and `./verify.sh` exits 0; paste real output into NOTES.md.
 - [ ] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
   OK` prints OK; then temporarily lower `evidence.min` and confirm the script FAILS (the
   ratchet is real), restore the value. Verify: `sh scripts/checks/m7.sh`; paste output.
-- [ ] [check] M2 check script, strengthened (was exit-0 + pixel count — weak, GOAL.md: a
-  count alone is never proof): `scripts/checks/m2.sh` — headless run of
-  `roms/1-chip8-logo.ch8` exits 0 with PPM magic AND a pixel-match ratchet: commit the
-  upstream `1-chip8-logo` picture from the Timendus suite (GPL-3.0, licence note per
-  `tests/refs/README.md`, downloaded verbatim — check the suite README/pictures listing
-  for the exact file; if upstream has no such picture, fall back to a committed lit-px
-  floor ratchet at the measured 520 plus an alive-check: frame 10 differs from frame 1)
-  — never a bare count. Verify: `sh scripts/checks/m2.sh` exits 0; paste output.
+- [ ] [check] Commit the upstream 1-chip8-logo reference (split from the M2 check item —
+  reference commits are their own increments, same upstream-only rule as the
+  ibm-logo/corax+ refs): download verbatim from the Timendus suite (GPL-3.0, licence
+  note per `tests/refs/README.md` — check the suite README/pictures listing for the
+  exact file); if upstream has no such picture, record that finding in NOTES.md and the
+  next increment uses its fallback. Verify: `ls tests/refs/`; paste output.
+- [ ] [check] M2 check script, strengthened (split from the original M2 item — was
+  exit-0 + pixel count, weak, GOAL.md: a count alone is never proof):
+  `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8` exits 0 with PPM
+  magic AND a pixel-match ratchet against the reference committed by the increment
+  above; if that increment recorded no upstream picture, fall back to a committed
+  lit-px floor ratchet at the measured 520 plus an alive-check: frame 10 differs from
+  frame 1 — never a bare count. Verify: `sh scripts/checks/m2.sh` exits 0; paste output.
 - [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (the logo — the
   upstream ROM has NO text line, A10a proved this from the reference's own pixels) in a
   terminal or viewer and confirms it matches the upstream-documented output; report pasted
