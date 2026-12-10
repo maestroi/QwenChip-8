@@ -1,12 +1,13 @@
 # CHECKS.md — ground-truth checks (exit 0 = pass; tagged with the milestone each proves)
 
-Status 2026-12-10 (lead run; real outputs in NOTES.md): **only verify-gate passes.**
-`./verify.sh` exits 0 ("== PASS: format, build, tests, clippy") on the lib-only workspace
-(WS1a). No ROM can run yet: `cargo run -p chip8-cli -- --frames 10 --screenshot
-/tmp/opencode/m2.ppm roms/1-chip8-logo.ch8` exits 101 ("package(s) `chip8-cli` not found in
-workspace") — the same root cause blocks m3–m6. `sh scripts/evidence.sh` exits 2 ("cannot
-open scripts/evidence.sh: No such file"); no `scripts/checks/m*.sh` exist. Each bullet below
-becomes a real pass only when its command exits 0 and the output is pasted into NOTES.md.
+Status 2026-12-10 (WS-WIRE gate closed; real outputs in NOTES.md): **verify-gate and
+evidence-logo pass.** `./verify.sh` exits 0 ("== PASS: format, build, tests, clippy,
+evidence ratchet"); `cargo run -p chip8-cli -- --frames 10 --screenshot ...
+roms/1-chip8-logo.ch8` exits 0 with P3 magic; `sh scripts/evidence.sh` exits 0
+("pixel-match 82.96% >= evidence.min 82.96%"). The frame is still BLANK (frame() runs no
+opcodes until Group A) — M2–M7 remain unmet; no `scripts/checks/m*.sh` exist yet. Each
+bullet below becomes a real pass only when its command exits 0 and the output is pasted
+into NOTES.md.
 
 ## Checks to come (command, milestone, strength judgement)
 

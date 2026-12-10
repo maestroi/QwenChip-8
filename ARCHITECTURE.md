@@ -1,7 +1,10 @@
 # ARCHITECTURE.md — CHIP-8 emulator (Rust cargo workspace)
 
-State: **no code exists yet**. Only docs, `roms/`, `verify.sh`, `.gitignore` are committed.
-Below is the simplest structure that reaches the goal; nothing needs changing.
+State (2026-12-10, WS-WIRE gate): workspace exists with chip8-core (lib/machine/cpu/quirks
+stubs; cpu executes `00E0`/`0000` only — opcodes land in Phase 3 Group A) and chip8-cli
+(main/headless: `--frames N --screenshot out.ppm`), plus `scripts/evidence.sh`,
+`evidence.min` and `tests/refs/ibm-logo.png`. Module boundaries below unchanged; the
+interface block lists a subset of the accessors Machine currently exposes (see NOTES.md).
 
 ## Modules
 

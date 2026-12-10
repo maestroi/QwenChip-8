@@ -50,7 +50,7 @@ end BEFORE any other increment.
   `evidence.min`. Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot
   /tmp/opencode/skel.ppm roms/1-chip8-logo.ch8` exits 0 with PPM magic and
   `sh scripts/evidence.sh && echo OK` prints OK.
-- [ ] [core] WS-WIRE gate (lead 2026-12-10): the real ROM cannot run end to end — the
+- [x] [core] WS-WIRE gate (lead 2026-12-10): the real ROM cannot run end to end — the
   components are unbuilt/unwired (no `chip8-cli` package, no emulation code, no evidence
   script). Wire them with the one-change increments below, in this order: WS1b
   (`chip8-cli/Cargo.toml`, `chip8-cli/src/main.rs`) → WS2 (`chip8-core/src/machine.rs`) →
