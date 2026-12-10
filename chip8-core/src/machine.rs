@@ -4,7 +4,8 @@
 //! WS2: `Machine::new` loads the ROM at the documented base 0x200 (CHIP-8
 //! convention: 0x000-0x1FF is reserved), the screen starts blank, counters
 //! start at zero. Timer state landed with A7a (delay/sound timers + `beep()`),
-//! decay with A7b (`tick()` counts both down at ~60 Hz), keypad with A8. WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
+//! decay with A7b (`tick()` counts both down at ~60 Hz), keypad state with A8a
+//! (`keypad` + `set_key`, polled by `EX9E`/`EXA1` in `cpu.rs`). WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
 //! `CYCLES_PER_FRAME` budget (placeholder until B2/D6 tune it).
 
 use crate::quirks::Quirks;
@@ -51,6 +52,9 @@ pub struct Machine {
     /// Sound timer (A7a): written by `FX18`; `beep()` reports "above 0"
     /// (flag only, no sound — GOAL non-goal); decays in `tick()` (A7b).
     pub(crate) sound_timer: u8,
+    /// Keypad state (A8a): the 16 hex keys 0–F, all released at start;
+    /// written by `set_key`, read by `EX9E`/`EXA1` in `cpu.rs`.
+    pub(crate) keypad: [bool; 16],
 }
 
 impl Machine {
@@ -102,6 +106,7 @@ impl Machine {
             rand_state: 0x2545_F491, // classic non-zero xorshift32 seed
             delay_timer: 0,
             sound_timer: 0,
+            keypad: [false; 16],
         }
     }
 
@@ -173,6 +178,15 @@ impl Machine {
     /// as long as it's above 0"). Flag only — no sound output.
     pub fn beep(&self) -> bool {
         self.sound_timer > 0
+    }
+
+    /// Press or release one of the 16 hex keypad keys (A8a); the cli
+    /// drives this (ARCHITECTURE interface). Out-of-range keys are
+    /// ignored (documented: the keypad is hexadecimal, 0–F only).
+    pub fn set_key(&mut self, key: u8, pressed: bool) {
+        if key < 16 {
+            self.keypad[key as usize] = pressed;
+        }
     }
 
     /// Advance the timer clock by one (~60 Hz: the CLI drives one frame per

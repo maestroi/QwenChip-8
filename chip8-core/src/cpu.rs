@@ -10,6 +10,7 @@
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
+//! the A8a keypad polling `EX9E`/`EXA1` (skip on key pressed/not pressed),
 //! and the A4a drawing default `DXYN` (sprite draw). Every other
 //! opcode arrives one increment at a time (A4+); until then an unimplemented
 //! opcode is a nop (PC advances by 2) so the machine keeps making progress
@@ -235,7 +236,7 @@ impl Machine {
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
             // timer; the other FXNN opcodes (FX0A, FX1E, FX29, FX33,
-            // FX55/FX65) stay nops until A8/A9.
+            // FX55/FX65) stay nops until A8b/A9.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
                 match op & 0x00FF {
@@ -244,7 +245,23 @@ impl Machine {
                     _ => self.sound_timer = self.v[x],
                 }
             }
-            _ => {} // unimplemented (0nnn, EXNN, remaining FXNN); stays a nop
+            // A8a keypad polling: EX9E skips one instruction if the key
+            // named by Vx is pressed, EXA1 skips if it is NOT pressed
+            // (Timendus guide: these poll the current keypad state, they
+            // do not wait for input — that is FX0A, A8b). The keypad is
+            // hexadecimal, so only the low nibble of Vx selects a key;
+            // the state lives in `Machine::keypad`, driven by `set_key`.
+            // The selector is the LOW BYTE (0xEX9E/0xEXA1 — X is any
+            // register nibble; a literal 0xE09E pattern would only match
+            // x=0, the documented 8XY/FX dispatch trap).
+            0xE000..=0xEFFF if matches!(op & 0x00FF, 0x9E | 0xA1) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let pressed = self.keypad[(self.v[x] & 0x0F) as usize];
+                if (op & 0x00FF == 0x9E) == pressed {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            _ => {} // unimplemented (0nnn, remaining EXNN, remaining FXNN); stays a nop
         }
     }
 }

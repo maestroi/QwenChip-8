@@ -162,8 +162,20 @@ until then verify with the direct headless commands plus a pixel-match against
   decay yet). No stale golden: machine.rs/wire.rs only assert tick/frame counters, a7a
   uses run_cycles (no tick) — grep clean. No CHECKS.md bullet (unit tests only). See
   NOTES.md.)
-- [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
-  Verify: unit test driving `set_key`.
+- [x] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
+  Verify: unit test driving `set_key`. (Done 2026-12-10: `keypad: [bool; 16]` +
+  `set_key` (out-of-range keys ignored) in `chip8-core/src/machine.rs`; new arm
+  `0xE000..=0xEFFF if matches!(op & 0x00FF, 0x9E | 0xA1)` in `chip8-core/src/cpu.rs`
+  — low-byte selector, low nibble of Vx picks the key, EX9E skips when pressed /
+  EXA1 when not — Timendus guide in the loop cache. New `chip8-core/tests/a8a.rs`
+  9 tests written FIRST: red on old code (parent + keypad stub, no cpu arm) "FAILED.
+  5 passed; 4 failed" (e.g. "EX9E must skip ... left: 516 right: 518" — nop, and
+  "nop: V0 = 255"), green "ok. 9 passed; 0 failed"; workspace 23 suites "test
+  result: ok", 0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests,
+  clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
+  (ratchet unchanged; no committed ROM trace exercises the keypad yet). No stale
+  golden: grep E09E/E0A1/EX9E/EXA1/set_key across tests/cli/scripts/CHECKS.md was
+  empty. No CHECKS.md bullet (unit tests only). See NOTES.md.)
 - [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
   `set_key`.
 - [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
