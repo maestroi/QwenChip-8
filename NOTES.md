@@ -1,40 +1,5 @@
 # Notes (older entries: NOTES-archive.md)
 
-## 2.12c-iii-d-3 — wrap default flipped to OFF (row 4 "clip"); result diff 56->66 (row 4 worse)
-- TDD: chip8-core/tests/draw_clip_default.rs first RED on old src — "test result: FAILED. 0 passed;
-  2 failed" (wrap:true drew wrapped pixels at cols 0,1 / row 0); after `wrap: false` in
-  Quirks::default -> "test result: ok. 2 passed; 0 failed". initial_state.rs pin `assert!(q.wrap)`
-  -> `assert!(!q.wrap)`; full `cargo test --workspace` 40 suites ok 0 failed; ./verify.sh -> "verify: OK".
-  (First red run had a bad assert of mine — row 31 is 0x10 = col 8 not 7 — fixed before counting
-  the red; the counted red failed on the clip asserts.)
-- Goldens re-checked per PLAN (flip touches 0xD only): 1-chip8-logo/2-ibm-logo (60f) and
-  3-corax+/4-flags (5000f) all `cmp -s roms/ref/*.ppm` -> SAME x4 — no re-scope needed.
-- Row-4 result run (d3-diff.py = d2-diff.py pattern): body run rc=0, 1542 non-blank bytes = 514 lit
-  px (golden 510 -> result golden now 98%, checker "4 milestone(s) FAIL" unchanged: M7x2+M8+M4 stale).
-  FINDING (one d2-vs-d3 dump): the flip changes ONLY y16-19 — the row-4 mark becomes ref's narrow
-  ON (x42-47 `###.##`, matching ref) but gains extra content x50-57 (`..##..###` y16 etc.) that ref
-  lacks; per-row sampled diff row4 14->24, total 56->66. So wrap-OFF moves the mark the right way
-  but the ROM leaves/prints extra content on row 4 that d-5 must explain before re-recording
-  (candidate: the clip test's own sprite/cleanup differs when pixels clip vs wrap).
-- [qa] QA-PASS 2.12c-iii-d-3 (wrap default OFF, row 4 clip): all claims re-verified independently. | ./verify.sh -> rc=0, "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace -> 40 suites ok, 0 FAILED; --test draw_clip_default -> "2 passed; 0 failed"; lib.rs Quirks::default wrap: false; initial_state.rs assert!(!q.wrap). Red-first real: copy with wrap:true -> "FAILED. 0 passed; 2 failed" on both clip tests. | Goldens: cmp 1-chip8-logo/2-ibm-logo (60f) and 3-corax+/4-flags (5000f) vs roms/ref -> SAME x4; 5-quirks body run rc=0, 514 lit px; scripts/check-milestones.sh -> M1/M2/M3/M4(quirks screens)/M5/M6/M9 PASS, "4 milestone(s) FAIL" (M7x2+M8 parked + M4 result golden 98% stale-by-design) matching NOTES/ACCEPTANCE. | Diff re-derived: python3 d3-method vs roms/ref/quirks.png -> total 66, row-4 block y16-19 = 24 (was 14); wrap-ON vs wrap-OFF body runs differ ONLY on rows 16-19 — flip changes observed behaviour as claimed, extra row-4 content honestly logged as d-5 work, re-recording parked per PLAN. git status clean at 843065e.
-- [openloop] attempt 1 on "2.12c-iii-d-4 Row 5 (shift): the real shift quirk — `8xy6`/`8xyE` shifting Vy into Vx" failed: session failed or timed out (increment likely too big): aborted after the context passed 101.1k (cap 100.0k): the increment is too big for one session
-- [openloop] attempt 1 on "2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs" failed: For more information about this error, try `rustc --explain E0609`. | error: could not compile `chip8-core` (test "shift_vy_into_vx") due to 3 previous errors | warning: build failed, waiting for other jobs to finish...
-
-## 2.12c-iii-d-4pre-1 — `shift_vy_into_vx` field added (default false), 0x8 arms untouched
-- TDD: new chip8-core/tests/quirks_shift_vy_field.rs (field exists + defaults false + settable)
-  FIRST red on old src — compile error "error[E0609]: no field `shift_vy_into_vx`" (3 errors,
-  the same class that killed d-4a attempt 1) — then lib.rs edit (`pub shift_vy_into_vx: bool`
-  in Quirks + `shift_vy_into_vx: false` in default) -> `cargo test -p chip8-core --test
-  quirks_shift_vy_field` -> "test result: ok. 2 passed; 0 failed". No 0x8 arm touched (d-4b).
-- Side fix: quirks_config.rs quirks_of() builds Quirks by literal -> E0063 missing field;
-  added `shift_vy_into_vx: mask & 0x20 != 0` (menu screen is quirk-independent, test still
-  valid). `cargo test --workspace` -> 41 "test result: ok", 0 FAILED; ./verify.sh ->
-  "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK".
-- CHECKS.md += shift-vy-into-vx-field (weak scope: pins the field only; the behaviour
-  red-first test is d-4a's shift_vy_into_vx.rs, whose E0609 now becomes a runtime red).
-- [qa] QA-PASS 2.12c-iii-d-4pre-1: all claims re-verified independently. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace -> 41 "test result: ok", 0 FAILED; --test quirks_shift_vy_field -> "2 passed; 0 failed" as claimed. | git show HEAD: diff touches only lib.rs Quirks struct+Default (+pub shift_vy_into_vx: bool, default false), tests/quirks_config.rs (+shift_vy_into_vx: mask & 0x20 != 0, consistent 4/8/0x10/0x20 pattern), new test file, docs — 0x8 arms untouched as claimed; CHECKS.md bullet present. | Red-first reproduced in /tmp/opencode/qa-core (field+default removed): "error[E0609]: no field `shift_vy_into_vx`" x3, "could not compile ... due to 3 previous errors" — matches the 3-error E0609 claim. | bash scripts/check-milestones.sh -> "4 milestone(s) FAIL" (M7x2 + M8 + M4 stale result golden = documented parked baseline; M5/M6/M9 PASS by real output); git status clean at 91396b2. | Goal met: prereq only — field pins existence/default, behaviour wiring correctly deferred to d-4b; no behaviour change expected or claimed at this step.
-- [openloop] attempt 2 on "2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs" failed: test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s |  | error: test failed, to rerun pass `-p chip8-core --test shift_vy_into_vx`
-
 ## 2.12c-iii-d-4a — shift Vy-into-Vx behaviour test + d-4b arm wiring (merged, per HINTS.md)
 - TDD red first on old src: `cargo test -p chip8-core --test shift_vy_into_vx` ->
   "test result: FAILED. 1 passed; 3 failed" — the 3 quirk-ON tests fail for the INTENDED reason
