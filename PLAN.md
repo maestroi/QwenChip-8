@@ -578,12 +578,32 @@ records both the diagnosis and the working script. Split into i1/i2:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] 2.12c-iii-d-5 Rows 3 + close-out: the disp row is a timing/v-blank model question with no
-  quirk knob (NOTES iii-c) — diagnose and fix it, AND explain the extra row-4 content (x50-57)
-  the wrap-OFF flip leaves on the result screen (NOTES d-3 finding) before any re-record; then
-  in ONE increment flip the remaining defaults together, re-record `roms/ref/5-quirks-result.ppm`,
-  require the body run at 0 sampled-px diff vs quirks.png, `scripts/check-milestones.sh` M4 PASS,
-  and only then reclaim M4 quirks in ACCEPTANCE.md.
+- [ ] 2.12c-iii-d-5a Investigate (NOTES.md only, zero source edits): run the body ROM
+  (`target/debug/chip8-cli --frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`)
+  and compare row-by-row against the expected result screen (quirks.png). Record in NOTES.md:
+  (1) the exact timing/v-blank model row 3 ("disp") needs — NOTES-archive.md ALREADY diagnosed
+  it as "NOT a Quirks knob at all; depends on our dt/frames-per-second" (do NOT re-derive that);
+  measure only the concrete delta: what frame/dt behaviour reproduces the expected row 3 under
+  `OPS_PER_FRAME = 10` and `run_frame`'s one dt/st tick per frame; (2) the extra row-4 content
+  (x50-57) the wrap-OFF flip leaves (NOTES d-3 finding) — which sprite columns produce it and why;
+  (3) the exact list of remaining quirk-default flips the result screen needs among
+  logical_vf_reset / jump_offset / shift_vf_reset / shift_vy_into_vx in
+  chip8-core/src/lib.rs `impl Default for Quirks`.
+- [ ] 2.12c-iii-d-5b Fix the disp timing model — ONE function: `run_frame` in
+  chip8-core/src/lib.rs (or the chip8-cli frame loop only if d-5a's NOTES findings point there),
+  implementing exactly the model d-5a recorded; pin it with one focused test (extend
+  chip8-core/tests/timer_tick.rs or add one small tests file). No default flips, no re-record yet.
+- [ ] 2.12c-iii-d-5c Flip the remaining quirk defaults — ONE edit site: `impl Default for Quirks`
+  in chip8-core/src/lib.rs, setting exactly the flags d-5a listed (wrap / load_store_inc_i stay
+  as d-2/d-3 left them), plus updating only the tests that pin the old defaults
+  (chip8-core/tests/initial_state.rs, chip8-core/tests/quirks_shift_vy_field.rs) so
+  `cargo test --workspace` is green. Golden stays stale-by-design; no re-record yet.
+- [ ] 2.12c-iii-d-5d Close-out: re-record `roms/ref/5-quirks-result.ppm` with
+  `target/debug/chip8-cli --frames 5000 --screenshot roms/ref/5-quirks-result.ppm --input
+  roms/inputs/quirks-body.txt roms/5-quirks.ch8`, require the body run at 0 sampled-px diff vs
+  quirks.png and `scripts/check-milestones.sh` M4 PASS (the only sanctioned way to clear the
+  parked "4 milestone(s) FAIL" M4 entry), and only then reclaim M4 quirks in ACCEPTANCE.md in
+  the same increment.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
