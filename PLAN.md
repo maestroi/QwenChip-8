@@ -790,7 +790,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   default/wrap:ON/logical-off. Red proven in /tmp/opencode/qa-2bc3 with the run_frame
   break disabled -> "FAILED. 3 passed; 1 failed"; restored -> "ok. 4 passed". No CHECKS.md
   bullet (unit pin, not a ROM/reference compare). ./verify.sh OK, 45 suites.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4a Split from c-4 (failed attempt; verdict entry never landed
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-4a Split from c-4 (failed attempt; verdict entry never landed
   per NOTES.md's recorded fix). NOTES.md ONLY, one append, no test/source edits: verdict
   paragraph 1 — comparison 1 (0x480-0x484) is NOT the divergence point and already yields the
   ref's V0=1 (ON) under EVERY pinned config: default, wrap:ON, logical_vf_reset:OFF and the
