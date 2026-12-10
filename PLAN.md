@@ -772,7 +772,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   49 lit after draw 2, V5=0, V0=1 (ON), pc=0x216. FINDING for 2b-c-4: wrap:ON does
   NOT change comparison 1 — V5=0 -> V0=1 identical to clip/default; wrap only moves
   overflow pixels to rows 0-2, VF unaffected. ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-2 Extend chip8-core/tests/clip_probe_replay.rs (same file,
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-2 Extend chip8-core/tests/clip_probe_replay.rs (same file,
   one edit) with the logical_vf_reset-OFF dimension: ONE test replaying the same probe
   under logical_vf_reset:OFF with green assertions pinning observed values. `cargo test -p
   chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.

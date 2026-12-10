@@ -149,3 +149,60 @@ fn vertical_probe_first_comparison_under_wrap_on_pins_observed_values() {
     );
     assert_eq!(emu.pc, 0x200 + 22, "no skip taken; pc advanced linearly");
 }
+
+// 2b-c-2: the logical_vf_reset-OFF dimension — same probe, ONE flip
+// (quirks.logical_vf_reset = false; default is TRUE, lib.rs:37). The quirk
+// only touches the 8xy1/2/3 arms (lib.rs:399, x != 0xF); the probe program
+// contains none of those (85F0 is 8xy0 LD V5,VF), so every observed value
+// must equal the default-config pins above. Verdict input for c-4: the
+// logical_vf_reset dimension is RULED OUT for comparison 1.
+#[test]
+fn vertical_probe_first_comparison_under_logical_vf_reset_off_pins_observed_values() {
+    let mut emu = Emulator::new();
+    emu.quirks.logical_vf_reset = false; // the ONLY config flip
+    emu.memory[0x9D4..0x9DA].copy_from_slice(&[0xFE, 0xFE, 0xFE, 0xFE, 0x0A, 0x1F]);
+    let prog: [u16; 11] = [
+        0xA9D4, 0x601C, 0x611D, 0xD016, 0x6016, 0x6102, 0xD012, 0x85F0, 0x6000, 0x4500, 0x6001,
+    ];
+    let bytes: Vec<u8> = prog.iter().flat_map(|w| w.to_be_bytes()).collect();
+    emu.load_rom(&bytes).unwrap();
+
+    // Draw (28,29,n=6) in clip mode: rows 29-31 px 28-34 = 21 lit; VF=0.
+    for _ in 0..4 {
+        emu.step();
+    }
+    assert_eq!(
+        count_lit(&emu),
+        21,
+        "clip behaviour unchanged by the logical_vf_reset flip"
+    );
+    assert_eq!(
+        emu.v[0xF], 0,
+        "draw VF is written unconditionally (not a quirk arm)"
+    );
+
+    // Draw (22,2,n=2): rows 2-3 px 22-28, no overlap -> +14 = 35; VF stays 0.
+    for _ in 0..3 {
+        emu.step();
+    }
+    assert_eq!(
+        count_lit(&emu),
+        35,
+        "second draw identical to default config"
+    );
+    assert_eq!(emu.v[0xF], 0, "no collision between the probe draws");
+
+    emu.step(); // 85F0 LD V5,VF
+    assert_eq!(emu.v[5], 0, "V5 captures VF=0 (same as default)");
+
+    // Comparison 1 under logical_vf_reset:OFF is IDENTICAL to the default:
+    // V5==0 -> no skip -> V0:=1 (ON).
+    for _ in 0..3 {
+        emu.step();
+    }
+    assert_eq!(
+        emu.v[0], 1,
+        "comparison 1: logical_vf_reset:OFF does NOT change V0=1 (ON)"
+    );
+    assert_eq!(emu.pc, 0x200 + 22, "no skip taken; pc advanced linearly");
+}
