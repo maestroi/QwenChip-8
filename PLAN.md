@@ -274,6 +274,14 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
+  (Result note — actual outcome, authoritative: the "zero differing pixels" goal was
+  FALSIFIED. Real diff counts (2.12a 12x block-centre sampling vs quirks.png): result
+  70 differing sampled px (menu 656); bg is (153,102,1)=#996601; pixel equality FALSE
+  both glyph-swap bands (47 px each — left text cols x1-31 + window (y3,x59)/(y4,x61)
+  band1, (y23,x59)/(y24,x61) band2); only the x44-52 subregion equality holds. So
+  `roms/ref/5-quirks-result.ppm` is NOT the suite's documented screen and M4 quirks
+  stays un-reclaimed. Any later glyph-swap increment must rely on the corrected
+  NOTES.md record (2.12c-ii-c-s1a), never on a claimed 0-diff.)
 - [x] 2.12c-ii-c-s1a Correct the falsified pixel-equality record in NOTES.md. The failed
   2.12c-ii-c-s1 already ran (fetch+diff+defer done, no M4 re-claim; 70/656 sampled
   pixels reproduce) but its "verified" equality fact is false; the diagnosis is already
@@ -288,7 +296,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   both band equalities FALSE (47 px each: left text cols x1-31 + window (y3,x59)/
   (y4,x61) band1, (y23,x59)/(y24,x61) band2), x44-52 subregion holds both directions;
   no re-fetch/re-investigation, NOTES.md only; ./verify.sh OK.)
-- [ ] 2.12c-ii-c-s1b Record the actual diff outcome on the blocked `- [!] 2.12c-ii-c`
+- [x] 2.12c-ii-c-s1b Record the actual diff outcome on the blocked `- [!] 2.12c-ii-c`
   entry in PLAN.md so no future 2.12c-ii-c-s2 instructions can inherit the false
   equality fact. One edit, one file: append a result note to that entry (the line
   starting "[!] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3") — diff count was
@@ -296,6 +304,9 @@ records both the diagnosis and the working script. Split into i1/i2:
   `roms/ref/5-quirks-result.ppm` is NOT the suite's documented screen and M4 quirks
   stays un-reclaimed; any later glyph-swap increment must rely on the corrected
   NOTES.md record, never on a claimed 0-diff.
+  (Done: result note appended in place to the `- [!] 2.12c-ii-c` entry — 70/656 diff,
+  bg #996601, pixel equality FALSE both bands, golden != suite screen, M4 quirks
+  un-reclaimed; PLAN.md only, no source change; ./verify.sh OK.)
 - [x] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
   each): record `roms/ref/5-quirks-result.ppm` from the ii-c-verified result-screen run
   (copy the /tmp result PPM into roms/ref/; the golden is git-ignored). One new file, no
