@@ -3,11 +3,13 @@
 //! No arguments: print the version. `--frames N --screenshot out.ppm ROM`:
 //! run N frames headless (WS5) and write a P3 PPM of the final screen.
 //! `--help` / `-h`: print usage and exit 0.
-//! The TUI (WS6) lands in a later increment.
+//! `--tui ROM`: render the screen as unicode half-block lines (WS6a;
+//! raw mode + Esc exit land in WS6b).
 
 use std::process::exit;
 
 mod headless;
+mod tui;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -19,6 +21,7 @@ fn main() {
     let mut frames: Option<u32> = None;
     let mut screenshot: Option<String> = None;
     let mut input: Option<String> = None;
+    let mut tui = false;
     let mut rom: Option<String> = None;
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
@@ -39,6 +42,7 @@ fn main() {
                 Some(p) => input = Some(p),
                 None => die("--input needs a path"),
             },
+            "--tui" => tui = true,
             other => {
                 if rom.is_none() {
                     rom = Some(other.to_string());
@@ -49,11 +53,15 @@ fn main() {
         }
     }
 
+    let rom = rom.unwrap_or_else(|| die("missing ROM path"));
+    let rom_bytes = std::fs::read(&rom).unwrap_or_else(|e| die(&format!("read {rom}: {e}")));
+    if tui {
+        tui::run(&rom_bytes);
+        return;
+    }
     let frames = frames.unwrap_or_else(|| die("missing --frames N"));
     let screenshot = screenshot.unwrap_or_else(|| die("missing --screenshot out.ppm"));
-    let rom = rom.unwrap_or_else(|| die("missing ROM path"));
 
-    let rom_bytes = std::fs::read(&rom).unwrap_or_else(|e| die(&format!("read {rom}: {e}")));
     let events = match &input {
         Some(path) => headless::parse_keys_file(path).unwrap_or_else(|e| die(&e)),
         None => Vec::new(),

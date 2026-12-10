@@ -128,9 +128,17 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   FX0A-polling ROM + keys file "0 1 press": blank run vs press run DIFFER (byte
   404), key 2 run differs from key 1 run; both rc 0. `./verify.sh` exit 0,
   29 ok suites. See NOTES.md.)
-- [ ] [cli] WS6a TUI rendering: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
+- [x] [cli] WS6a TUI rendering: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
   unicode half-block lines (` `/`▄`/`▀`/`█`) to stdout, one frame per tick. Verify: run
   `--tui` in a real terminal, the frame renders; paste the transcript.
+  (Done 2026-12-10: `tui.rs` `render()`+`run()` (~16 ms/tick), `--tui` arm in main.rs
+  (no --frames/--screenshot needed). TDD: `chip8-cli/tests/tui.rs` FIRST — red "0 passed;
+  1 failed" ("--tui must render 16 half-block lines, got None": old code died "missing
+  --frames N") → green "1 passed; 0 failed"; asserts the exact 16-line frame for a
+  spec-derived 0xFF sprite row at (1,2) = ' '+8×'▀'+55×' ' on line 1, rest blank.
+  Real terminal: `script -qec` pty run of br8kout rendered 412 half-block lines (~60
+  frames, CRLF); piped logo run rc 124 = timeout kill (Esc exit is WS6b). Transcript in
+  .git/openloop-evidence/tui-frame1.txt. `./verify.sh` rc 0, 30 ok suites.)
 - [ ] [cli] WS6b TUI raw mode and clean exit: raw terminal via `stty` subprocess in `tui.rs`
   (std-only, no crates), Esc exits cleanly and restores the terminal. Verify: run in a real
   terminal, Esc restores the prompt; paste the transcript.
