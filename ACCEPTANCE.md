@@ -13,7 +13,10 @@ authoritative: evidence 1560>=1560 verify: OK; check-milestones "4 milestone(s) 
 4-flags 99% (stale since d-5c; re-verify 2.12a-1/2 pending) + M7x2 + M8; the 5-quirks-result
 arm now PASSES its reference ratchet at diff 24 <= quirks-ratchet.min=24 (converted from the
 self-recorded cmp pin in 5e-ii) so M4 quirks stays unmet until diff 0; M1/M2/M3/M4-corax/
-M4-quirks-menu/M5/M6/M9 PASS].
+M4-quirks-menu/M5/M6/M9 PASS]. Third re-check 2026-12-10 (post-2.12a-0a): same 4 FAILs
+(evidence 1560>=1560 OK; check-milestones "4 milestone(s) FAIL"); NEW: br8kout/danm8ku
+60-frame headless runs exit 0 with non-blank frames (300/247 lit px) — the games boot,
+MVP is not correctness-blocked; PLAN 2.12a-0c is the new top unchecked increment.
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].

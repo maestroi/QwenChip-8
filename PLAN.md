@@ -125,6 +125,26 @@ records both the diagnosis and the working script. Split into i1/i2:
   ratchet file. Verify: `bash scripts/check-milestones.sh` prints the 4-flags reference
   diff and the arm green at the ratchet ("4 milestone(s) FAIL" becomes "3 milestone(s)
   FAIL": M7x2 + M8 remain); paste the real output into NOTES.md.
+- [ ] 2.12a-0c Convert the m4 4-flags arm to the flags-ref.png reference ratchet (NEW
+  `- [ ]` superseding the blocked 2.12a-0b in the parked 2.12 lineage — same work,
+  re-scoped smaller: the green 2.12a-0a already fetched and measured the reference, so
+  this is a script edit only, no fetch). Failing check: roms/4-flags.ch8 vs the stale
+  self-recorded `roms/ref/4-flags.ppm` cmp pin — observed wrong output
+  "FAIL M4 4-flags golden FAIL (match 99% < goldens.min=100)" (measured 2026-12-10;
+  the golden is known-stale since the intentional d-5c shift_vy_into_vx flip, so the
+  cmp form blocks every partial fix — convert it to a ratchet now, not a later
+  re-record). Rewrite the m4 4-flags arm in `scripts/check-milestones.sh` to the
+  quirks-arm pattern (5e-ii): PASS at diff <= a NEW tracked `flags-ratchet.min`
+  initialized to 16 (2.12a-0a's measured 2.12a sampled-px diff vs `roms/ref/flags-ref.png`,
+  quirks_ref_diff() — grep it, don't read the whole file; never raised; lower it in the
+  same commit as any fix that shrinks it) and print "reference diff N <= flags-ratchet.min"
+  every run; the stale `roms/ref/4-flags.ppm` stays on disk for re-verify 2.12a-2's
+  0-diff re-record decision. Zero source edits; one script file + one new ratchet file
+  (`flags-ratchet.min`, contents `16`). Verify: `bash scripts/check-milestones.sh` prints
+  the 4-flags reference diff (expect 16) and the arm green at the ratchet —
+  "4 milestone(s) FAIL" becomes "3 milestone(s) FAIL" (M7x2 + M8 remain); paste the real
+  output into NOTES.md.
+
 
 Lead ruling 2026-12-10 (MVP first): the remaining M4 conformance increments (row-4
 chain i-1a-3/i-1b/i-2a/i-2b, re-verify 2.12a-2, d-5d-ii close, and the new ref-persist
