@@ -650,19 +650,23 @@ records both the diagnosis and the working script. Split into i1/i2:
   `a85ef055`) but the results section loads from I=0x85C. Append the verdict to NOTES.md.
   No traced run, no source edits; do NOT redo the row-4 pixel decode, the 24-px body
   measurement, or the recorded probes (LESSONS).
-- [ ] 2.12c-iii-d-5e-i Persist the reference + ratchet floor (split from the too-large
-  2.12c-iii-d-5e — data persistence vs checker rewrite, one focused change each;
-  TOP PRIORITY — it blocks every partial fix): `roms/ref/5-quirks-result.ppm` was recorded
-  from OUR OWN output (2.12c-iii-a) and pins a screen known WRONG: row 4 draws the ERR1/ERR2
-  fail marks instead of the reference's "ON"; the fresh body run differs from the suite's
-  quirks.png by 24/656 sampled px (rows y16-19 only — lead re-measured 2026-12-10), so the
-  cmp-vs-own-golden pin in m4()/golden() gives partial fixes no signal and invites blind
-  re-recording. Two new files, NO checker edit yet (m4() keeps its current cmp pin, so
-  behaviour is unchanged and ./verify.sh stays green): (1) copy /tmp/opencode/quirks.png to
-  `roms/ref/quirks-ref.png` (/tmp is ephemeral; roms/ is git-ignored like the goldens);
-  (2) create the new tracked file `quirks-ratchet.min` containing exactly 24 (start value =
-  today's measured diff). Verify: `cmp` of the two PNGs exits 0 and `cat quirks-ratchet.min`
-  prints 24; `./verify.sh` still OK; paste both real outputs into NOTES.md.
+- [ ] 2.12c-iii-d-5e-i-1 Persist the suite reference (split from 5e-i — two new files,
+  one per increment; TOP PRIORITY — it blocks every partial fix): `roms/ref/5-quirks-result.ppm`
+  was recorded from OUR OWN output (2.12c-iii-a) and pins a screen known WRONG: row 4 draws
+  the ERR1/ERR2 fail marks instead of the reference's "ON"; the fresh body run differs from
+  the suite's quirks.png by 24/656 sampled px (rows y16-19 only — lead re-measured
+  2026-12-10), so the cmp-vs-own-golden pin in m4()/golden() gives partial fixes no signal
+  and invites blind re-recording. Copy /tmp/opencode/quirks.png to `roms/ref/quirks-ref.png`
+  (/tmp is ephemeral; roms/ is git-ignored like the goldens). One new file, no code change,
+  NO checker edit (m4() keeps its current cmp pin, so ./verify.sh stays green). Verify:
+  `cmp /tmp/opencode/quirks.png roms/ref/quirks-ref.png` exits 0; paste the real output
+  into NOTES.md.
+- [ ] 2.12c-iii-d-5e-i-2 Persist the ratchet floor (second half of 5e-i, after 5e-i-1):
+  create the new tracked file `quirks-ratchet.min` containing exactly 24 (start value =
+  today's measured 24/656 sampled-px diff of the fresh body run vs quirks.png). One new
+  file, no code change, NO checker edit (m4() unchanged, so ./verify.sh stays green).
+  Verify: `cat quirks-ratchet.min` prints 24 and `./verify.sh` still OK; paste both real
+  outputs into NOTES.md.
 - [ ] 2.12c-iii-d-5e-ii Convert the 5-quirks-result golden pin into the reference ratchet
   (part 2 of 2, after 5e-i persisted roms/ref/quirks-ref.png + quirks-ratchet.min): change
   `scripts/check-milestones.sh` ONLY — m4()'s result arm computes the 2.12a sampled-px diff
