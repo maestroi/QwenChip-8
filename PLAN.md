@@ -96,7 +96,7 @@ until then verify with the direct headless commands plus a pixel-match against
   (Timendus guide in the loop cache; the `.8o` trace has no call/return); 16-level ring
   call stack added to `Machine`; quirk `jump_offset` renamed `jump_plain` and documented.
   See NOTES.md.)
-- [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
+- [x] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
 - [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
   and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).
 - [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the

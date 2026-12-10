@@ -3,8 +3,10 @@
 //! group `6XNN` (Vx=NN), `7XNN` (Vx+=NN, carry unchanged), `8XY0` (Vx=Vy) and
 //! `ANNN` (I=NNN), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
-//! V0+NNN — COSMAC VIP default, documented in `quirks.rs`). Every other
-//! opcode arrives one increment at a time (A3+); until then an unimplemented
+//! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
+//! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction).
+//! Every other
+//! opcode arrives one increment at a time (A4+); until then an unimplemented
 //! opcode is a nop (PC advances by 2) so the machine keeps making progress
 //! instead of stalling.
 
@@ -52,6 +54,37 @@ impl Machine {
                 self.stack[self.sp] = self.pc;
                 self.sp = (self.sp + 1) % STACK_SIZE;
                 self.pc = op & 0x0FFF;
+            }
+            // 3XNN: skip one instruction if Vx == NN.
+            0x3000..=0x3FFF => {
+                let x = ((op >> 8) & 0xF) as usize;
+                if self.v[x] == (op & 0xFF) as u8 {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            // 4XNN: skip one instruction if Vx != NN.
+            0x4000..=0x4FFF => {
+                let x = ((op >> 8) & 0xF) as usize;
+                if self.v[x] != (op & 0xFF) as u8 {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            // 5XY0: skip one instruction if Vx == Vy. Guard keeps 5XY1..5XYE
+            // nops until A6a.
+            0x5000..=0x5FFF if op & 0x000F == 0 => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let y = ((op >> 4) & 0xF) as usize;
+                if self.v[x] == self.v[y] {
+                    self.pc = self.pc.wrapping_add(2);
+                }
+            }
+            // 9XY0: skip one instruction if Vx != Vy.
+            0x9000..=0x9FFF if op & 0x000F == 0 => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let y = ((op >> 4) & 0xF) as usize;
+                if self.v[x] != self.v[y] {
+                    self.pc = self.pc.wrapping_add(2);
+                }
             }
             // 6XNN: Vx = NN.
             0x6000..=0x6FFF => {
