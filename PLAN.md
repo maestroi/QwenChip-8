@@ -665,12 +665,14 @@ records both the diagnosis and the working script. Split into i1/i2:
   git-ignored like the other goldens so nothing is staged; no checker edit, verify.sh OK.
   No CHECKS.md bullet: the cmp depends on ephemeral /tmp/opencode/quirks.png and would
   rot; 5e-ii's ratchet arm is the durable gate. Outputs in NOTES.md.)
-- [ ] 2.12c-iii-d-5e-i-2 Persist the ratchet floor (second half of 5e-i, after 5e-i-1):
+- [x] 2.12c-iii-d-5e-i-2 Persist the ratchet floor (second half of 5e-i, after 5e-i-1):
   create the new tracked file `quirks-ratchet.min` containing exactly 24 (start value =
   today's measured 24/656 sampled-px diff of the fresh body run vs quirks.png). One new
   file, no code change, NO checker edit (m4() unchanged, so ./verify.sh stays green).
   Verify: `cat quirks-ratchet.min` prints 24 and `./verify.sh` still OK; paste both real
-  outputs into NOTES.md.
+  outputs into NOTES.md. (Done: `printf '24\n' > quirks-ratchet.min` — `cat` prints 24,
+  xxd `3234 0a` (newline like evidence.min); `./verify.sh` -> "verify: OK" unchanged (no
+  code/checker edit); `git check-ignore` rc=1 so it is tracked; outputs in NOTES.md.)
 - [ ] 2.12c-iii-d-5e-ii Convert the 5-quirks-result golden pin into the reference ratchet
   (part 2 of 2, after 5e-i persisted roms/ref/quirks-ref.png + quirks-ratchet.min): change
   `scripts/check-milestones.sh` ONLY — m4()'s result arm computes the 2.12a sampled-px diff

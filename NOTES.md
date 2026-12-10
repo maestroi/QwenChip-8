@@ -41,3 +41,12 @@
 - [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2 Identify WHICH clip comparison diverges (handoff NEXT STEP," failed: session failed or timed out (increment likely too big): aborted after the context passed 108.7k (cap 100.0k): the increment is too big for one session
 - [2.12c-iii-d-5e-i-1] Suite reference persisted: `cp /tmp/opencode/quirks.png roms/ref/quirks-ref.png` -> `cmp /tmp/opencode/quirks.png roms/ref/quirks-ref.png` rc=0 (byte-identical; 768x384 RGBA PNG, 11326 B — the exact file quirksdiff.py samples at 12x block centres, so 5e-ii's ratchet arm can use roms/ref/quirks-ref.png once /tmp is cleared). roms/ref/ is git-ignored so the copy is untracked like the other goldens; no source/checker edit — `./verify.sh` -> "verify: OK" (evidence 1560). No CHECKS.md bullet: a cmp against ephemeral /tmp/opencode/quirks.png would rot; 5e-ii's ratchet arm is the durable gate. Next: 5e-i-2 (quirks-ratchet.min = 24).
 - [qa] QA PASS — 2.12c-iii-d-5e-i-1 (persist suite quirks reference) | - `cmp /tmp/opencode/quirks.png roms/ref/quirks-ref.png` → rc=0; both 11326 B; `file` → PNG 768x384 8-bit RGBA — byte-identical as claimed. | - `git check-ignore -v roms/ref/quirks-ref.png` → .gitignore:18 roms/ref/; `git status --porcelain` empty — untracked/ignored as claimed. | - `git show --stat HEAD` (2cc7ac3) → only NOTES.md + PLAN.md touched — no source/checker edit claim holds. | - `./verify.sh` → "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK". | - `grep quirks.png /tmp/opencode/quirksdiff.py` → line 7 opens /tmp/opencode/quirks.png — persisted copy is indeed the diff script's reference; goal (durable ref for 5e-ii ratchet) met.
+- [2.12c-iii-d-5e-i-2] Ratchet floor persisted: created tracked `quirks-ratchet.min` containing
+  exactly `24` + trailing newline (same format as evidence.min, verified with xxd: `3234 0a`) =
+  today's measured 24/656 sampled-px diff of the fresh body run vs the suite's quirks.png.
+  Real outputs: `cat quirks-ratchet.min` -> `24`; `./verify.sh` -> "evidence: OK nonblank=1560
+  >= evidence.min=1560 / verify: OK" (unchanged — no code/checker edit, m4() untouched);
+  `git check-ignore -v quirks-ratchet.min` rc=1 (tracked, unlike roms/ref/); `git status`
+  showed only `?? quirks-ratchet.min` before commit. No CHECKS.md bullet: the file is a data
+  pin, not a check; 5e-ii's ratchet arm is the gate that consumes it. Next: 5e-ii converts the
+  m4 result arm to a diff-vs-quirks-ref.png ratchet (fails only above 24).
