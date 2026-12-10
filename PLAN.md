@@ -91,11 +91,12 @@ even though the ROM does not fully render yet. One module per increment.
 (The WS1 bootstrap duplicate is removed — covered by WS1a [x] + WS1b; the old "ignore build
 output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commit 8c10d0d.)
 
-- [ ] [core] WS2 machine state: `chip8-core/src/machine.rs` — `Machine::new(rom, quirks)`
+- [x] [core] WS2 machine state: `chip8-core/src/machine.rs` — `Machine::new(rom, quirks)`
   loads the ROM into memory (base address documented; confirm against the Timendus suite
   upstream docs and adjust if the ROMs expect another base), blank 64x32 `screen()`,
   `tick()`/`frame()` counters. Verify: one unit test (screen is 64x32 blank; ROM bytes are
-  in memory at the documented base).
+  in memory at the documented base). (Done as Gate prereq 2, 2026-12-10 — duplicate item;
+  base 0x200 confirmed against the ref CHIP-8 doc; verified in NOTES.md 2026-12-10.)
 - [ ] [core] WS3 cpu stub: `chip8-core/src/cpu.rs` — PC advance plus `00E0` (clear) and
   `0000` (nop) executed via `run_cycles`. Verify: one unit test with hand-computed bytes
   (a pixel is set, then cleared by `00E0`).
