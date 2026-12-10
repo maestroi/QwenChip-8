@@ -807,10 +807,20 @@ records both the diagnosis and the working script. Split into i1/i2:
   mem[0x85E]; this lo-res range's domain {0,1,6,7}, 8=ERR3 only via the hires path). State
   this verdict is i-1a-3's input; M4 quirks is NOT re-claimed (reference diff stays 24; lower
   quirks-ratchet.min as fixes land, never raise). ./verify.sh -> OK.
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4c PLAN.md ONLY, one edit: mark the c-4 item `- [x]` and append
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-4c PLAN.md ONLY, one edit: mark the c-4 item `- [x]` and append
   a `(Done: ...)` annotation per the c-1/c-2/c-3 convention — verdict appended in c-4a/c-4b,
   wrap hypothesis UNVERIFIED, no behavioural change, diffstat citation corrected per NOTES.md's
   recorded fix. ./verify.sh -> OK.
+  (Done: ticked + this annotation. Verdict lives in NOTES.md: paragraph 1 (comparison 1 at
+  0x480-0x484 NOT the divergence — V5=0/V0=1 ON pinned under all four configs in
+  clip_probe_replay.rs, "ok. 4 passed") in c-4a (commit 62c771c, actual `git show --stat`:
+  NOTES.md +22/-0); paragraph 2 (remaining candidates wrap:OFF V9!=4 -> V0=7 ERR2 +
+  comparisons 2-4 -> V0=6, both explicitly UNVERIFIED, analysis only; i-1a-3's input) in
+  c-4b (commit 20103fb, actual `git show --stat`: NOTES.md +26/-0). No behavioural change —
+  zero source/test edits, M4 quirks NOT re-claimed (reference diff stays 24 <= ratchet).
+  Diffstat citation corrected per NOTES.md's recorded fix: the failed c-4 attempt's
+  "NOTES.md +13" was wrong (QA-measured real: NOTES.md +17/-0 + PLAN.md +5/-1, reflog-
+  verified), replaced by the actual commit numbers above. ./verify.sh -> "verify: OK".)
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
