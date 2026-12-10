@@ -11,9 +11,19 @@ fn quirks_inc() -> Quirks {
     }
 }
 
+/// 2.12c-iii-d-2: load/store_inc_i is now the DEFAULT (5-quirks "mem" row ON),
+/// so the quirk-OFF cases must pin it off explicitly.
+fn quirks_no_inc() -> Quirks {
+    Quirks {
+        load_store_inc_i: false,
+        ..Quirks::default()
+    }
+}
+
 #[test]
 fn fx55_stores_v0_through_vx_without_incr() {
     let mut emu = Emulator::new();
+    emu.quirks = quirks_no_inc();
     emu.i = 0x0300;
     emu.v[0] = 0x11;
     emu.v[1] = 0x22;
@@ -33,6 +43,7 @@ fn fx55_stores_v0_through_vx_without_incr() {
 #[test]
 fn fx65_loads_v0_through_vx_without_incr() {
     let mut emu = Emulator::new();
+    emu.quirks = quirks_no_inc();
     emu.i = 0x0400;
     emu.memory[0x0400] = 0xAA;
     emu.memory[0x0401] = 0xBB;

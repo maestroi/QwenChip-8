@@ -26,12 +26,11 @@ fn initial_state_matches_spec() {
 #[test]
 fn quirks_defaults_are_original_vip_behaviour() {
     let q = Emulator::new().quirks;
-    // Original COSMAC VIP behaviour: draw wraps, no shift VF reset, no I
-    // increment on load/store, jump uses kk. 5-quirks.ch8 (increment 2.12b)
-    // may revisit these; defaults must at least equal Quirks::default().
+    // COSMAC VIP base behaviour, plus the 5-quirks result screen's "mem" row
+    // (PLAN 2.12c-iii-d-2): load/store advances I by default (SCHIP).
     assert_eq!(q, Quirks::default());
     assert!(q.wrap);
     assert!(!q.shift_vf_reset);
-    assert!(!q.load_store_inc_i);
+    assert!(q.load_store_inc_i);
     assert!(!q.jump_offset);
 }

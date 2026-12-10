@@ -28,7 +28,7 @@ impl Default for Quirks {
         Self {
             wrap: true,
             shift_vf_reset: false,
-            load_store_inc_i: false,
+            load_store_inc_i: true,
             jump_offset: false,
             logical_vf_reset: false,
         }

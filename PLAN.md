@@ -510,11 +510,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   quirks.png sampled diff drops 70 -> 56 (row 1 y1-4 becomes exactly the ref's narrow "ON"), but the
   default stays OFF here because PLAN forbids re-recording the result golden before diff 0 — rows
   2/3/4/5 still differ, so M4 stays un-reclaimed and check-milestones is unchanged (3 parked FAILs).
-- [ ] 2.12c-iii-d-2 Row 2 (mem): flip `load_store_inc_i` default to ON in
+- [x] 2.12c-iii-d-2 Row 2 (mem): flip `load_store_inc_i` default to ON in
   `chip8-core/src/lib.rs` (`Quirks::default`) + one red-first test in a new
   `chip8-core/tests/` file (FX55/FX65 with I advancing). Verify with the /tmp/opencode/d1-diff.py
   pattern: the result run's row-2 mark (y6-9) must become the ref's narrow "ON"; do NOT re-record
-  the golden (diff is not 0 yet).
+  the golden (diff is not 0 yet). (Done: chip8-core/tests/load_store_default.rs red-first
+  "0 passed; 2 failed" (I stayed 0x300) -> default flipped -> 2 passed; mem_fx55_fx65.rs
+  quirk-off cases + initial_state.rs pin updated to match the new default; corax+/4-flags
+  goldens byte-identical (cmp SAME); body run row-2 y6-9 == ref narrow ON exactly, sampled
+  diff 56 (row 1 back to OFF — logical_vf_reset default stays OFF per d-1); golden stale by
+  design (504 vs 510 lit px, m4 FAILs at 99% until iii-d-5); ./verify.sh OK.)
 - [ ] 2.12c-iii-d-3 Row 4 (clip): flip `wrap` default to OFF in `Quirks::default` + one red-first
   test asserting a clipped draw at the screen edge with the default config. NOTE: this flips the
   existing wrap default, so 1-chip8-logo/2-ibm-logo/3-corax+/4-flags goldens must be re-checked —
