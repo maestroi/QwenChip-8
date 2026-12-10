@@ -146,11 +146,21 @@ until then verify with the direct headless commands plus a pixel-match against
   Verify: `cargo test -q -p chip8-core --test a9b` then `./verify.sh` exits 0.
   (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9b.rs`, 6 tests; red→green;
   no ROM-scan claims made here — ground truth is the (2/2) item.)
-- [ ] [core] A9b BCD (2/2): ground-truth the ROM claims — byte-scan the committed corax+
+- [x] [core] A9b BCD (2/2): ground-truth the ROM claims — byte-scan the committed corax+
   ROM (hexdump/grep for the `F?33` opcode sites) and run it headless `--frames 20`, then
   write ONLY the verified addresses/operand values into the a9b.rs comments and NOTES.md
   (the failed attempt was rejected for an unverified ROM-scan claim). Verify:
   `cargo test -q -p chip8-core --test a9b` and `./verify.sh` still exit 0.
+  (Done 2026-12-10: byte-scan of the 997-byte `roms/3-corax+.ch8` finds exactly three
+  instruction-aligned `F633` sites — 0x41E (V6=137 → 1,3,7), 0x434 (V6=65 → 0,6,5),
+  0x44A (V6=4 → 0,0,4) — each followed by `F265` and a compare chain against those
+  digits, so the ROM itself pins the hundreds/tens/ones order. Measured PC trace: the
+  first site runs at cycle 257 (frame ~26, so `--frames 20` does not reach it; 30 frames
+  = 300 cycles does), and sites 0x434/0x44A stay unreached in 20000 cycles because the
+  `F265` read-back is a nop until A9c. Verified addresses/values are now in the a9b.rs
+  module doc; `cargo test -q -p chip8-core --test a9b` → "6 passed; 0 failed",
+  `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet".
+  No new CHECKS.md bullet (comment-only change; the scan is not a committed script).)
 - [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
   Verify: unit tests.
 - [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo

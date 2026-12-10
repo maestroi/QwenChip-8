@@ -10,6 +10,26 @@
 //! (VX/10)%10, VX%10. VF, I and the other registers are untouched
 //! (this project's convention for FX arithmetic — the guide leaves the
 //! VIP's VF result "undefined" for these).
+//!
+//! ROM ground truth (A9b 2/2, byte-scanned from the committed
+//! `roms/3-corax+.ch8`, 997 bytes, loaded at 0x200 — addresses below are
+//! memory addresses, file offset = address - 0x200). Exactly three
+//! instruction-aligned `F?33` sites exist, all `F633` (V6), each feeding
+//! the digits to an `F265` read-back and a compare chain:
+//! - 0x41A `A586` / 0x41C `6689` (V6 = 0x89 = 137) / 0x41E `F633` /
+//!   0x420 `F265` / 0x424 `3001`, 0x428 `3103`, 0x42C `3207` — the ROM
+//!   expects the digits 1, 3, 7 (hundreds, tens, ones) at 0x586..0x588.
+//! - 0x430 `A586` / 0x432 `6641` (V6 = 65) / 0x434 `F633` / 0x436 `F265`
+//!   / compares against 0, 6, 5 at 0x43A/0x43E/0x442.
+//! - 0x446 `A586` / 0x448 `6604` (V6 = 4) / 0x44A `F633` / 0x44C `F265`
+//!   / compares against 0, 0, 4 at 0x450/0x454/0x458.
+//!
+//! Only the first site is reachable today: measured PC trace reaches
+//! 0x41E at cycle 257 (frame ~26, so `--frames 20` does NOT exercise it)
+//! and the compare chain then jumps away, because the `F265` read-back is
+//! still a nop until A9c. Sites 0x434/0x44A were not reached in 20000
+//! cycles. The digit ORDER is what the ROM pins: 137 -> 1,3,7 at I, I+1,
+//! I+2, matching the assertions above.
 
 use chip8_core::machine::{Machine, ROM_BASE};
 use chip8_core::quirks::Quirks;
