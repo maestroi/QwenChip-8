@@ -16,3 +16,12 @@ What changed in the loop since run 2: ARCHITECTURE.md bootstrap and MVP-first pl
 | Date | Who | What | Why |
 |---|---|---|---|
 | 2026-12-10 | Claude Code (asked by the user) | archived run 2, reset to the run 2 starting state, this section | fresh run to measure the new loop |
+
+## Head-to-head run (2026-12-10)
+Same goal, same ROMs, same loop (rev a875cab), started at the same moment as cavechip-8: the difference is the model ladder. Run 2 is tag `run2-archive`, a 1h run 3 on the old goal is tag `run3a-archive`; logs in `~/runs/qwenchip-8-run2.log` and `-run3a.log`.
+Goal changed by the user: the old goal required every Timendus test ROM to show its exact pass screen, quirks included (expert-level, cycle/quirk-exact work; both projects stalled there for many hours). The new goal: Br8kout and Danm8ku play in a terminal over SSH, checked headlessly; the IBM logo, corax+ and flags ROMs must pass; the quirks ROM is a non-goal. Starting state: the original start commit (GOAL.md replaced, .gitignore, roms/ with LICENSES.md); the loop state was cleared.
+Loop since the earlier runs: ARCHITECTURE.md and MVP-first planning; lineage stall detection (local rethink rounds, then a read-only outside consultant, logged below automatically, then park); finished plan items archived; QA ignores bookkeeping slips; references from any public https host.
+
+| Date | Who | What | Why |
+|---|---|---|---|
+| 2026-12-10 | Claude Code (asked by the user) | archived the previous run, new GOAL.md, reset to the start state, this section | head-to-head run on a fair goal |
