@@ -100,7 +100,7 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
 
 ## Checks to come (command, milestone, strength judgement)
 
-- **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence
+- **verify-gate** (M1 — now wrapped by `scripts/checks/m1.sh`; see the m1-gate bullet below): `./verify.sh` — fmt + build + test + clippy (+ evidence
   ratchet once present). PASSES since WS1a (lead run 2026-12-10: exit 0, "== PASS: format,
   build, tests, clippy"). Proves format/build/test/clippy on the lib-only workspace — nothing
   about emulation; chip8-cli became a workspace member in WS1b (gate prereq 1, 2026-12-10:
@@ -144,6 +144,14 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   `sh scripts/checks/m4.sh tests/refs/ibm-logo.png` → "FAIL: overlap 70 (want 563),
   extra 493 (want 0), missed 160 (want 0)" exit 1. flags half still cannot run
   (`tests/refs/flags.png` not committed — PLAN.md).
+- **m1-gate** (M1): PASS — `sh scripts/checks/m1.sh` exit 0, "OK: m1 — cargo build
+  --workspace and ./verify.sh both exit 0" (2026-12-10). Runs `cargo build --workspace`
+  and `./verify.sh` (fmt/build/test/clippy/evidence ratchet) and requires both exit 0 plus
+  the "== PASS: format, build, tests, clippy, evidence ratchet" line; measured: 32
+  "test result: ok", 0 FAILED, "OK: pixel-match 93.55% >= evidence.min 93.55%". Writes
+  `.git/openloop-evidence/{m1.build.txt,m1.verify.txt,m1.txt}` (no .ppm — M1 has no
+  frame). Proven able to fail: run on a clone with a deliberately broken
+  `chip8-core/src/lib.rs` → "FAIL: cargo build --workspace exited nonzero" exit 1.
 - **m5-br8kout** (M5): `sh scripts/checks/m5.sh` — br8kout frames before/after scripted A/D
   input differ in the paddle region (alive-check per GOAL.md) + human TUI confirmation.
   Moderate: proves motion and input wiring, not game correctness.

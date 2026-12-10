@@ -198,8 +198,15 @@ m2/m3/m4/m7 are DONE and pass — archived; the two items below are small and no
 they stay here; m1/m5/m6 were the last unwired loop checks — m5/m6 live in B3/C2 because
 they need scripted input and a working TUI first.)
 
-- [ ] [check] M1 check: `scripts/checks/m1.sh` — `cargo build --workspace` and
+- [x] [check] M1 check: `scripts/checks/m1.sh` — `cargo build --workspace` and
   `./verify.sh` both exit 0 ("PASS: format, build, tests, clippy"). Verify: `sh scripts/checks/m1.sh`.
+  (Done 2026-12-10: `scripts/checks/m1.sh` — build + verify.sh both exit 0 + the
+  "== PASS" line grep; writes `.git/openloop-evidence/{m1.build.txt,m1.verify.txt,m1.txt}`.
+  `sh scripts/checks/m1.sh` exit 0: "OK: m1 — cargo build --workspace and ./verify.sh both
+  exit 0"; verify log: 32 "test result: ok", 0 FAILED, "== PASS: format, build, tests,
+  clippy, evidence ratchet" + "OK: pixel-match 93.55% >= evidence.min 93.55%". Fail-proof:
+  clone with a deliberately broken `chip8-core/src/lib.rs` → "FAIL: cargo build --workspace
+  exited nonzero" exit 1. See NOTES.md.)
 - [ ] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
   `.git/openloop-evidence/mN.ppm` (+ `mN.ref.ppm` when a reference exists, `mN.txt` for the
   text report) per LESSONS.md; `scripts/evidence.sh` keeps GOAL.md's `frame.ppm` /
