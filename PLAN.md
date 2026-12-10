@@ -274,21 +274,23 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
-- [ ] 2.12c-ii-c-s1 Strengthen the M4 quirks result screen against the suite's documented
-  screen (smaller replacement for the blocked `- [!] 2.12c-ii-c` — that died twice on the
-  100k context cap, openloop.log; do NOT re-run fetch+diff as one open-ended job). One
-  fetch + one diff, small outputs only: (1) find the quirks result-screen screenshot URL
-  in the github.com/Timendus/chip8-test-suite README and
-  `curl -sL <url> -o /tmp/opencode/quirks.png` (never commit; if the raw URL 404s, list
-  the repo's docs/ via the GitHub API and record the path used); (2) verify 64x32 with
-  `python3 -c "from PIL import Image; print(Image.open('/tmp/opencode/quirks.png').size)"`
-  (python3+PIL and ImageMagick `convert` exist — probed 2026-12-10, no install needed);
-  (3) diff it against `roms/ref/5-quirks-result.ppm` with the 2.12a method (12x
-  block-centre sampling, bright-channel threshold) and print ONLY the differing-pixel
-  count. Verify: paste the curl rc, the PNG size and the diff count into NOTES.md. Diff
-  count 0 = the recorded result screen IS the suite's documented screen and M4 quirks is
-  fully met; any other number = record it and add the diagnosis as a NEW increment —
-  never re-claim M4 quirks on the self-consistent golden alone.
+- [ ] 2.12c-ii-c-s1a Correct the falsified pixel-equality record in NOTES.md. The failed
+  2.12c-ii-c-s1 already ran (fetch+diff+defer done, no M4 re-claim; 70/656 sampled
+  pixels reproduce) but its "verified" equality fact is false; the diagnosis is already
+  in NOTES.md — do NOT re-investigate, do NOT re-fetch quirks.png. One edit, one file:
+  amend the last NOTES.md bullet ("[openloop] attempt 1 on 2.12c-ii-c-s1 ... STILL
+  WRONG") so the corrected facts are the authoritative record — the golden is NOT
+  pixel-equal to the suite's quirks.png, bg is (153,102,1)=#996601 (the "#996F00"
+  claim was wrong), only the row equality (y1-4)==ours(y21-24) holds; the glyph-swap
+  direction is right, pixel equality is not.
+- [ ] 2.12c-ii-c-s1b Record the actual diff outcome on the blocked `- [!] 2.12c-ii-c`
+  entry in PLAN.md so no future 2.12c-ii-c-s2 instructions can inherit the false
+  equality fact. One edit, one file: append a result note to that entry (the line
+  starting "[!] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3") — diff count was
+  70/656 (not 0), bg is (153,102,1)=#996601, pixel equality FALSE, so
+  `roms/ref/5-quirks-result.ppm` is NOT the suite's documented screen and M4 quirks
+  stays un-reclaimed; any later glyph-swap increment must rely on the corrected
+  NOTES.md record, never on a claimed 0-diff.
 - [x] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
   each): record `roms/ref/5-quirks-result.ppm` from the ii-c-verified result-screen run
   (copy the /tmp result PPM into roms/ref/; the golden is git-ignored). One new file, no
