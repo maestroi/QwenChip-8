@@ -11,7 +11,9 @@ build/test/fmt/clippy and calls scripts/evidence.sh when it exists — no change
   owns them: step loop, scripted-input injection.
 - **chip8-cli** (bin; the only I/O): `main.rs` flags `--frames/--screenshot/--input/--tui`;
   `headless.rs` N frames → PPM P6 + keys.txt loading; `tui.rs` half-block render,
-  1234/QWER/ASDF/ZXCV keys, ~60 Hz, Esc quits.
+  1234/QWER/ASDF/ZXCV keys, ~60 Hz, Esc quits. The crate also exposes a `lib` target
+  (`src/lib.rs` → `pub mod headless`) so integration tests can call `headless::run_headless`;
+  argv/file I/O stays in `main.rs` only (added with the headless increment; reason in NOTES.md).
 
 ## Interfaces
 

@@ -53,3 +53,22 @@ fn step_nop_then_cls_runs_both_instructions_in_order() {
     em.step(); // CLS
     assert!(!em.pixel(1, 1), "00E0 after nop must clear the screen");
 }
+
+/// PC is 12-bit: it wraps at the end of RAM (0x1000), never reads outside
+/// the 4 KB address space (documented CHIP-8 addressing, Cowgod reference).
+/// A nop ROM stepped past the ROM end must keep stepping, not panic.
+#[test]
+fn step_wraps_pc_at_ram_end() {
+    let rom = [0x00_u8, 0x00]; // nop
+    let mut em = Emulator::new(&rom, Quirks::default()).expect("small ROM loads");
+    // (RAM_SIZE - ROM_ADDRESS) / 2 steps bring PC to 0x1000; step well past.
+    let steps = (4096 - 0x200) / 2 + 16;
+    let mut cycles = 0;
+    for _ in 0..steps {
+        cycles += em.step();
+    }
+    assert_eq!(
+        cycles, steps as u32,
+        "every step past the ROM end must execute"
+    );
+}

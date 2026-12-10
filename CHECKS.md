@@ -20,6 +20,15 @@
   Output: `.git/openloop-evidence/emulator.txt` (4 passed). Seen red on purpose: mutating
   `00E0 => self.screen.clear()` to a no-op fails 2 tests with assertion panics; restored green.
 
+- **cls-frame**: `printf '\000\340' > /tmp/opencode/cls.ch8 && target/debug/chip8-cli --frames 60
+  --screenshot /tmp/opencode/cls.ppm /tmp/opencode/cls.ch8 && { printf 'P6\n64 32\n255\n'; head -c
+  6144 /dev/zero; } > /tmp/opencode/cls.expected && cmp /tmp/opencode/cls.ppm
+  /tmp/opencode/cls.expected` — exit 0 = pass. First end-to-end ground truth: a CLS ROM run
+  headless must produce the exact documented all-black 64x32 P6 stream (Netpbm header + 6144 zero
+  bytes), compared byte-for-byte, not "exit 0". Report: `.git/openloop-evidence/cls-frame.txt`,
+  frame: `cls-frame.ppm`. Seen red on purpose: corrupting one pixel byte and swapping the header to
+  P5 both fail `cmp` (exit 1).
+
 No ROM/reference check passes yet: no emulator binary exists, so `chip8-cli --frames N
 --screenshot` cannot run any ROM in `roms/` (checked 2026-12-10, bootstrap state). The
 `scripts/checks/m*.sh` runner and per-milestone checks are Phase 0 increments; each must report

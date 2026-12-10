@@ -8,7 +8,7 @@
 //! opcode families, VM registers, keypad and timers land with the Phase 1/2
 //! increments (ARCHITECTURE.md).
 
-use crate::memory::{Memory, MemoryError, ROM_ADDRESS};
+use crate::memory::{Memory, MemoryError, RAM_SIZE, ROM_ADDRESS};
 use crate::quirks::Quirks;
 use crate::screen::Screen;
 
@@ -66,10 +66,14 @@ impl Emulator {
     }
 
     /// Fetch the big-endian 16-bit instruction at PC and advance PC by 2.
+    /// PC is 12-bit: addresses wrap at the end of RAM (0x1000), the
+    /// documented CHIP-8 addressing (Cowgod reference), so a ROM that runs
+    /// off its end keeps stepping instead of reading outside the 4 KB space.
     fn fetch(&mut self) -> u16 {
-        let hi = self.memory.read(self.pc);
-        let lo = self.memory.read(self.pc.wrapping_add(1));
-        self.pc = self.pc.wrapping_add(2);
+        let wrap = |address: u16| address & (RAM_SIZE as u16 - 1);
+        let hi = self.memory.read(wrap(self.pc));
+        let lo = self.memory.read(wrap(self.pc.wrapping_add(1)));
+        self.pc = wrap(self.pc.wrapping_add(2));
         u16::from_be_bytes([hi, lo])
     }
 }

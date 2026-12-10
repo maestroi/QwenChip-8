@@ -53,7 +53,7 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   consumed. Command that must pass: `cargo build --workspace` exits 0; the CLS ROM run in the next
   increment is what proves it end to end.
 
-- [ ] [wire] chip8-cli headless + PPM — `chip8-cli/src/main.rs` flags `--frames N`,
+- [x] [wire] chip8-cli headless + PPM — `chip8-cli/src/main.rs` flags `--frames N`,
   `--screenshot out.ppm`, positional ROM path; `chip8-cli/src/headless.rs` runs N frames with a
   fixed instruction budget per frame and writes PPM P6. Command that must then pass:
   `printf '\x00\xe0' > /tmp/opencode/cls.ch8 && target/debug/chip8-cli --frames 60 --screenshot

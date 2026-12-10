@@ -87,3 +87,28 @@ Learnings / dead ends:
   the restore (grep the line) before trusting a later run. Cycles-per-instruction is a design
   constant (1), not a reference value; the 60 Hz timer accuracy that will consume it is Phase 2.
 - [qa] QA-PASS 2026-12-10 (increment: emulator slice 00E0/0000, commit 8f5f72f) | ./verify.sh -> "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0; target/debug/chip8-cli exists (ACCEPTANCE M1 met; M2-M9 honestly unclaimed, no CLI wiring yet). | cargo test -p chip8-core --test emulator -> "4 passed; 0 failed", matches .git/openloop-evidence/emulator.txt verbatim. | Mutation re-run by QA on /tmp/opencode copy (project untouched, git status clean): 00E0 arm -> no-op -> "FAILED. 2 passed; 2 failed" with panic "00E0 must clear pixel (3,4)" — the "proven able to fail" claim reproduced exactly. | Goal met at core level: step() on 00E0 clears set pixels and 0000+nop-then-CLS ordering tested; Result<Self, MemoryError> boundary change recorded in ARCHITECTURE.md. No frame/image claims, 4b N/A. No misquotes found.
+---
+[qwenchip-8] [wire] chip8-cli headless + PPM: --frames/--screenshot + headless.rs (tests/headless.rs)
+
+- TDD: `cargo test -p chip8-cli --test headless` first failed to compile (no `chip8_cli` lib
+  target / no headless module) — red; after implementing: `test result: ok. 3 passed; 0 failed`.
+  The CLS test then exposed a REAL core bug: `fetch` did not mask PC to 12 bits, so a ROM running
+  off its end made `Memory::read` panic ("index out of bounds: the len is 4096 but the index is
+  4096"). Added red core test `step_wraps_pc_at_ram_end` (chip8-core/tests/emulator.rs: FAILED on
+  the unmasked fetch), fixed `fetch` to wrap at RAM_SIZE, then `cargo test --workspace` all green
+  (3+1+5+9 passed). `./verify.sh` → "verify.sh: OK — build, tests, fmt and clippy all passed",
+  EXIT=0.
+- End-to-end (PLAN's command, real output): `printf '\x00\xe0' > /tmp/opencode/cls.ch8 &&
+  target/debug/chip8-cli --frames 60 --screenshot /tmp/opencode/cls.ppm /tmp/opencode/cls.ch8` →
+  "ran 60 frames of /tmp/opencode/cls.ch8 (2 bytes); screenshot written to /tmp/opencode/cls.ppm",
+  EXIT=0; file is 6157 bytes = 13-byte "P6\n64 32\n255\n" header + 6144 pixel bytes, all zero
+  (cmp against the documented all-black stream: identical). CHECKS.md bullet **cls-frame** added;
+  seen red on purpose: corrupting one pixel byte → cmp exit 1; P5 header → cmp exit 1. Evidence:
+  `.git/openloop-evidence/cls-frame.txt` + `cls-frame.ppm`.
+- Boundary change (ARCHITECTURE.md updated, reason there): chip8-cli now has a `lib` target
+  (`src/lib.rs` → `pub mod headless`) because TDD integration tests need the crate's public API —
+  a bin-only crate cannot be imported by `tests/`. argv/file I/O stays in `main.rs`.
+- Learnings/dead ends: `MemoryError` has no `Display` impl, so main.rs formats it with `{e:?}`.
+  The PC-wrap bug was invisible to the 00E0/0000 unit tests (few steps, PC never left RAM) — only
+  the 60-frame × 500-instruction frame budget exposed it; budget constants (INSTRUCTIONS_PER_FRAME
+  = 500, DEFAULT_FRAMES = 60) are design choices, documented as such in headless.rs.
