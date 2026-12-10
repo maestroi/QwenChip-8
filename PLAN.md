@@ -274,11 +274,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
-- [ ] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
+- [x] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
   each): record `roms/ref/5-quirks-result.ppm` from the ii-c-verified result-screen run
   (copy the /tmp result PPM into roms/ref/; the golden is git-ignored). One new file, no
   code change. Verify: a fresh scripted result-screen run of 5-quirks is byte-identical to
   the recorded golden (`cmp` exits 0); paste output into NOTES.md.
+  (Done: golden = the 5000-frame quirks-body.txt run, byte-identical to the ii-c-pre
+  result-screen run (510 lit px, 6 quirk-check rows, no FAIL text); fresh re-run cmp rc=0;
+  deliberate wrong input (no --input -> menu) cmp rc=1 at byte 209; CHECKS.md +=
+  golden-quirks-result; ./verify.sh OK. The quirks.png diff assertion stays ii-c's job —
+  M4 quirks not re-claimed on the golden alone.)
 - [ ] 2.12c-iii-b Strengthen M4 quirks, step 3b of 3: wire the result-screen pixel-match
   into `scripts/check-milestones.sh` (m4). One file. Verify: scripted result-screen run of
   5-quirks + `scripts/check-milestones.sh` M4 reports the result-screen golden match;
