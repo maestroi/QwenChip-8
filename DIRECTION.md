@@ -1,0 +1,3 @@
+**Focus:** wire the headless path end to end (WS1–WS5, then WS8 evidence) so `cargo build --workspace && cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8` exits 0 and `sh scripts/evidence.sh` prints OK — real outputs into NOTES.md.
+**Parked:** TUI (WS6), CI, UX walkthroughs, and corax+/flags/quirks conformance (Phase 4) stay behind the headless wiring and the playable MVP; run 2 burned ~17h on M4 quirks.
+**Watch:** fresh repo, no failing checks yet; the standing risks are pixel-count-only evidence and goldens recorded from our own output — use the upstream reference images (REFERENCES.md) and ratchet the match.

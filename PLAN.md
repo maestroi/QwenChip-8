@@ -15,6 +15,16 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
+## Top priority — wire the real ROM end to end (lead ruling, 2026-12-10)
+
+- [ ] [wire] Wire the headless path end to end BEFORE any other increment (no code exists
+  yet, so no ROM can run at all): root `Cargo.toml` (WS1), `chip8-core/src/lib.rs`,
+  `machine.rs`, `cpu.rs` (WS2–WS4), `chip8-cli/src/main.rs` + `headless.rs` (WS5), then
+  `scripts/evidence.sh` + `evidence.min` (WS8). Then run
+  `cargo build --workspace && cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8`
+  and `sh scripts/evidence.sh`; paste both real outputs into NOTES.md. Until this passes,
+  TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
+
 ## Phase 0 — Devops near the start (so every later increment is measured)
 
 - [ ] [devops] CI + fresh clone + versioning: add `.github/workflows/ci.yml` (checkout →
@@ -50,19 +60,23 @@ even though the ROM does not fully render yet. One module per increment.
   `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
   Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
   roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
+- [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
+  so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
+  `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
+  fails when the measured number is worse than `evidence.min`. Metric: pixel-match against
+  the committed upstream reference `tests/refs/ibm-logo.png` (Timendus suite picture,
+  GPL-3.0, license note per GOAL.md) as soon as it exists; pixel count only as a labelled
+  stopgap until then (GOAL.md: a pixel/colour count alone is never proof). Create
+  `evidence.min` with the measured value. Verify: `sh scripts/evidence.sh && echo OK` prints
+  OK, and `./verify.sh` picks it up automatically (verify.sh already runs it when present);
+  paste real output.
+- [ ] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
+  `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
+  Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
 - [ ] [cli] WS6 TUI path: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
   unicode half-block lines (` `/`▄`/`▀`/`█`), raw terminal via `stty` subprocess (std-only,
   no crates), Esc exits cleanly and restores the terminal. Verify: run in a real terminal,
   the frame renders, Esc restores the prompt; paste the transcript.
-- [ ] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
-  `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
-  Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
-- [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work):
-  `scripts/evidence.sh` runs the WS5 command on `roms/1-chip8-logo.ch8`, writes
-  `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and fails when the measured number
-  (pixel count) is worse than `evidence.min`; create `evidence.min` with the measured
-  value. Verify: `sh scripts/evidence.sh && echo OK` prints OK, and `./verify.sh` picks it
-  up automatically (verify.sh already runs it when present); paste real output.
 - [ ] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
   terminal over SSH, presses Esc, and reports whether the terminal is restored and what was
   drawn; report pasted into NOTES.md.
@@ -92,6 +106,19 @@ criterion, prints PASS/FAIL.
 - [ ] [check] M7 check: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo OK` prints
   OK; then temporarily lower `evidence.min` and confirm the script FAILS (the ratchet is
   real), restore the value. Verify: run it; paste output.
+- [ ] [check] Strengthen the weak checks (lead 2026-12-10): m2 and the evidence ratchet as
+  planned gate on a pixel count only — a lit-but-wrong screen passes. Commit the upstream
+  reference screens (Timendus suite `pictures/` — ibm-logo, corax+, flags; GPL-3.0, licence
+  note per GOAL.md) as `tests/refs/*.png` and make m2/m3/m4 assert a pixel-match percentage
+  against them as a ratchet (mismatch may not grow; lower it as fixes land). m5/m6 keep the
+  alive-check but assert the documented screen regions. References come from upstream ONLY —
+  never record a golden from this project's own output (LESSONS.md). Verify:
+  `sh scripts/checks/m3.sh` prints a match percentage; paste output.
+- [ ] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
+  `.git/openloop-evidence/mN.ppm` (+ `mN.ref.ppm` when a reference exists, `mN.txt` for the
+  text report) per LESSONS.md; `scripts/evidence.sh` keeps GOAL.md's `frame.ppm` /
+  `evidence.txt` (GOAL.md outranks LESSONS.md). Verify: `sh scripts/checks/m2.sh` then
+  `ls "$(git rev-parse --git-dir)/openloop-evidence/"`; paste output.
 
 ## Phase 3 — MVP: real programs run; the user can actually play both games
 
