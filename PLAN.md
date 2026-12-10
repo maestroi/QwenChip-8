@@ -556,6 +556,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   shift_vf_reset untouched) -> "ok. 4 passed"; workspace 42 suites ok 0 FAILED; ./verify.sh OK;
   checker unchanged 4 parked FAILs; 4-flags golden byte-identical (default stays false, d-5
   flips it). d-4b left unticked for the lead to re-scope; CHECKS.md bullet stays d-4c's job.)
+- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
 - [ ] 2.12c-iii-d-4b Row 5 (shift) implementation: chip8-core/src/lib.rs ONLY, one cohesive edit —
   add `pub shift_vy_into_vx: bool` to the `Quirks` struct (~line 16) + `shift_vy_into_vx: false` in
   `Quirks::default()` (~line 30); in `Emulator::step()`'s 0x8 match, arms `6 =>` (~lines 190-196)
