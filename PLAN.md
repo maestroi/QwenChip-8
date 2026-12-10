@@ -369,7 +369,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   git-ignored, so the golden stays on disk untracked like the other goldens. CHECKS.md +=
   golden-keypad. check-milestones baseline unchanged: rc=1, same 4 parked FAILs — M5 still
   dies on its liveness defect before the golden arm, fixed by 3.2b-ii.)
-- [ ] 3.2b-ii M5 keypad checker: the checker's m5 asserts the final frame matches the
+- [x] 3.2b-ii M5 keypad checker: the checker's m5 asserts the final frame matches the
   3.2b-i golden AND liveness — but the liveness pair MUST become input-vs-no-input:
   today's M5 FAIL is m5's own defect, its input@2000-vs-input@500 pair is byte-identical
   (settled frames are static between press groups, NOTES 3.2a-ii) and can never pass as
@@ -377,6 +377,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   grid vs 328-px platform screen — the CHECKS.md keypad-liveness pair). One file
   (`scripts/check-milestones.sh`). Verify: `scripts/check-milestones.sh` M5 PASS with the
   golden match; paste output into NOTES.md.
+  (Done: m5() switched to input@5000-vs-no-input@5000 liveness + golden 6-keypad —
+  "PASS M5 keypad run ok, input differs from no-input; golden PASS (match 100%)";
+  checker rc=1 with exactly the 3 parked FAILs (M7x2, M8); seen FAILING the liveness arm
+  with a deliberately empty input script (pair identical); CHECKS.md milestones bullet
+  updated; ./verify.sh OK.)
 - [ ] 3.3 M6 beep fix: set the `sound` flag (chip8-core/src/lib.rs; the field exists but
   is never set today — FX18/FX15 must drive it), no audio. NOTE (contradiction resolved
   2026-12-10, lead): the per-frame dt/st decrement is ALREADY implemented and asserted

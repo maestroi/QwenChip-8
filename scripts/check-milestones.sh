@@ -91,17 +91,17 @@ m4() { # Timendus 3-corax+, 4-flags, 5-quirks: exit 0, non-blank, golden if pres
   rm -f "$out_res"
 }
 
-m5() { # Keypad: scripted input drives all 16 keys; frame must change (liveness)
+m5() { # Keypad: scripted input drives all 16 keys; input-vs-no-input liveness + golden
   local in=roms/inputs/keypad.txt out_a out_b
   [ -f "$in" ] || { fail M5 "no scripted input $in yet"; return; }
   [ -x "$BIN" ] || { fail M5 "$BIN missing"; return; }
   out_a=$(mktemp /tmp/chip8-M5a.XXXXXX.ppm); out_b=$(mktemp /tmp/chip8-M5b.XXXXXX.ppm)
-  run 6-keypad.ch8 2000 "$out_a" "$in" || { fail M5 "run with --input exited nonzero"; rm -f "$out_a" "$out_b"; return; }
+  run 6-keypad.ch8 5000 "$out_a" "$in" || { fail M5 "run with --input exited nonzero"; rm -f "$out_a" "$out_b"; return; }
   nonblank "$out_a" || { fail M5 "final frame blank"; rm -f "$out_a" "$out_b"; return; }
-  run 6-keypad.ch8 500 "$out_b" "$in" || { fail M5 "mid run exited nonzero"; rm -f "$out_a" "$out_b"; return; }
-  cmp -s "$out_a" "$out_b" && { fail M5 "frame never changed (no liveness)"; rm -f "$out_a" "$out_b"; return; }
+  run 6-keypad.ch8 5000 "$out_b" || { fail M5 "no-input run exited nonzero"; rm -f "$out_a" "$out_b"; return; }
+  cmp -s "$out_a" "$out_b" && { fail M5 "no liveness: input run identical to no-input run"; rm -f "$out_a" "$out_b"; return; }
   golden 6-keypad "$out_a" || { fail M5 "$GOLDEN_NOTE"; rm -f "$out_a" "$out_b"; return; }
-  pass M5 "keypad run ok, frames change; $GOLDEN_NOTE"
+  pass M5 "keypad run ok, input differs from no-input; $GOLDEN_NOTE"
   rm -f "$out_a" "$out_b"
 }
 
