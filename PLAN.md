@@ -415,13 +415,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   lib.rs -> "FAIL M6 beep_rom assertion failed" (4 milestone FAILs), restored (git diff
   empty) -> green, checker rc=1 with exactly the 3 parked FAILs; CHECKS.md milestones
   bullet updated; ./verify.sh OK.)
-- [ ] 3.4-i [ux] Tester: keypad ROM run with the input file completes — one CLI
+- [x] 3.4-i [ux] Tester: keypad ROM run with the input file completes — one CLI
   invocation, no code change: `target/debug/chip8-cli --frames 5000
   --screenshot /tmp/opencode/keypad-in.ppm --input roms/inputs/keypad.txt
   roms/6-keypad.ch8` (the run() pattern of scripts/check-milestones.sh, BIN at line 8;
   input file roms/inputs/keypad.txt exists). Confirm exit 0 and the PPM is non-blank
   (13-byte header + 6144 pixel bytes, nonblank() pattern). Paste the real outputs into
-  NOTES.md.
+  NOTES.md. (Done: rc=0 at 2000 and 5000 frames, 6157-byte PPM = 13-byte header + 6144
+  pixel bytes, 2 colours, 137 lit px, pixel region identical between the two runs (0
+  bytes differ), ASCII dump shows the 4x4 grid; evidence in .git/openloop-evidence/
+  ux-3.4-i/; NOTES.md 3.4-i block.)
 - [ ] 3.4-ii [ux] Tester: confirm the 4x4 grid advances per key press — make ONE tiny
   truncated input file `head -2 roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt`
   (the first press/release pair, key 1 at frames 20/70), run the CLI twice on
