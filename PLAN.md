@@ -284,10 +284,14 @@ records both the diagnosis and the working script. Split into i1/i2:
   deliberate wrong input (no --input -> menu) cmp rc=1 at byte 209; CHECKS.md +=
   golden-quirks-result; ./verify.sh OK. The quirks.png diff assertion stays ii-c's job —
   M4 quirks not re-claimed on the golden alone.)
-- [ ] 2.12c-iii-b Strengthen M4 quirks, step 3b of 3: wire the result-screen pixel-match
+- [x] 2.12c-iii-b Strengthen M4 quirks, step 3b of 3: wire the result-screen pixel-match
   into `scripts/check-milestones.sh` (m4). One file. Verify: scripted result-screen run of
   5-quirks + `scripts/check-milestones.sh` M4 reports the result-screen golden match;
-  paste output into NOTES.md.
+  paste output into NOTES.md. (Done: m4() now runs 5-quirks at SUITE_FRAMES with
+  `--input roms/inputs/quirks-body.txt` and goldens it against roms/ref/5-quirks-result.ppm
+  — "PASS M4 5-quirks result screen non-blank; golden PASS (match 100%)"; a deliberately
+  wrong body script (the never-sampled 1-frame pair) FAILs it at 67% < goldens.min=100;
+  CHECKS.md milestones bullet updated; ./verify.sh OK.)
 
 ## Phase 3 — keypad and beep (M5, M6)
 

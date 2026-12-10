@@ -79,6 +79,16 @@ m4() { # Timendus 3-corax+, 4-flags, 5-quirks: exit 0, non-blank, golden if pres
     pass M4 "$rom non-blank; $GOLDEN_NOTE"
     rm -f "$out"
   done
+  # 5-quirks test BODY: scripted long-hold input drives the ROM past the menu to the
+  # per-quirk check-line screen; golden roms/ref/5-quirks-result.ppm pins its pixels.
+  local in=roms/inputs/quirks-body.txt out_res
+  [ -f "$in" ] || { fail M4 "no scripted body input $in"; return; }
+  out_res=$(mktemp /tmp/chip8-M4-5-quirks-result.XXXXXX.ppm)
+  run 5-quirks.ch8 "${SUITE_FRAMES:-5000}" "$out_res" "$in" || { fail M4 "5-quirks result run exited nonzero"; rm -f "$out_res"; return; }
+  nonblank "$out_res" || { fail M4 "5-quirks result frame blank"; rm -f "$out_res"; return; }
+  golden 5-quirks-result "$out_res" || { fail M4 "5-quirks-result $GOLDEN_NOTE"; rm -f "$out_res"; return; }
+  pass M4 "5-quirks result screen non-blank; $GOLDEN_NOTE"
+  rm -f "$out_res"
 }
 
 m5() { # Keypad: scripted input drives all 16 keys; frame must change (liveness)

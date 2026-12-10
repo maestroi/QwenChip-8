@@ -1,6 +1,6 @@
 # CHECKS.md — ground-truth checks that run today (exit 0 = pass)
 
-- **milestones**: `scripts/check-milestones.sh` (weak spots: M6 PASS is exit-0 only until PLAN 3.3a lands an assertion; M5/M7/M8 currently FAIL — parked work, increments 3.2/4.x/5.x)
+- **milestones**: `scripts/check-milestones.sh` (M4 additionally runs 5-quirks with `--input roms/inputs/quirks-body.txt` and ratchets the result screen against `roms/ref/5-quirks-result.ppm` — a wrong/short body script leaves the menu and FAILs the match; seen rc-failing at 67% with the never-sampled `10 1 press`+`11 1 release` pair. weak spots: M6 PASS is exit-0 only until PLAN 3.3a lands an assertion; M5/M7/M8 currently FAIL — parked work, increments 3.2/4.x/5.x)
 - **cli-usage**: `cargo test --workspace` (chip8-cli/tests/cli.rs: --help exits 0 with usage, bare call fails)
 - **core-initial-state**: `cargo test -p chip8-core --test initial_state` (chip8-core/tests/initial_state.rs: Emulator::new() spec state — pc 0x200, zeroed regs/memory/display, VIP-behaviour Quirks defaults)
 - **load-rom**: `cargo test -p chip8-core --test load_rom` (chip8-core/tests/load_rom.rs: bytes copied at 0x200, pc=0x200 per CHIP-8 spec; >3584-byte ROM rejected with state untouched)
