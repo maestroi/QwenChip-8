@@ -462,14 +462,30 @@ records both the diagnosis and the working script. Split into i1/i2:
   ROM drew different marks on the same rows (quirk-behaviour difference); fix increment
   to identify which behaviour, next session. No fetch (quirks.png reused), no re-diff,
   NOTES.md + PLAN.md only; ./verify.sh OK.)
-- [ ] 3.4-ii [ux] Tester: confirm the 4x4 grid advances per key press — make ONE tiny
-  truncated input file `head -2 roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt`
-  (the first press/release pair, key 1 at frames 20/70), run the CLI twice on
-  roms/6-keypad.ch8 (once with `--input /tmp/opencode/keypad-first.txt`, once without)
-  writing /tmp/opencode/keypad-press.ppm and /tmp/opencode/keypad-nokey.ppm, then diff
-  the pixel bytes (paste/od pattern of golden() in scripts/check-milestones.sh) and
-  confirm the differing pixels sit in the keypad grid area. Paste both real diffs'
-  summaries into NOTES.md.
+- [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
+  the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
+  roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
+  1 at frames 20/70), then `target/debug/chip8-cli --frames 2000 --screenshot` on
+  roms/6-keypad.ch8 three ways: with `--input /tmp/opencode/keypad-first.txt` ->
+  /tmp/opencode/keypad-press.ppm, without --input -> /tmp/opencode/keypad-nokey.ppm, and
+  with a deliberately wrong key script -> /tmp/opencode/keypad-wrong.ppm; record rc, PPM
+  byte size, lit-px count (R>200), and the lit-px series at the settled frame counts
+  actually measured (the failed run measured 83/201/328/120/137 — report your own real
+  numbers). Raw numbers only, no claims; /tmp/opencode scratch files only.
+- [ ] 3.4-ii-b [ux] Tester pixel diff, raw results only: diff keypad-press.ppm vs
+  keypad-nokey.ppm pixel bytes (reuse the cmp/od pattern of golden() in
+  scripts/check-milestones.sh — grep it, don't read the whole file), list the
+  differing-pixel row range and confirm it sits inside the 4x4 grid area (failed run:
+  y[2,30], 2 colours, 137 lit grid vs 328 lit wait); cmp keypad-wrong.ppm vs
+  keypad-nokey.ppm (failed run: byte-identical) and cmp the settled press PPM vs the
+  roms/ref/6-keypad.ppm golden (failed run: identical). Scratch files only.
+- [ ] 3.4-ii-c [ux] Tester record: write the 3.4-ii entry in NOTES.md from ii-a/ii-b's
+  real numbers ONLY — grid advances per key press (the measured lit-px series), where the
+  diff sits, wrong-key run == no-input run, settled screen == golden. Do NOT include the
+  two sentences NOTES.md's failure note flags as overstated ("stability range 150..5000";
+  "15 of 16 isolated flashes, first press is the transition"); if a stability fact is
+  wanted, cite the already-recorded 3.2a-ii settled-frame identity (grep NOTES-archive.md)
+  instead of a new range. One touched file: NOTES.md.
 - [ ] 3.4-iii [ux] Tester: beep ROM run completes — one CLI invocation:
   `target/debug/chip8-cli --frames 600 roms/7-beep.ch8`, confirm exit 0 (same run as
   m6() in scripts/check-milestones.sh); report both real outputs in NOTES.md.
