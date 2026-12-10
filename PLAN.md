@@ -132,10 +132,15 @@ until then verify with the direct headless commands plus a pixel-match against
   golden `machine.rs::rom_is_loaded_at_documented_base` (asserted all-below-0x200 blank —
   pre-font state) to exclude the font range; see NOTES.md. verify.sh PASS, logo 520 lit px
   unchanged.)
-- [ ] [core] A5b font drawable: add one integration test to `chip8-core/tests/a5.rs` that
+- [x] [core] A5b font drawable: add one integration test to `chip8-core/tests/a5.rs` that
   runs `A050` (ANNN → I=0x050) + `D005` (DXYN x=0 y=0 n=5) on a fresh `Machine` and
   asserts the drawn pixels equal glyph '0' (F0 90 90 90 F0) — proving the A5a font is
   usable for text. Verify: `cargo test -q -p chip8-core --test a5` green, `./verify.sh` PASS.
+  (Done 2026-12-10: test-only increment, no source change — `font_glyph_zero_draws_at_origin_matches_reference`
+  proves existing A5a+A4a behaviour; green "ok. 4 passed; 0 failed" immediately, red
+  re-proven on deliberately corrupted glyph '0' byte in machine.rs — "FAILED ... pixel
+  (x=0, y=4) must match glyph '0' byte 0xF0, left: false right: true", restored via git
+  checkout. verify.sh PASS, ratchet 87.74% unchanged. See NOTES.md.)
 - [ ] [core] A6a bitwise logic: `8XY1`, `8XY2`, `8XY3` in `cpu.rs`. Verify: unit tests per opcode.
 - [ ] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
   Verify: unit tests per opcode.
