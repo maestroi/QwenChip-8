@@ -587,7 +587,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   (Done: rc=0, 6157-byte PPM at /tmp/opencode/d5a-iii.ppm, 1542 non-black bytes =
   514 lit px — non-blank, matches LESSONS's recorded body-run count; outputs pasted in
   NOTES.md; zero source edits, no comparison made; ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5a-i-2 Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
+- [x] 2.12c-iii-d-5a-i-2 Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
   dt/frames model — compare ONLY the row-3 ("disp") region of the d-5a-i-1 screenshot
   (/tmp/opencode/d5a-iii.ppm) against roms/ref/quirks.png (row-scoped byte cmp via a small
   /tmp/opencode script, never a full-file read), and record in NOTES.md the exact dt/frames-
@@ -596,6 +596,9 @@ records both the diagnosis and the working script. Split into i1/i2:
   depends on our dt/frames-per-second" — grep only that line, do NOT re-derive it. The extra
   row-4 content (x50-57) is ALREADY recorded as the d-3 finding — do NOT re-investigate it.
   This is the input d-5b (`run_frame` model) needs.
+  (Done: row-3 compare + instrumented scratch run recorded in NOTES.md — ours v2=7/v3=0 -> OFF vs
+  ref ON (14 px row diff); d-5b requirement: 30 <= ticks-per-iteration < 36 with 1 tick/frame;
+  zero source edits, git status clean before NOTES/PLAN; ./verify.sh OK.)
 - [ ] 2.12c-iii-d-5a-ii Investigate (NOTES.md only, zero source edits): the remaining-flip list —
   grep ONLY `impl Default for Quirks` in chip8-core/src/lib.rs (one ~12-line function, never
   read the whole file) and combine it with the quirk signatures already in NOTES.md (d-4a: the
