@@ -520,10 +520,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   goldens byte-identical (cmp SAME); body run row-2 y6-9 == ref narrow ON exactly, sampled
   diff 56 (row 1 back to OFF — logical_vf_reset default stays OFF per d-1); golden stale by
   design (504 vs 510 lit px, m4 FAILs at 99% until iii-d-5); ./verify.sh OK.)
-- [ ] 2.12c-iii-d-3 Row 4 (clip): flip `wrap` default to OFF in `Quirks::default` + one red-first
+- [x] 2.12c-iii-d-3 Row 4 (clip): flip `wrap` default to OFF in `Quirks::default` + one red-first
   test asserting a clipped draw at the screen edge with the default config. NOTE: this flips the
   existing wrap default, so 1-chip8-logo/2-ibm-logo/3-corax+/4-flags goldens must be re-checked —
   if any of them changes, record it and re-scope (a per-ROM config, not a global default).
+  (Done: chip8-core/tests/draw_clip_default.rs red-first "0 passed; 2 failed" on wrap:true ->
+  `wrap: false` -> 2 passed; initial_state.rs pin updated; all 4 goldens re-checked byte-identical
+  (cmp SAME x4 — no re-scope); ./verify.sh OK; result golden stale 98% (514 vs 510 lit px).
+  FINDING: the flip changes ONLY row 4 (d2-vs-d3 dump): the mark becomes ref's narrow ON
+  (x42-47) but gains extra x50-57 content the ref lacks -> row-4 sampled diff 14->24, total
+  56->66 (row 4 WORSE); d-5 must resolve the extra content before re-recording.)
 - [ ] 2.12c-iii-d-4 Row 5 (shift): the real shift quirk — `8xy6`/`8xyE` shifting Vy into Vx
   (NOTES iii-c: our `shift_vf_reset` is the wrong dimension) as a NEW `Quirks` flag + a red-first
   test file; do not touch the existing shift_vf_reset semantics (4-flags pins it off).

@@ -38,3 +38,20 @@
   load-store-default bullet added (seen failing 2 failed pre-flip), golden-quirks-result bullet marked
   stale-by-design.
 - [qa] QA-PASS 2.12c-iii-d-2 (load_store_inc_i default ON): all claims re-verified independently. | ./verify.sh -> rc=0, "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace all suites ok (0 failed), --test load_store_default -> "2 passed; 0 failed" (tests assert default config advances I, no quirk pinning — would fail at 768 vs 770 pre-flip as claimed). | Body run rc=0; cmp 3-corax+/4-flags 5000-frame -> SAME (goldens untouched, as claimed); cmp 5-quirks-result golden -> DIFF with 504 vs 510 lit px (stale-by-design, as claimed); scripts/check-milestones.sh -> "4 milestone(s) FAIL" (M7x2 + M8 parked + M4 stale golden) matching NOTES; python3 /tmp/opencode/d2-diff.py -> "diff: 56" as claimed and row-2 mark y6-9 = "..###.##" / "..#.#.#.#" narrow ON exactly as claimed; lib.rs Quirks::default load_store_inc_i: true; CHECKS.md bullets updated; git status clean. | Goal met for real: the flip changes observed behaviour (result screen narrows, row-2 matches ref glyph); M4 quirks 0-diff NOT re-claimed, re-recording parked at iii-d-5 per PLAN. ACCEPTANCE.md: M1/M2/M3/M5/M6/M9 PASS by real output; M4/M7/M8 remain parked exactly as documented.
+
+## 2.12c-iii-d-3 — wrap default flipped to OFF (row 4 "clip"); result diff 56->66 (row 4 worse)
+- TDD: chip8-core/tests/draw_clip_default.rs first RED on old src — "test result: FAILED. 0 passed;
+  2 failed" (wrap:true drew wrapped pixels at cols 0,1 / row 0); after `wrap: false` in
+  Quirks::default -> "test result: ok. 2 passed; 0 failed". initial_state.rs pin `assert!(q.wrap)`
+  -> `assert!(!q.wrap)`; full `cargo test --workspace` 40 suites ok 0 failed; ./verify.sh -> "verify: OK".
+  (First red run had a bad assert of mine — row 31 is 0x10 = col 8 not 7 — fixed before counting
+  the red; the counted red failed on the clip asserts.)
+- Goldens re-checked per PLAN (flip touches 0xD only): 1-chip8-logo/2-ibm-logo (60f) and
+  3-corax+/4-flags (5000f) all `cmp -s roms/ref/*.ppm` -> SAME x4 — no re-scope needed.
+- Row-4 result run (d3-diff.py = d2-diff.py pattern): body run rc=0, 1542 non-blank bytes = 514 lit
+  px (golden 510 -> result golden now 98%, checker "4 milestone(s) FAIL" unchanged: M7x2+M8+M4 stale).
+  FINDING (one d2-vs-d3 dump): the flip changes ONLY y16-19 — the row-4 mark becomes ref's narrow
+  ON (x42-47 `###.##`, matching ref) but gains extra content x50-57 (`..##..###` y16 etc.) that ref
+  lacks; per-row sampled diff row4 14->24, total 56->66. So wrap-OFF moves the mark the right way
+  but the ROM leaves/prints extra content on row 4 that d-5 must explain before re-recording
+  (candidate: the clip test's own sprite/cleanup differs when pixels clip vs wrap).

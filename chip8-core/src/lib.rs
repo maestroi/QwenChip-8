@@ -26,7 +26,7 @@ pub struct Quirks {
 impl Default for Quirks {
     fn default() -> Self {
         Self {
-            wrap: true,
+            wrap: false,
             shift_vf_reset: false,
             load_store_inc_i: true,
             jump_offset: false,

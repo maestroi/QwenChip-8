@@ -29,7 +29,8 @@ fn quirks_defaults_are_original_vip_behaviour() {
     // COSMAC VIP base behaviour, plus the 5-quirks result screen's "mem" row
     // (PLAN 2.12c-iii-d-2): load/store advances I by default (SCHIP).
     assert_eq!(q, Quirks::default());
-    assert!(q.wrap);
+    // Timendus suite defaults (PLAN 2.12c-iii-d-3): draws clip at edges.
+    assert!(!q.wrap);
     assert!(!q.shift_vf_reset);
     assert!(q.load_store_inc_i);
     assert!(!q.jump_offset);
