@@ -285,3 +285,113 @@
   module doc; `cargo test -q -p chip8-core --test a9b` → "6 passed; 0 failed",
   `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet".
   No new CHECKS.md bullet (comment-only change; the scan is not a committed script).)
+
+## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
+
+- [x] [core] A9c (1/3) load/store `FX55`: add the `op & 0x00FF == 0x55` arm to the
+  decode in `chip8-core/src/cpu.rs` — ONE edit, patterned on the existing FX33 arm
+  (checked_add + get_mut): store V0..=VX into memory I..I+X, then `i = i + x + 1`
+  (the documented increment default: VIP behaviour; `load_store_inc` flag wiring is
+  left to 3/3). Write `chip8-core/tests/a9c.rs` FIRST in the same increment (pattern:
+  a9b.rs — `Machine::new(rom, Quirks::default())`, `run_cycles`, assert via
+  `m.memory()`/`m.i()`/`m.v()`), red on the parent, green after the arm;
+  `cargo test -q -p chip8-core --test a9c` and `./verify.sh` must exit 0.
+  (Split from the failed single A9c increment — attempt 1 timed out on context, not a
+  missing prerequisite; all semantics and ROM evidence are already in NOTES.md, so no
+  investigation increment is needed.)
+  (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9c.rs`, 4 tests; red→green;
+  `cargo test -q -p chip8-core --test a9c` → "4 passed; 0 failed"; `./verify.sh` exit 0.)
+- [x] [core] A9c (2/3) load/store `FX65`: add the `op & 0x00FF == 0x65` arm to the
+  decode in `chip8-core/src/cpu.rs` — ONE edit: load memory I..I+X+1 into V0..=VX,
+  then `i = i + x + 1` (same increment default; no quirk branch yet). Extend
+  `chip8-core/tests/a9c.rs` with FX65 tests: load-back, an FX55→FX65 round-trip, and
+  an FX33→FX65 read-back mirroring the corax+ `F633`/`F265` digit pattern verified in
+  A9b; red→green within this increment, `./verify.sh` exit 0.
+  (Done 2026-12-10: arm in cpu.rs + 4 new FX65 tests in `chip8-core/tests/a9c.rs`
+  (8 total); red "FAILED. 5 passed; 3 failed" (sentinels left in place), green
+  "ok. 8 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%; all 9
+  ROMs exit 0; corax+ 60 frames extra 5→0. See NOTES.md.)
+- [x] [core] A9c (3/3) `load_store_inc` quirk: in the two new cpu.rs arms, branch on
+  `quirks.load_store_inc` so flag-ON leaves I unchanged instead of incrementing
+  (quirks.rs doc grammar: "leave I unchanged instead of incrementing it"; default
+  stays increment) — one edit in the decode; add quirk-on tests to
+  `chip8-core/tests/a9c.rs` asserting I is unchanged after FX55 and FX65, red→green
+  within this increment, `./verify.sh` exit 0. Per A9b NOTES, corax+ sites
+  0x434/0x44A become reachable through `F265` here — do not chase 5-quirks.
+   (Done 2026-12-10: both cpu.rs arms now guard the increment with
+   `if !self.quirks().load_store_inc`; 3 new quirk tests in a9c.rs (11 total),
+   red "FAILED. 9 passed; 2 failed" (I 1025 vs 1024) → green
+   "ok. 11 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%;
+   all 9 ROMs exit 0. See NOTES.md.)
+- [x] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
+  and its documented text line (fix whatever A1–A9 missed). Observed 2026-12-10: logo
+  glyphs render (ours 230 / ref 349, overlap 230, extra 0) but the text line is missing
+  (119 ref px, rows 9–21) — likely FX29 (A9a). Verify:
+  `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/m3.ppm roms/2-ibm-logo.ch8`
+  + binarized overlap compare vs `tests/refs/ibm-logo.png` (missed→0, extra stays 0);
+  direct command until `scripts/checks/m3.sh` exists (Group A note).
+  (Done 2026-12-10: NOTHING was missed by A1–A9 — the logo already renders EXACTLY.
+  The "missing text line / 119 missed px" was a measurement artifact: `convert -resize
+  64x32!` interpolates, smearing the crisp 12x reference (verified: every 12x12 block
+  uniform, 2 colours, 33120 bright px / 144 = 230 true lit px) into 349 "on" px. Fixed
+  `scripts/evidence.sh` to reduce with `-filter point`; the A10a compare now reports
+  ours 230 / ref 230, overlap 230, extra 0, missed 0 — an exact match, and the upstream
+  README documents no text line for this ROM (only 00E0/6XNN/ANNN/7XNN/DXYN + 1NNN).
+  `./verify.sh` exit 0, ratchet now measures 93.55% (was 87.74% on the interpolated
+  reference). See NOTES.md.)
+- [x] [check] Wire the m3 ground-truth check that already passes (split from the wiring
+  increment, lead 2026-12-10, fifth pass — the loop's m3 check fails only because this
+  script does not exist, while the compare underneath passes today): create
+  `scripts/checks/m3.sh` — headless 10 frames of `roms/2-ibm-logo.ch8` vs
+  `tests/refs/ibm-logo.png` reduced with `-filter point -resize 64x32!`, luminance>=128
+  binarized; assert overlap==230, extra==0, missed==0; write
+  `.git/openloop-evidence/m3.ppm` + `m3.txt`. Reference is upstream-only — never capture
+  a golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m3.sh && echo OK`
+  — exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `scripts/checks/m3.sh` created; `sh scripts/checks/m3.sh && echo OK` →
+  "OK: m3 exact match — overlap 230, extra 0, missed 0 (ours 230 / ref 230)" exit 0;
+  fail-proof with `tests/refs/corax+.png` → exit 1. See NOTES.md.)
+- [x] [check] Wire the m4 ground-truth check that already passes (split from the wiring
+  increment — same rule: the corax+ compare passes today, the script is missing): create
+  `scripts/checks/m4.sh` — headless 60 frames of `roms/3-corax+.ch8` vs
+  `tests/refs/corax+.png`, same point-sampled reduction; assert overlap==563, extra==0,
+  missed==0; `m4.ppm` + `m4.txt`. The flags half of M4 stays out until
+  `tests/refs/flags.png` is committed below. Reference is upstream-only — never capture a
+  golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m4.sh && echo OK` —
+  exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `scripts/checks/m4.sh` created (m3.sh pattern, FRAMES=60,
+  WANT_OVERLAP=563); `sh scripts/checks/m4.sh && echo OK` → "OK: m4 corax+ exact
+  match — overlap 563, extra 0, missed 0 (ours 563 / ref 563)" + "OK", exit 0;
+  fail-proof `sh scripts/checks/m4.sh tests/refs/ibm-logo.png` → exit 1 "FAIL:
+  overlap 70 (want 563), extra 493 (want 0), missed 160 (want 0)"; re-ran correct
+  check so evidence holds the passing state. `./verify.sh` exit 0. See NOTES.md.)
+- [x] [check] Raise the evidence ratchet to the measured value (split from the wiring
+  increment — one line, ratchet up only): raise `evidence.min` 87.74 → 93.55, the value
+  A10a measured (`sh scripts/evidence.sh` reports 93.55% and compares the rounded
+  percent, so the new floor holds). Verify: `sh scripts/evidence.sh && echo OK` prints OK
+  at the raised floor and `./verify.sh` exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `evidence.min` 87.74 → 93.55; `sh scripts/evidence.sh && echo OK` →
+  "OK: pixel-match 93.55% >= evidence.min 93.55%" + "OK" exit 0; fail-proof wrong
+  reference `tests/refs/corax+.png` → "FAIL: pixel-match 71.04% < evidence.min 93.55%"
+  exit 1, then correct check re-run; `./verify.sh` exit 0. See NOTES.md.)
+- [x] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
+  OK` prints OK; then temporarily lower `evidence.min` and confirm the script FAILS (the
+  ratchet is real), restore the value. Verify: `sh scripts/checks/m7.sh`; paste output.
+  (Done 2026-12-10: `scripts/checks/m7.sh` created. Direction note: evidence.sh fails when
+  pixel-match < min, so the fail proof RAISES the floor to 99.99, not lowers it.
+  `sh scripts/checks/m7.sh && echo OK` → "OK: pixel-match 93.55% >= evidence.min 93.55%" +
+  "OK" + "OK: m7 — ratchet holds at 93.55 and fails when the floor is raised past the
+  measured value", exit 0; built-in fail proof produced "FAIL: pixel-match 93.55% <
+  evidence.min 99.99%", floor restored to 93.55 (verified `cat evidence.min`); `./verify.sh`
+  exit 0. See NOTES.md.)
+- [x] [check] Commit the upstream 1-chip8-logo reference (split from the M2 check item —
+  reference commits are their own increments, same upstream-only rule as the
+  ibm-logo/corax+ refs): download verbatim from the Timendus suite (GPL-3.0, licence
+  note per `tests/refs/README.md` — check the suite README/pictures listing for the
+  exact file); if upstream has no such picture, record that finding in NOTES.md and the
+  next increment uses its fallback. Verify: `ls tests/refs/`; paste output.
+  (Done 2026-12-10: upstream picture is `pictures/chip-8-logo.png` (suite README links it
+  for 1-chip8-logo.ch8); downloaded verbatim as `tests/refs/chip-8-logo.png` (sha256
+  50ada4a8…d1f18d, 768x384 = 12x scale), README entry added. Sanity compare: our frame 10
+  point-sampled vs it = AE 0 — EXACT match, so m2.sh gets a real pixel-match ratchet, no
+  lit-px-floor fallback needed. `ls tests/refs/` output in NOTES.md.)
