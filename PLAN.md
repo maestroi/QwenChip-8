@@ -220,7 +220,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   with exactly `10 1 press` + `11 1 release`; run rc=0, no "invalid input", 6157-byte
   PPM; at 300 frames the screen is byte-identical to the menu golden — noted for
   ii-b-2/b3, screen ID is ii-b-2's job. ./verify.sh OK.)
-- [ ] 2.12c-ii-b2 Strengthen M4 quirks, step 2b-2 of 3: one body run + screen
+- [x] 2.12c-ii-b2 Strengthen M4 quirks, step 2b-2 of 3: one body run + screen
   identification. `cargo run -q --bin chip8-cli -- --frames 5000 --screenshot
   /tmp/opencode/quirks-body2.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`
   (5000 frames like the ii-a/2.12a/b runs; i1/i2 used only 300), ASCII-dump the final
@@ -230,7 +230,12 @@ records both the diagnosis and the working script. Split into i1/i2:
   probe NOTES 2.12b; ii-a's 312-px menu-exit run). If the screen is the result screen
   (per-quirk OK lines, no FAIL text in the dump), record that identification and stop —
   2.12c-ii-c asserts it against the suite's quirks.png; never re-claim M4 quirks on the
-  menu golden alone.
+  menu golden alone. (Done: 5000-frame run rc=0; screen = platform menu, byte-identical
+  to the golden (cmp), 316 lit px, no OK lines — NOTES ii-b2. Root cause: the 1-frame
+  press window (f10/f11) is never sampled by the menu loop (a long-hold diagnostic run
+  leaves the menu and hangs on the splash grid), and the body cannot reach the result
+  screen anyway — dt/st never decrement (3.3's job). ii-b3's key-append premise is moot;
+  re-scope it behind 3.3.)
 - [ ] 2.12c-ii-b3 Strengthen M4 quirks, step 2b-3 of 3 (only if ii-b-2 recorded a
   non-result screen): append exactly ONE press/release pair to `roms/inputs/quirks-body.txt`,
   chosen from ii-b-2's recorded band layout (release frame >= press frame + 1 per the 3.1b
