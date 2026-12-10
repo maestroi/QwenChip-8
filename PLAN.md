@@ -415,8 +415,24 @@ records both the diagnosis and the working script. Split into i1/i2:
   lib.rs -> "FAIL M6 beep_rom assertion failed" (4 milestone FAILs), restored (git diff
   empty) -> green, checker rc=1 with exactly the 3 parked FAILs; CHECKS.md milestones
   bullet updated; ./verify.sh OK.)
-- [ ] 3.4 [ux] Tester runs the keypad ROM with the input file and the beep ROM, confirms
-  the 4x4 grid advances per key press and the run completes, reports in NOTES.md.
+- [ ] 3.4-i [ux] Tester: keypad ROM run with the input file completes — one CLI
+  invocation, no code change: `target/debug/chip8-cli --frames 5000
+  --screenshot /tmp/opencode/keypad-in.ppm --input roms/inputs/keypad.txt
+  roms/6-keypad.ch8` (the run() pattern of scripts/check-milestones.sh, BIN at line 8;
+  input file roms/inputs/keypad.txt exists). Confirm exit 0 and the PPM is non-blank
+  (13-byte header + 6144 pixel bytes, nonblank() pattern). Paste the real outputs into
+  NOTES.md.
+- [ ] 3.4-ii [ux] Tester: confirm the 4x4 grid advances per key press — make ONE tiny
+  truncated input file `head -2 roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt`
+  (the first press/release pair, key 1 at frames 20/70), run the CLI twice on
+  roms/6-keypad.ch8 (once with `--input /tmp/opencode/keypad-first.txt`, once without)
+  writing /tmp/opencode/keypad-press.ppm and /tmp/opencode/keypad-nokey.ppm, then diff
+  the pixel bytes (paste/od pattern of golden() in scripts/check-milestones.sh) and
+  confirm the differing pixels sit in the keypad grid area. Paste both real diffs'
+  summaries into NOTES.md.
+- [ ] 3.4-iii [ux] Tester: beep ROM run completes — one CLI invocation:
+  `target/debug/chip8-cli --frames 600 roms/7-beep.ch8`, confirm exit 0 (same run as
+  m6() in scripts/check-milestones.sh); report both real outputs in NOTES.md.
 
 ## Phase 4 — real game (M7)
 
