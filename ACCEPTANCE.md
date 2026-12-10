@@ -2,12 +2,15 @@
 
 Goal: Rust CHIP-8 emulator (chip8-core + chip8-cli) passing Timendus test ROMs, running games
 headlessly, playable in a terminal. Repo is built: cargo workspace chip8-core + chip8-cli,
-headless runner wired; M1-M6/M9 green (M5 via 3.2b-ii input-vs-no-input liveness + golden;
+headless runner wired; M1-M3/M5/M6/M9 green (M5 via 3.2b-ii input-vs-no-input liveness + golden;
 M6 strengthened in 3.3/3.3a — m6 now requires the real-ROM beep_rom st+sound assertion),
-M4 quirks NOT fully met (result-screen golden differs from the suite's documented quirks.png
-by 70/656 sampled px; diagnosis = PLAN 2.12c-ii-c-s2), M7/M8 pending (no input files / no TUI)
-[2026-12-10 lead re-check: evidence 1560>=1560 rc=0; check-milestones M1/M2/M3/M4(x4, goldens
-100%)/M5/M6/M9 PASS, exactly M7x2/M8 FAIL — parked 4.x/5.x work].
+M4 NOT fully met: the 5-quirks result screen differs from the suite's quirks.png by 24/656
+sampled px (rows y16-19 only, extra content x50-57; rows 1/2/3/5/6 == ref after the d-5c
+flips; diagnosis = PLAN 2.12c-iii-d-5d-i-1) and the 4-flags golden is stale at 99% since the
+d-5c shift_vy_into_vx flip (verification vs the suite's flags screen = PLAN re-verify 2.12a);
+M7/M8 pending (no input files / no TUI) [2026-12-10 lead re-check: evidence 1560>=1560 rc=0;
+check-milestones "5 milestone(s) FAIL" = M4 4-flags 99% + M4 5-quirks-result 96% + M7x2 + M8;
+M1/M2/M3/M4-corax/M4-quirks-menu/M5/M6/M9 PASS].
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].
@@ -44,8 +47,11 @@ M9: scripts/evidence.sh writes frame.ppm + evidence.txt under .git/openloop-evid
 - roms/LICENSES.md records sources and licences [known]. Upstream: github.com/Timendus/
   chip8-test-suite (documented pass screens), github.com/JohnEarnest/chip8Archive (CC0 games) [known].
 - Goldens recorded in roms/ref/ for 1-chip8-logo, 2-ibm-logo, 3-corax+, 4-flags, 5-quirks and
-  5-quirks-result (all byte-match fresh runs); the 5-quirks-result golden is SELF-CONSISTENT
-  only (our frame vs our own recording) — it differs from the suite's documented quirks.png by
-  70/656 sampled px, bg (153,102,1)=#996601, so M4 quirks is not met; diagnosis = PLAN
-  2.12c-ii-c-s2; game goldens pending 4.x [known: ls roms/ref/ + cmp + NOTES 2.12c-ii-c-s1a].
+  5-quirks-result; logo/ibm/corax+/quirks-menu byte-match fresh runs (2026-12-10), but 4-flags
+  (99%) and 5-quirks-result (96%) are stale after the d-5c quirk flips. Both result goldens are
+  SELF-CONSISTENT only (our frame vs our own recording): the 5-quirks-result frame differs from
+  the suite's documented quirks.png by 24/656 sampled px (rows y16-19, extra content x50-57;
+  bg (153,102,1)=#996601), so M4 quirks is not met — fix chain = PLAN 2.12c-iii-d-5d-i-1/i-2
+  + re-verify 2.12a (flags vs the suite's flags screen); game goldens pending 4.x
+  [known: 2026-12-10 lead runs + NOTES d-5c].
 - Discrepancy: GOAL says roms/ is git-ignored, but .gitignore has no roms entry [known].
