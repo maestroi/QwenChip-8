@@ -183,10 +183,21 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   overlap 520, extra 0, missed 0 (ours 520 / ref 520)". Fail-proof with
   `tests/refs/corax+.png`: "FAIL: overlap 147 (want 520), extra 373 (want 0),
   missed 416 (want 0)" exit 1. Output in NOTES.md.)
-- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (the logo — the
-  upstream ROM has NO text line, A10a proved this from the reference's own pixels) in a
-  terminal or viewer and confirms it matches the upstream-documented output; report pasted
-  into NOTES.md.
+- [ ] [ux] UX after Group A (1/2) — split from the failed UX increment (NOTES.md records the
+  cause: the session blew its context cap, the increment was too big for one session — NOT a
+  missing prerequisite, so no prerequisite items): generate the screenshot with
+  `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/ibm-logo.ppm
+  roms/2-ibm-logo.ch8` (assert exit 0 + P3 magic), convert it with `convert` to a small PNG
+  (64x32), open that small image with the read tool, and confirm the IBM logo blocks are
+  visibly drawn and there is NO text line (A10a: the upstream ROM has no text line — its own
+  reference pixels prove it); paste the real command output and the reading into NOTES.md.
+  No source change; `./verify.sh` must exit 0.
+- [ ] [ux] UX after Group A (2/2) — compare the screenshot reading with the upstream reference:
+  reduce `tests/refs/ibm-logo.png` with `convert -filter point -resize 64x32!` to a small PNG
+  (never read the 768x384 original — keep context small), open it with the read tool, and
+  confirm the logo blocks match the 1/2 screenshot shape-for-shape; paste the final UX report
+  (what was seen, that it matches the upstream-documented output, no text line) into NOTES.md.
+  No source change; `./verify.sh` must exit 0.
 
 - [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
