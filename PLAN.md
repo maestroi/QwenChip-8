@@ -443,7 +443,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   identical x1-41, diffs only the right mark glyph (y1 ours-only x48,50,51,52; y2 x48/x50;
   y3 ref-only x48,59, ours-only x47,50,51; y4 ref-only x48, ours-only x50,61); mark-glyph
   pattern swapped between row groups; NOTES.md + PLAN.md only, no fetch, no re-diff.)
-- [ ] 2.12c-ii-c-s2b Diagnose band 2 + root cause of the 70-px diff (ASCII dump + one
+- [x] 2.12c-ii-c-s2b Diagnose band 2 + root cause of the 70-px diff (ASCII dump + one
   sentence; NOTES.md only, no source edit; no re-diff per NOTES 2.12c-ii-c-s1a; M4
   quirks stays unmet; the fix increment is planned next session from this record, ahead
   of 4.x/5.x). Steps, one touched file (NOTES.md): reuse /tmp/opencode/quirks.png and
@@ -452,6 +452,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   write ONE root-cause sentence in NOTES.md: which characters/rows differ in both bands
   and whether the cause is our font glyph bytes vs draw offset vs sampling artifact.
   Paste the band-2 dump and the root-cause sentence into NOTES.md.
+  (Done: /tmp/opencode/s2b-band2.py + s2b-locate.py capped dumps pasted in NOTES.md —
+  band 2 text 10/12/12/11 = 45 px = mirror of band 1 (ref's last row vs ours' first,
+  different strings, not a character error); all 70 px localized to the mark glyphs
+  (x42-62) of rows 1-5, 14 px/row, text cols x1-41 zero diff, row 6 identical; the two
+  ROM-drawn mark sprites are swapped between the first four rows and the fifth row,
+  each mark identical in both screens (tail-only diff = the band window px). Root-cause
+  sentence: neither font glyph bytes nor draw offset nor sampling artifact — the same
+  ROM drew different marks on the same rows (quirk-behaviour difference); fix increment
+  to identify which behaviour, next session. No fetch (quirks.png reused), no re-diff,
+  NOTES.md + PLAN.md only; ./verify.sh OK.)
 - [ ] 3.4-ii [ux] Tester: confirm the 4x4 grid advances per key press — make ONE tiny
   truncated input file `head -2 roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt`
   (the first press/release pair, key 1 at frames 20/70), run the CLI twice on
