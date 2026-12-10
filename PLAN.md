@@ -578,6 +578,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0)
+- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
 - [ ] 2.12c-iii-d-5a-i Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
   dt/frames model — run the body ROM once (`target/debug/chip8-cli --frames 5000 --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm`),
