@@ -114,7 +114,16 @@ until then verify with the direct headless commands plus a pixel-match against
   6 failed" (left: 12 = untouched nop), green "ok. 7 passed; 0 failed"; workspace 18 suites
   ok; verify.sh PASS, ratchet 87.74% unchanged (no ROM trace uses 8XY4/5/7 yet). No stale
   golden referenced these opcodes (grep clean). See NOTES.md.)
-- [ ] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests.
+- [x] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests. (Done 2026-12-10:
+  new arm in `chip8-core/src/cpu.rs` guarded `matches!(op & 0x000F, 6 | 0xE)` — Vx >>= 1 /
+  <<= 1, VF = the bit shifted out (LSB/MSB captured before the shift, flag written last so
+  it wins when x==F); Y ignored — modern CHIP-48/SUPER-CHIP default per the Timendus guide
+  in the loop cache; the VIP VX:=VY-then-shift variant is the `shift` quirk, left for D1.
+  New `chip8-core/tests/a6c.rs` 7 tests written FIRST: red on old code "FAILED. 1 passed;
+  6 failed" (the 1 passing = PC-advance, nops advance PC too), green "ok. 7 passed; 0
+  failed"; workspace 19 suites ok, 0 failed; `./verify.sh` exit 0 → "== PASS: format,
+  build, tests, clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
+  (ratchet unchanged). No stale golden referenced 8XY6/8XYE (grep clean). See NOTES.md.)
 - [ ] [core] A6d random: `CXNN`. Verify: unit test.
 - [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
   sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,

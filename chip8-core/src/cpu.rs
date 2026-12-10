@@ -3,7 +3,8 @@
 //! group `6XNN` (Vx=NN), `7XNN` (Vx+=NN, carry unchanged), `8XY0` (Vx=Vy) and
 //! `ANNN` (I=NNN), the A6a bitwise logic `8XY1`/`8XY2`/`8XY3` (Vx = Vx OR/AND/XOR
 //! Vy) and the A6b arithmetic `8XY4`/`8XY5`/`8XY7` (add/subtract with VF
-//! carry/borrow flags), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! carry/borrow flags), the A6c shifts `8XY6`/`8XYE` (Vx >>= 1 / <<= 1,
+//! VF = bit shifted out, Y ignored — modern default), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
@@ -98,7 +99,7 @@ impl Machine {
                 let x = ((op >> 8) & 0xF) as usize;
                 self.v[x] = self.v[x].wrapping_add(op as u8);
             }
-            // 8XY0: Vx = Vy. Guard keeps 8XY6/8XYC..8XYE nops until A6c.
+            // 8XY0: Vx = Vy. Guard keeps 8XYC (unimplemented) a nop.
             0x8000..=0x8FFF if op & 0x000F == 0 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 let y = ((op >> 4) & 0xF) as usize;
@@ -141,6 +142,28 @@ impl Machine {
                         self.v[0xF] = (vy >= vx) as u8;
                     }
                 }
+            }
+            // A6c shifts: 8XY6 = Vx >>= 1, 8XYE = Vx <<= 1; VF is set to
+            // the bit shifted out (LSB for the right shift, MSB for the
+            // left shift), written last so it wins when x == F. Documented
+            // default (Timendus guide, modern CHIP-48/SUPER-CHIP behaviour):
+            // Vx shifts in place, Y is ignored — the original COSMAC VIP
+            // VX := VY-then-shift variant is the `shift` quirk (wired in D1).
+            0x8000..=0x8FFF if matches!(op & 0x000F, 6 | 0xE) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let shifted_out = match op & 0x000F {
+                    0x6 => {
+                        let bit = self.v[x] & 0x01;
+                        self.v[x] >>= 1;
+                        bit
+                    }
+                    _ => {
+                        let bit = self.v[x] >> 7;
+                        self.v[x] <<= 1;
+                        bit
+                    }
+                };
+                self.v[0xF] = shifted_out;
             }
             // ANNN: I = NNN.
             0xA000..=0xAFFF => {
