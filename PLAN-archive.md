@@ -185,3 +185,103 @@
   tests, clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
   (ratchet unchanged). No stale golden outside the new a6d.rs (grep clean per the
   LESSONS scoping rule). No CHECKS.md bullet (unit tests only). See NOTES.md.)
+
+## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
+
+- [x] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
+  sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
+  `beep()` reflects FX18). (Done 2026-12-10: `delay_timer`/`sound_timer` fields + the
+  ARCHITECTURE-declared `beep()` accessor (`sound_timer > 0`, flag only) in
+  `chip8-core/src/machine.rs`; new `0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07|0x15|0x18)`
+  arm in `cpu.rs` (Timendus guide: FX07 reads delay into VX, FX15/FX18 store VX; no
+  instruction reads the sound timer). New `chip8-core/tests/a7a.rs` 7 tests written FIRST:
+  red on old code + state stub "FAILED. 2 passed; 5 failed" (e.g. "left: 0 right: 42",
+  beep "left: false right: true"; the 2 passing are guards), green "ok. 7 passed; 0 failed";
+  workspace 21 suites ok, 0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests,
+  clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%" (ratchet
+  unchanged; no committed ROM trace exercises the timers yet). No stale golden (grep clean).
+  See NOTES.md.)
+- [x] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
+  test (frames tick the delay timer down). (Done 2026-12-10: `tick()` in
+  `chip8-core/src/machine.rs` now does `delay_timer`/`sound_timer` =
+  `saturating_sub(1)` (clamp at 0, never wrap — Timendus guide in the loop cache);
+  `frame()` already calls `tick()` once, so one frame = one ~60 Hz decay step. New
+  `chip8-core/tests/a7b.rs` 5 tests written FIRST: red on old code "FAILED. 0 passed;
+  5 failed" (e.g. "decay must clamp at 0 ... left: 2 right: 0" — no decay), green "ok.
+  5 passed; 0 failed"; workspace 22 suites "test result: ok", 0 FAILED; `./verify.sh`
+  exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet" + "OK: pixel-match
+  87.74% >= evidence.min 87.74%" (ratchet unchanged; no committed ROM trace exercises
+  decay yet). No stale golden: machine.rs/wire.rs only assert tick/frame counters, a7a
+  uses run_cycles (no tick) — grep clean. No CHECKS.md bullet (unit tests only). See
+  NOTES.md.)
+- [x] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
+  Verify: unit test driving `set_key`. (Done 2026-12-10: `keypad: [bool; 16]` +
+  `set_key` (out-of-range keys ignored) in `chip8-core/src/machine.rs`; new arm
+  `0xE000..=0xEFFF if matches!(op & 0x00FF, 0x9E | 0xA1)` in `chip8-core/src/cpu.rs`
+  — low-byte selector, low nibble of Vx picks the key, EX9E skips when pressed /
+  EXA1 when not — Timendus guide in the loop cache. New `chip8-core/tests/a8a.rs`
+  9 tests written FIRST: red on old code (parent + keypad stub, no cpu arm) "FAILED.
+  5 passed; 4 failed" (e.g. "EX9E must skip ... left: 516 right: 518" — nop, and
+  "nop: V0 = 255"), green "ok. 9 passed; 0 failed"; workspace 23 suites "test
+  result: ok", 0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests,
+  clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
+  (ratchet unchanged; no committed ROM trace exercises the keypad yet). No stale
+  golden: grep E09E/E0A1/EX9E/EXA1/set_key across tests/cli/scripts/CHECKS.md was
+  empty. No CHECKS.md bullet (unit tests only). See NOTES.md.)
+- [x] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
+  `set_key`. (Done 2026-12-10: `waiting_key: bool` field in `chip8-core/src/machine.rs`;
+  new arm `0xF000..=0xFFFF if op & 0x00FF == 0x0A` in `chip8-core/src/cpu.rs` — a key
+  already held completes it immediately (lowest-numbered held key wins, documented
+  tie-break), else PC rewinds over the FX0A and `run_cycles` halts until a key is held
+  (timers keep decaying via `tick()`/`frame()`) — Timendus guide in the loop cache
+  ("blocks ... unless a key is pressed ... timers still decreased while waiting"). New
+  `chip8-core/tests/a8b.rs` 7 tests written FIRST: red on parent "FAILED. 0 passed;
+  7 failed" (e.g. "must block ... left: 520 right: 512" — nop runs PC past, and
+  "V1 = 0"), green "ok. 7 passed; 0 failed"; workspace 24 suites "test result: ok",
+  0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence
+  ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%" (ratchet unchanged; no
+  committed ROM trace exercises FX0A yet). No stale golden: grep F00A/FX0A across
+  tests/cli/scripts/CHECKS.md matched only this increment's a8b.rs. No CHECKS.md
+  bullet (unit tests only). See NOTES.md.)
+- [x] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
+  (Done 2026-12-10: new arm `0xF000..=0xFFFF if matches!(op & 0x00FF, 0x1E | 0x29)` in
+  `cpu.rs` — FX1E: `i = i.wrapping_add(v[x])` (16-bit, VF untouched per the VIP default);
+  FX29: `i = FONT_BASE + (v[x] & 0x0F) * 5` (low-nibble = documented COSMAC VIP behaviour;
+  new `pub const FONT_BASE: u16 = 0x050` in `machine.rs`, also used by the font write).
+  ROM ground truth from committed corax+: `A589 / 6604 / F61E` → I = 0x58D (the ROM later
+  sets `A58D` directly — FX1E confirmed) and `6E08 / FE29` → I = 0x078 (values ≤ 15, so
+  nibble/full-byte conventions coincide there). New `chip8-core/tests/a9a.rs` 9 tests
+  written FIRST: red on old code "FAILED. 3 passed; 6 failed" (e.g. "left: 0 right: 80",
+  "left: 1417 right: 1421"; the 3 passing are guards); green "ok. 9 passed; 0 failed";
+  workspace 25 suites ok, 0 FAILED; all 9 ROMs headless exit 0 (no panic);
+  `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet" +
+  "OK: pixel-match 87.74% >= evidence.min 87.74%". IBM logo unchanged (230 lit px — the
+  ROM uses neither FX1E nor FX29; the PLAN's "text line needs FX29" guess is wrong, A10a
+  must find the real cause). Latent issue noted in NOTES.md: DXYN indexes memory[i]
+  directly, so a ROM that pushes I > 0xFFF via FX1E then draws would panic — no committed
+  ROM does. No stale golden: grep FX1E/FX29/0x1E/0x29 across tests/cli/scripts/CHECKS.md
+  matched only a2.rs's ROM-byte index `rom[0x29]` and this increment's own a9a.rs.)
+- [x] [core] A9b BCD (1/2): add the `FX33` arm to the `0xF000..=0xFFFF` match in
+  `chip8-core/src/cpu.rs` (same shape as A9a's arm; `mem[vx] = v/100`,
+  `mem[vx+1] = (v/10)%10`, `mem[vx+2] = v%10`, VF/I/other regs untouched — the approach
+  the failed attempt already validated per NOTES.md) AND create `chip8-core/tests/a9b.rs`
+  with unit tests using only the pre-existing public API, in the SAME increment (tests and
+  fix together — never end red). Make NO ROM-scan claims in a9b.rs comments or NOTES.md yet.
+  Verify: `cargo test -q -p chip8-core --test a9b` then `./verify.sh` exits 0.
+  (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9b.rs`, 6 tests; red→green;
+  no ROM-scan claims made here — ground truth is the (2/2) item.)
+- [x] [core] A9b BCD (2/2): ground-truth the ROM claims — byte-scan the committed corax+
+  ROM (hexdump/grep for the `F?33` opcode sites) and run it headless `--frames 20`, then
+  write ONLY the verified addresses/operand values into the a9b.rs comments and NOTES.md
+  (the failed attempt was rejected for an unverified ROM-scan claim). Verify:
+  `cargo test -q -p chip8-core --test a9b` and `./verify.sh` still exit 0.
+  (Done 2026-12-10: byte-scan of the 997-byte `roms/3-corax+.ch8` finds exactly three
+  instruction-aligned `F633` sites — 0x41E (V6=137 → 1,3,7), 0x434 (V6=65 → 0,6,5),
+  0x44A (V6=4 → 0,0,4) — each followed by `F265` and a compare chain against those
+  digits, so the ROM itself pins the hundreds/tens/ones order. Measured PC trace: the
+  first site runs at cycle 257 (frame ~26, so `--frames 20` does not reach it; 30 frames
+  = 300 cycles does), and sites 0x434/0x44A stay unreached in 20000 cycles because the
+  `F265` read-back is a nop until A9c. Verified addresses/values are now in the a9b.rs
+  module doc; `cargo test -q -p chip8-core --test a9b` → "6 passed; 0 failed",
+  `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet".
+  No new CHECKS.md bullet (comment-only change; the scan is not a committed script).)
