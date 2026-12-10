@@ -183,11 +183,22 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   running). TDD: `chip8-core/tests/b2.rs` FIRST → red (`no method named cycles`,
   E0599) → green 3 passed. `./verify.sh` rc 0, "== PASS: format, build, tests, clippy,
   evidence ratchet" + "OK: pixel-match 93.55%"; 37 ok suites. Evidence in NOTES.md.)
-- [ ] [core] B3a fix paddle direction in `key_to_chip8`: in `chip8-cli/src/tui.rs` swap the
-  two arms so 'a'→9 and 'd'→7 (NOTES diagnosis: cpu.rs is standard, br8kout ROM maps
-  7=right/9=left, so the current 'a'→7/'d'→9 plays inverted); in the same increment update
-  the hardcoded 'a'=7/'d'=9 assertions in tui.rs's inline test and in
-  `chip8-cli/tests/key_map.rs`. Verify: `./verify.sh` rc=0, 0 FAILED.
+- [ ] [core] B3a-1 fix the false direction citations (NO swap — NOTES.md 2026-12-10 handoff
+  refutes this line's premise: measured headless on br8kout.ch8, key 7 moves the paddle
+  LEFT (30→26→…→2→wrap) and 9 RIGHT (30→34→…→62→wrap), so `key_to_chip8`'s 'a'→7/'d'→9 is
+  CORRECT and swapping would break "'a' moves left"): in `chip8-cli/src/tui.rs` (comment at
+  line ~26), `chip8-cli/tests/key_map.rs` (doc comment lines 2-5) and `TOOLS.md` (lines
+  100-101), replace each claim attributing the direction to `roms/LICENSES.md` with the
+  measured ground truth (7=left, 9=right; 'a'=left, 'd'=right; A/D hex do nothing in this
+  ROM). Comment-only change; `./verify.sh` rc=0, 0 FAILED.
+- [ ] [core] B3a-2 add `chip8-cli/tests/paddle_direction.rs` (behavior already correct, so
+  both tests pass immediately — no red step, after B3a-1): (a) behavioral test — map 'a' and
+  'd' via `key_to_chip8`, tap through the headless path (press frame 100, release frame 110,
+  run to 140 per NOTES.md measurement), assert the paddle occupies x=22-27 for 'a' and
+  x=38-43 for 'd' vs baseline x=30-35 (RGB-triple parse: toks[4:], 3 vals/px); (b) doc-pin
+  test asserting the `chip8-cli/src/tui.rs` comment carries the measured-direction marker
+  (7=left/9=right). `./verify.sh` rc=0, 0 FAILED; mark B3a done in PLAN with the refutation
+  note.
 - [ ] [core] B3b scripted paddle input + m5 check: create `tests/keys/br8kout.txt` (WS7
   syntax, pressing 'a'/'d' between frames, matching the fixed mapping) and
   `scripts/checks/m5.sh` — two headless `roms/br8kout.ch8` runs with the keys file plus a
