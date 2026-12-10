@@ -1,28 +1,5 @@
 # Notes (older entries: NOTES-archive.md)
 
-## 2.12c-iii-d-5a-i-2 — Investigate row-3 ("disp") dt/frames model (NOTES.md only, zero source edits)
-- Row-scoped compare (/tmp/opencode/d5a2-row3.py: d5a-iii.ppm vs /tmp/opencode/quirks.png, 12x block-centre,
-  row y11-14 only): `row3 (y11-14) sampled-px diff: 14`; ours mark = 3 glyph blocks x42-44/46-48/50-52
-  ("OFF", 3 chars), ref = 2 blocks x42-44/46-47 ("ON", narrow) + flag x59-61 both. Matches the archive's
-  14 px/row record. Archive line 771 (grep-only, not re-derived): row 3 is NOT a Quirks knob, it depends
-  on our dt/frames-per-second model.
-- ROM logic (/tmp/opencode/quirks-prog.txt:244-256, :710-741): dt := 180; outer loop while delay != 0:
-  inner 30 `sprite v0 v1 1` draws; v2 += 1; v3 += vF; ON iff v3 == 0 AND v2 == 6, OFF iff v3 != 0 OR
-  v2 > 6, ERR1 iff v2 < 6. Expected per the ROM comment: 6 iterations in 180 interrupts.
-- Measured our actual behaviour (scratch copy /tmp/opencode/d5a2-scratch, instrumented eprintln per frame;
-  real tree untouched, git status clean): loop starts f4024 (dt=180); outer iterations complete every
-  25-26 frames (f4049/4075/4101/4127/4152/4178/4204) -> `f4204 v2=7 v3=0 dt=0` -> v2=7 > 6 -> OFF.
-  v3 stays 0 throughout (no collision defect); the ONLY mismatch is v2=7 vs 6 (~257 instrs/iteration
-  at OPS_PER_FRAME=10 -> 25-26 ticks/iteration).
-- Model d-5b must implement: dt ticks exactly once per display frame (already true) AND each outer
-  iteration (30 draws) must consume F ticks with 30 <= F < 36 (ceil(180/F) == 6; F=25-26 today gives 7).
-  Candidate models: (1) v-blank throttle — a DxyN draw forces the frame boundary (F = 30 + overhead
-  frames, need overhead < 6); (2) per-draw tick — dt decrements once per draw (F = 30 exactly, robust
-  to instruction count, but changes timer semantics globally: timer_tick/beep tests pin 1-tick-per-frame).
-  d-5b must re-run the body script and verify v2 == 6 (mark ON) before re-recording the golden.
-- ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK" (unchanged baseline).
-- [qa] QA-PASS 2.12c-iii-d-5a-i-2: git show --stat 1359a47 -> NOTES.md+PLAN.md only, zero source, git status clean; ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK". | Fresh chip8-cli --frames 5000 (roms/inputs/quirks-body.txt) rc=0 byte-identical to author's /tmp/opencode/d5a-iii.ppm; python3 /tmp/opencode/d5a2-row3.py -> "row3 (y11-14) sampled-px diff: 14", ours wide 3-block mark vs ref narrow 2-block+flag (extents x42-61 both) = claim reproduced. | Frame viewed (openloop png -> /tmp/qa-frame.png): white-on-black, row 3 "DISP.WAIT" + wide OFF mark; ref quirks.png yellow-on-olive, row 3 narrow ON mark — matches. quirks-prog.txt:244-256/710-741 confirm dt=180, "six times in 180 interrupts", ON iff v3==0 && v2==6; NOTES-archive.md:724/771 confirm 14 px/row + "row 3 NOT a Quirks knob, dt/frames model". | scripts/check-milestones.sh -> "4 milestone(s) FAIL" = documented parked baseline (M7x2+M8+M4 stale), unchanged by this docs-only increment; lib.rs:358 comment "one dt/st tick per [frame]" confirms the model's "already true" premise; ceil(180/F)==6 for 30<=F<36 arithmetic checks out. | Caveat (non-fatal): /tmp/opencode/d5a2-scratch src now identical to real tree (no eprintln left), so frame numbers f4049..f4204/v2=7 are not re-derivable from artifacts; corroborated by the OFF frame + ROM logic + 257 instrs/iter at OPS_PER_FRAME=10 = 25.7 frames -> 7 iters; notes defer v2==6 verification to d-5b.
-
 ## 2.12c-iii-d-5a-ii — Investigate the remaining-flip list (NOTES.md only, zero source edits)
 - Current defaults (grep `impl Default for Quirks` lib.rs:30-41, only site read):
   `wrap: false, shift_vf_reset: false, load_store_inc_i: true, jump_offset: false,
