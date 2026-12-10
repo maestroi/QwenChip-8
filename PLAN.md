@@ -790,10 +790,27 @@ records both the diagnosis and the working script. Split into i1/i2:
   default/wrap:ON/logical-off. Red proven in /tmp/opencode/qa-2bc3 with the run_frame
   break disabled -> "FAILED. 3 passed; 1 failed"; restored -> "ok. 4 passed". No CHECKS.md
   bullet (unit pin, not a ROM/reference compare). ./verify.sh OK, 45 suites.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4 Append the verdict to NOTES.md from c-1/c-2/c-3's pinned
-  values (NOTES.md only, no test or source edits): which comparison diverges and which
-  config yields the ref's V0=1 (ON). This verdict is i-1a-3's input; M4 quirks is NOT
-  re-claimed (reference diff stays 24; lower quirks-ratchet.min as fixes land, never raise).
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4a Split from c-4 (failed attempt; verdict entry never landed
+  per NOTES.md's recorded fix). NOTES.md ONLY, one append, no test/source edits: verdict
+  paragraph 1 — comparison 1 (0x480-0x484) is NOT the divergence point and already yields the
+  ref's V0=1 (ON) under EVERY pinned config: default, wrap:ON, logical_vf_reset:OFF and the
+  d-5b throttle (run_frame) all pin V5=0, V0=1, VF=0 both draws, pc=0x216 (throttle f3 0x222)
+  in chip8-core/tests/clip_probe_replay.rs. Cite the recorded "test result: ok" verdict-input
+  lines in NOTES.md (2b-b, c-1, c-2, c-3 entries) instead of reusing the failed attempt's
+  wrong diffstat citation; quote the ACTUAL `git show --stat` numbers of the NOTES.md-only
+  commit. `cargo test -p chip8-core --test clip_probe_replay` -> "ok. 4 passed"; ./verify.sh
+  -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4b NOTES.md ONLY, one append to the c-4 verdict entry from
+  c-4a, no test/source edits: verdict paragraph 2 — remaining divergence candidates marked
+  explicitly UNVERIFIED (analysis only, zero new runs): the wrap check V9!=4 -> V0=7 (ERR2)
+  under wrap:OFF, and comparisons 2-4 at 0x486-0x490 (SKIP_EQ V5,V8 -> V0=6; STORE V0 ->
+  mem[0x85E]; this lo-res range's domain {0,1,6,7}, 8=ERR3 only via the hires path). State
+  this verdict is i-1a-3's input; M4 quirks is NOT re-claimed (reference diff stays 24; lower
+  quirks-ratchet.min as fixes land, never raise). ./verify.sh -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4c PLAN.md ONLY, one edit: mark the c-4 item `- [x]` and append
+  a `(Done: ...)` annotation per the c-1/c-2/c-3 convention — verdict appended in c-4a/c-4b,
+  wrap hypothesis UNVERIFIED, no behavioural change, diffstat citation corrected per NOTES.md's
+  recorded fix. ./verify.sh -> OK.
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
