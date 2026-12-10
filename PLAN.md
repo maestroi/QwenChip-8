@@ -759,13 +759,24 @@ records both the diagnosis and the working script. Split into i1/i2:
   wrap check (default wrap:OFF -> wrap probe fully off-screen -> V9=0 != 4 -> V0=7 ERR2,
   analysis only, unverified). Red proven: first run RED on wrong col math (0xFE = cols 0-6,
   px 28-34); scratch-copy clip-break removal -> RED. ./verify.sh OK, 45 suites.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c Extend chip8-core/tests/clip_probe_replay.rs (same file, one
-  edit): add one test per candidate dimension — wrap ON / logical_vf_reset OFF / d-5b
-  throttle timing — replaying the same probe under each config with green assertions pinning
-  observed values, then append to NOTES.md the verdict: which comparison diverges and which
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-1 Split from 2b-c (three config tests + a verdict exceeded
+  one focused change): extend chip8-core/tests/clip_probe_replay.rs (same file, one edit)
+  with the wrap-ON dimension — add ONE test replaying the first vertical clip probe from
+  NOTES i-1a-2a under wrap:ON with green assertions pinning observed values (passing as
+  written, pinning our values, not the ref's). `cargo test -p chip8-core --test
+  clip_probe_replay` exits 0; ./verify.sh -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-2 Extend chip8-core/tests/clip_probe_replay.rs (same file,
+  one edit) with the logical_vf_reset-OFF dimension: ONE test replaying the same probe
+  under logical_vf_reset:OFF with green assertions pinning observed values. `cargo test -p
+  chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-3 Extend chip8-core/tests/clip_probe_replay.rs (same file,
+  one edit) with the d-5b throttle-timing dimension: ONE test replaying the same probe
+  under the d-5b throttle timing with green assertions pinning observed values. `cargo
+  test -p chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c-4 Append the verdict to NOTES.md from c-1/c-2/c-3's pinned
+  values (NOTES.md only, no test or source edits): which comparison diverges and which
   config yields the ref's V0=1 (ON). This verdict is i-1a-3's input; M4 quirks is NOT
   re-claimed (reference diff stays 24; lower quirks-ratchet.min as fixes land, never raise).
-  `cargo test -p chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
