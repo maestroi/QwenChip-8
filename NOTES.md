@@ -106,3 +106,11 @@
   No divergence verdict (i-1a-2b's job). Next: i-1a-2b.
 - [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the" failed: session failed or timed out (increment likely too big): aborted after no model output for 6m0s
 - [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b-alt Replace the blocked `- [!] ...2.12c-iii-d-5d-i-1a-2b`" failed: session failed or timed out (increment likely too big): aborted after the context passed 91.3k (cap 90.0k): the increment is too big for one session
+- [openloop] 2.12c-iii-d-5d-i-1a-2b-a Bounded API recon for the clip-probe replay test (grep-only, zero source edits, zero ROM runs). Public surface for chip8-core/tests/clip_probe_replay.rs (2b-b), all in chip8-core/src/lib.rs:
+  * `Emulator::new()` (lib.rs:90, pub); ALL state fields pub (lib.rs:44-56): `memory: [u8;4096]`, `display: [bool;64*32]`, `v: [u8;16]`, `i: u16`, `pc: u16`, `stack/sp`, `dt/st`, `keys`, `sound`, `quirks: Quirks`.
+  * Entry point: `pub fn step(&mut self)` (lib.rs:118) — fetches big-endian op at pc (memory[pc], memory[(pc+1)&0xFFF]), pc += 2 &0xFFF, then decodes; unknown opcodes ignored, never panics.
+  * Preset Vx: `emu.v[5] = ..; emu.v[6] = ..` (direct field writes; draw_clip_default.rs pattern).
+  * Sprite bytes at I: `emu.memory[0x0300..0x0301].copy_from_slice(&[0xF0]); emu.i = 0x0300;` (draw_clip_default.rs:20-22 pattern); instruction bytes: `emu.load_rom(&0xD5A1u16.to_be_bytes())` puts the opcode at pc=0x200 (test pattern above).
+  * Quirk fields (pub, lib.rs:12-28): `wrap: bool` (line 14), `logical_vf_reset: bool` (line 23); defaults `Quirks::default()` line 30. `quirks_of(mask)` full-literal pattern in tests/quirks_config.rs:22 (add every field or E0063).
+  * d-5b throttle is NOT a config field — hardcoded in `pub fn run_frame` (lib.rs:364-377): ticks dt/st once, runs <= OPS_PER_FRAME=10 instructions, `break`s after ANY 0xD draw (the v-blank throttle). A replay test wanting the throttle must go through run_frame; direct step() ignores it.
+  * 0xD arm (lib.rs:258-285): x=V[x], y=V[y], height=op&0xF, sprite byte memory[(i+row)&0xFFF], bit 0x80>>col; clip mode breaks rows py>=32 / cols px>=64, wrap mode wraps via %64/%32; `v[0xF] = collision` is written UNCONDITIONALLY (logical_vf_reset applies only to the 8xy1/2/3 arms, not to draws).

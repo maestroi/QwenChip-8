@@ -734,6 +734,13 @@ records both the diagnosis and the working script. Split into i1/i2:
   config/quirk struct field names for wrap, logical_vf_reset and the d-5b throttle timing
   (grep-only on chip8-core/src/lib.rs and the config module; never a full file read).
   ./verify.sh unchanged -> OK.
+  (Done: NOTES.md record appended — `step()` lib.rs:118 (fetch big-endian at pc, pc+=2),
+  all Emulator fields pub (memory/display/v/i), sprite-write + V-preset + load_rom opcode
+  patterns from tests/draw_clip_default.rs, Quirks fields wrap:14 / logical_vf_reset:23,
+  quirks_of() full-literal pattern quirks_config.rs:22; FINDING: d-5b throttle is NOT a
+  config field — hardcoded in run_frame lib.rs:364-377 (break after any 0xD draw), so the
+  throttle replay must use run_frame; 0xD arm writes v[0xF] unconditionally —
+  logical_vf_reset only affects 8xy1/2/3. Zero source edits, zero ROM runs; ./verify.sh OK.)
 - [ ] 2.12c-iii-d-5d-i-1a-2b-b Create chip8-core/tests/clip_probe_replay.rs (ONE new file,
   ONE test, no config flips): replay the first vertical clip probe from NOTES i-1a-2a
   (probe draw (28,29,n=6) overflowing the bottom edge -> VF-captured V5, then the recorded
