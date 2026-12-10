@@ -141,11 +141,15 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   fail-proof `sh scripts/checks/m4.sh tests/refs/ibm-logo.png` → exit 1 "FAIL:
   overlap 70 (want 563), extra 493 (want 0), missed 160 (want 0)"; re-ran correct
   check so evidence holds the passing state. `./verify.sh` exit 0. See NOTES.md.)
-- [ ] [check] Raise the evidence ratchet to the measured value (split from the wiring
+- [x] [check] Raise the evidence ratchet to the measured value (split from the wiring
   increment — one line, ratchet up only): raise `evidence.min` 87.74 → 93.55, the value
   A10a measured (`sh scripts/evidence.sh` reports 93.55% and compares the rounded
   percent, so the new floor holds). Verify: `sh scripts/evidence.sh && echo OK` prints OK
   at the raised floor and `./verify.sh` exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `evidence.min` 87.74 → 93.55; `sh scripts/evidence.sh && echo OK` →
+  "OK: pixel-match 93.55% >= evidence.min 93.55%" + "OK" exit 0; fail-proof wrong
+  reference `tests/refs/corax+.png` → "FAIL: pixel-match 71.04% < evidence.min 93.55%"
+  exit 1, then correct check re-run; `./verify.sh` exit 0. See NOTES.md.)
 - [ ] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
   OK` prints OK; then temporarily lower `evidence.min` and confirm the script FAILS (the
   ratchet is real), restore the value. Verify: `sh scripts/checks/m7.sh`; paste output.

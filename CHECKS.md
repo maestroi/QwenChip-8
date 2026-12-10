@@ -72,8 +72,9 @@ verify-gate, evidence-logo (see "Checks to come" bullets below for commands).
 Group A is COMPLETE: ibm-logo and corax+ both match their upstream references EXACTLY with
 the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 binarized).
 - **evidence-logo** (M7): PASS — `sh scripts/evidence.sh` exit 0, "OK: pixel-match
-  93.55% >= evidence.min 87.74%". Ratchet holds; raising 87.74 → 93.55 is the top wiring
-  increment's last step.
+  93.55% >= evidence.min 93.55%" (2026-12-10: `evidence.min` raised 87.74 → 93.55, the
+  A10a-measured value; floor holds exactly, fail-proof wrong reference
+  `tests/refs/corax+.png` → "FAIL: pixel-match 71.04% < evidence.min 93.55%" exit 1).
 - **m3-ibm-logo** (M3): measured EXACT — `2-ibm-logo.ch8` 10 frames vs
   `tests/refs/ibm-logo.png`: ours 230 / ref 230, overlap 230, extra 0, missed 0. The loop
   check fails only because `scripts/checks/m3.sh` does not exist yet (top wiring increment).
@@ -117,6 +118,7 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   93.55% at 1 frame (was 87.74% interpolated), and the A10a compare at 10 frames is an
   EXACT match: ours 230 / ref 230, overlap 230, extra 0, missed 0. Re-proven able to
   fail: `sh scripts/evidence.sh tests/refs/corax+.png` → "FAIL: pixel-match 71.04%" exit 1.
+  Ratchet raised to 93.55 (2026-12-10): the floor now equals the measured value exactly.
 - **m2-headless-logo** (M2): `sh scripts/checks/m2.sh` — headless run of
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream
