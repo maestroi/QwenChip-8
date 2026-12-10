@@ -15,23 +15,24 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — wire the CPU into the frame loop, then Group A opcodes (lead run 2026-12-10, second pass)
+## Top priority — Group A opcodes A6a→A9c: the games' root cause (lead run 2026-12-10, third pass)
 
-Ground truth from the lead run (2026-12-10; real outputs pasted below and in CHECKS.md): the
-WS-WIRE gate is CLOSED — `sh scripts/evidence.sh` exits 0 ("OK: pixel-match 82.96% >=
-evidence.min 82.96%") and `cargo run -p chip8-cli -- --frames 10 --screenshot
-/tmp/opencode/m2.ppm roms/1-chip8-logo.ch8` exits 0 with P3 magic — but every ROM frame is
-BLANK: M2's logo is not shown (lit px = 0 via
-`convert ... -colorspace Gray -threshold 50% -format "%[fx:int(mean*w*h)]" info:`),
-`2-ibm-logo.ch8` vs the upstream reference `tests/refs/ibm-logo.png` gives ours 0 lit vs
-ref 349 lit (FAIL), `3-corax+.ch8` vs `tests/refs/corax+.png` gives ours 0 lit vs a non-blank
-pass screen (FAIL, ref side recorded in NOTES: 732 lit px). flags/br8kout/danm8ku compares
-cannot run today (no committed flags reference, no `scripts/checks/m*.sh`, no
-`tests/keys/*.txt`). ONE root cause: `Machine::frame()` in `chip8-core/src/machine.rs` runs
-NO opcodes (`tick()` only increments a counter; `cpu.rs`'s stub nops every game opcode). All
-six checks m2–m7 fail for this one cause. Order of attack: wire `frame()` → `run_cycles`
-(new top increment), then the Group A opcode increments in dependency order; TUI,
-check-script, conformance and devops work queues behind the first rendered ROM.
+Wiring is DONE — do NOT re-wire: WS-WIRE2 (`Machine::frame()` → `cpu::run_cycles`,
+`chip8-core/src/machine.rs`) is finished and archived (PLAN-archive.md). Ground truth
+measured once today (outputs in CHECKS.md): `sh scripts/evidence.sh` exits 0 ("OK:
+pixel-match 87.74% >= evidence.min 87.74%"). `1-chip8-logo.ch8` RENDERS (exit 0, P3,
+520 lit px at 10 frames — M2's frame criterion met, weakly: pixel count only).
+`2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png`: ours 230 lit / ref 349, overlap 230,
+extra 0 — the logo glyphs render, the text line is MISSING (119 ref px, rows 9–21;
+needs FX29/A9a + whatever A1–A9 missed → A10a). `3-corax+.ch8` vs
+`tests/refs/corax+.png` at 60 frames: ours 541 / ref 711, overlap 527 — partial
+(D2 territory, after MVP). Games: `br8kout.ch8` 30 frames = 13 lit px (title not
+drawn), `danm8ku.ch8` = 0 lit px (blank; C1 diagnoses). flags compare cannot run
+(`tests/refs/flags.png` not committed); m5/m6 cannot run (no `scripts/checks/*.sh`,
+no `tests/keys/*.txt`); loop checks m2–m7 fail only because the check scripts do not
+exist yet (Phase 2 items). Root cause of the game failures: Group A opcodes A6a–A9c
+are nops in `cpu.rs`. Order of attack: A6a→A9c, then A10a; TUI (WS6a/b), scripted
+input (WS7), check scripts and conformance queue behind the first rendered GAME frame.
 
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
@@ -123,8 +124,12 @@ until then verify with the direct headless commands plus a pixel-match against
 - [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
   Verify: unit tests.
 - [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
-  and its documented text line (fix whatever A1–A9 missed). Verify:
-  `sh scripts/checks/m2.sh && sh scripts/checks/m3.sh`.
+  and its documented text line (fix whatever A1–A9 missed). Observed 2026-12-10: logo
+  glyphs render (ours 230 / ref 349, overlap 230, extra 0) but the text line is missing
+  (119 ref px, rows 9–21) — likely FX29 (A9a). Verify:
+  `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/m3.ppm roms/2-ibm-logo.ch8`
+  + binarized overlap compare vs `tests/refs/ibm-logo.png` (missed→0, extra stays 0);
+  direct command until `scripts/checks/m3.sh` exists (Group A note).
 - [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
   `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
   raise `evidence.min` to the measured pixel-match. Verify:
@@ -215,7 +220,9 @@ Group A above Phase 1; opcodes are the root cause of every blank frame.)
 
 - [ ] [core] C1 opcode gaps Danm8ku hits: run it headless, find the one failing opcode or
   behaviour, fix it (one opcode per increment; repeat this item only if more than one gap).
-  Verify: unit test for the fixed behaviour.
+  Observed 2026-12-10: `--frames 30` renders 0 lit px (fully blank — title never drawn;
+  br8kout renders 13, so it is not a blank-frame wiring fault). Verify: unit test for the
+  fixed behaviour + headless run showing title pixels.
 - [ ] [core] C2 scripted input for Danm8ku: commit `tests/keys/danm8ku.txt` (start key +
   movement); title frame non-blank, frame after input differs. Verify:
   `sh scripts/checks/m6.sh` prints PASS; paste output.

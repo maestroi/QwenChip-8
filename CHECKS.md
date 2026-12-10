@@ -1,5 +1,9 @@
 # CHECKS.md — ground-truth checks (exit 0 = pass; tagged with the milestone each proves)
 
+NOTE (lead run 2026-12-10, third pass): the status paragraph below and the "second pass"
+section are stale — wiring is done (WS-WIRE2 archived) and frames render. See the
+"third pass" section for today's measured state.
+
 Status 2026-12-10 (WS-WIRE gate closed; real outputs in NOTES.md): **verify-gate and
 evidence-logo pass.** `./verify.sh` exits 0 ("== PASS: format, build, tests, clippy,
 evidence ratchet"); `cargo run -p chip8-cli -- --frames 10 --screenshot ...
@@ -28,6 +32,21 @@ into NOTES.md.
 - Root cause of every ROM failure: `Machine::frame()` runs no opcodes
   (`chip8-core/src/machine.rs`; `cpu.rs` stub nops all game opcodes) — PLAN.md WS-WIRE2 +
   Group A. All six checks fail for this ONE cause.
+
+## Lead run 2026-12-10 (third pass) — measured, each command run once
+
+Wiring is DONE (WS-WIRE2 archived); the "frames blank / frame() runs no opcodes" state above
+is stale. Measured today: `sh scripts/evidence.sh` exit 0 ("OK: pixel-match 87.74% >=
+evidence.min 87.74%"). `1-chip8-logo.ch8` renders: exit 0, P3, 520 lit px (10 frames) —
+M2's frame shows the logo; criterion still WEAK (pixel count, no reference for this ROM).
+`2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png`: ours 230 / ref 349, overlap 230, extra 0 —
+logo glyphs render, TEXT LINE MISSING (119 ref px, rows 9–21) → A10a. `3-corax+.ch8` (60
+frames) vs `tests/refs/corax+.png`: ours 541 / ref 711, overlap 527 — PARTIAL → D2.
+`br8kout.ch8` (30 frames): 13 lit px, title not drawn. `danm8ku.ch8` (30 frames): 0 lit px,
+fully blank → C1. flags compare cannot run (`tests/refs/flags.png` not committed); m5/m6
+cannot run (no `scripts/checks/*.sh`, no `tests/keys/*.txt`); loop checks m2–m7 fail only
+because the check scripts do not exist yet (PLAN.md Phase 2 items). Root cause of the game
+failures: Group A opcodes A6a–A9c are nops in `cpu.rs`.
 
 ## Checks to come (command, milestone, strength judgement)
 
