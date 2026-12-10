@@ -13,7 +13,8 @@ becomes a real pass only when its command exits 0 and the output is pasted into 
 - **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence
   ratchet once present). PASSES since WS1a (lead run 2026-12-10: exit 0, "== PASS: format,
   build, tests, clippy"). Proves format/build/test/clippy on the lib-only workspace — nothing
-  about emulation; chip8-cli is not a member yet (WS1b).
+  about emulation; chip8-cli became a workspace member in WS1b (gate prereq 1, 2026-12-10:
+  `cargo run -p chip8-cli` prints `chip8-cli 0.1.0`), but no emulation code exists yet.
 - **m2-headless-logo** (M2): `sh scripts/checks/m2.sh` — headless run of
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream
