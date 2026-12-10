@@ -156,7 +156,7 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   inline `#[cfg(test)]` unit test in the same file covering the full grid incl. 'a'→7 and
   'd'→9 (Br8kout paddles per `roms/LICENSES.md`). No behavior change yet; `./verify.sh`
   must be green with the new test passing.
-- [ ] [cli] B1 TUI key mapping 2/2 — wire into the run loop: in `run()` of
+- [x] [cli] B1 TUI key mapping 2/2 — wire into the run loop: in `run()` of
   `chip8-cli/src/tui.rs`, map each byte from `rx.try_iter()` through `key_to_chip8` and
   apply `machine.set_key(k, true)`, auto-releasing a held key after a fixed hold-frame
   count so the indicator clears (catches stuck keys, per NOTES handoff); Esc stays
@@ -164,6 +164,16 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   `chip8-cli/tests/tui_keys.rs` against `roms/6-keypad.ch8` (baseline run vs single 'z'
   tap: screen changes, indicator clears after hold-timeout) so the test and its fix land
   together and `./verify.sh` stays green.
+  (Done 2026-12-10: `run()` maps every stdin byte via `key_to_chip8` -> `set_key(k,true)`
+  with per-key hold counters auto-releasing after `KEY_HOLD_FRAMES=30` frames (stuck-key
+  guard; terminal auto-repeat keeps held keys held); Esc still exits. TDD: new
+  `chip8-cli/tests/tui_keys.rs` FIRST — red on old code ("the 'z' tap never changed the
+  screen…", FAILED 0/1) → green (1 passed) after wiring; measured 6-keypad behaviour:
+  wait screen oscillates 231/235 lit chars, hold stops it, RELEASE advances to a stable
+  key-matrix screen (106 chars) — so "ends on new stable frame" proves release (the
+  handoff's "released == baseline" is stale). pty br8kout proof: all pre-press frames
+  (0–120) in the no-press baseline set, first new frame index 125 = the press (~2 s);
+  evidence `.git/openloop-evidence/b1-keys.txt`. `./verify.sh` rc 0, 36 ok suites.)
 - [ ] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
   number of `run_cycles` tuned toward GOAL's ~500–700 IPS; document the chosen value.
   Verify: unit test that N frames execute a predictable cycle count.

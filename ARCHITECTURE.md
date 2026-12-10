@@ -26,7 +26,8 @@ chip8-cli/src/
   lib.rs              # pub mods headless/tui so tests/ can call them (B1 1/2); bin stays main.rs
   main.rs             # arg parsing, deterministic frame/tick model for --frames
   tui.rs              # --tui: unicode half-block render, raw terminal, Esc restore;
-                      #   pub fn key_to_chip8(b: u8) -> Option<u8> (QWERTY->VIP grid)
+                      #   pub fn key_to_chip8(b: u8) -> Option<u8> (QWERTY->VIP grid);
+                      #   run() wires stdin bytes -> set_key + auto-release (B1 2/2)
   headless.rs         # --frames/--screenshot PPM writer, --input keys.txt parser
 scripts/evidence.sh   # ratchet: writes .git/openloop-evidence/{frame.ppm,evidence.txt}
 evidence.min          # single number, only ever raised
@@ -53,8 +54,9 @@ impl Machine {
 // chip8-cli: reads Machine::screen/set_key/frame only; core never imports cli.
 // chip8-cli/src/tui.rs: pub fn key_to_chip8(b: u8) -> Option<u8>
 //   (QWERTY-left -> VIP grid: 1234->123C, QWER->456D, ASDF->789E, ZXCV->A0BF;
-//    br8kout paddles 'a'->7/'d'->9; Esc/other bytes -> None). Not yet wired
-//    into run() — that is B1 2/2.
+//    br8kout paddles 'a'->7/'d'->9; Esc/other bytes -> None). run() wires it:
+//    each byte -> set_key(k,true); per-key hold counters auto-release after
+//    KEY_HOLD_FRAMES=30 frames (stuck-key guard; auto-repeat keeps held keys).
 ```
 
 ## Dependency direction

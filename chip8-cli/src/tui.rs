@@ -14,6 +14,12 @@ use chip8_core::{Machine, Quirks};
 
 const ESC: u8 = 0x1B;
 
+/// Frames a key stays held after its last press event before it is
+/// auto-released (catches stuck keys). Terminal auto-repeat resets the
+/// counter, so a physically held key (br8kout paddles) stays held; a
+/// single tap clears after ~30 frames (~0.5 s) so indicators disappear.
+const KEY_HOLD_FRAMES: u32 = 30;
+
 /// Map one terminal stdin byte to a CHIP-8 keypad key (0–F).
 /// QWERTY-left mirrors the VIP hex grid (Timendus guide):
 /// `1234`→`123C`, `QWER`→`456D`, `ASDF`→`789E`, `ZXCV`→`A0BF`, so
@@ -67,6 +73,9 @@ pub fn render(screen: &[[bool; 64]; 32]) -> String {
 /// (non-canonical, no echo; a no-op when stdin is not a tty), exits
 /// cleanly on Esc from stdin, and restores the saved terminal settings
 /// on every exit path. Also stops when stdout closes (piped reader gone).
+/// Stdin bytes are mapped through `key_to_chip8` to `set_key(k, true)`;
+/// each key auto-releases after `KEY_HOLD_FRAMES` frames (stuck-key
+/// guard; terminal auto-repeat keeps a held key held). Esc stays exit.
 pub fn run(rom: &[u8]) {
     let saved = save_term_settings();
     enter_raw_mode();
@@ -89,12 +98,29 @@ pub fn run(rom: &[u8]) {
     });
 
     let mut machine = Machine::new(rom, Quirks::default());
+    // Per-key hold counter: 0 = released, else frames since last press.
+    // Terminal auto-repeat resets it, so a held key stays held; a tap
+    // auto-releases after KEY_HOLD_FRAMES (stuck-key guard).
+    let mut hold: [u32; 16] = [0; 16];
     let stdout = io::stdout();
     loop {
         for b in rx.try_iter() {
             if b == ESC {
                 restore_term_settings(saved.as_deref());
                 return;
+            }
+            if let Some(k) = key_to_chip8(b) {
+                machine.set_key(k, true);
+                hold[k as usize] = 1;
+            }
+        }
+        for (k, age) in hold.iter_mut().enumerate() {
+            if *age > 0 {
+                *age += 1;
+                if *age > KEY_HOLD_FRAMES {
+                    machine.set_key(k as u8, false);
+                    *age = 0;
+                }
             }
         }
         machine.frame();
