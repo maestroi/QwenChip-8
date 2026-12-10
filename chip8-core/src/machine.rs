@@ -44,10 +44,36 @@ pub struct Machine {
 }
 
 impl Machine {
-    /// Load `rom` at `ROM_BASE` with a blank 64x32 screen and zero counters.
+    /// Load `rom` at `ROM_BASE` with a blank 64x32 screen and zero counters;
+    /// the 0–F font (A5a) is written at 0x050 first.
     /// A ROM longer than the space above the base is truncated (documented).
     pub fn new(rom: &[u8], quirks: Quirks) -> Self {
         let mut memory = [0u8; MEMORY_SIZE];
+        // A5a: the 16-char 0–F font (5 bytes each, 80 bytes) at the
+        // documented base 0x050, range 0x050–0x09F, below the ROM base.
+        // Glyph bytes per the Timendus "Write a Chip-8 emulator" guide.
+        const FONT: [[u8; 5]; 16] = [
+            [0xF0, 0x90, 0x90, 0x90, 0xF0], // 0
+            [0x20, 0x60, 0x20, 0x20, 0x70], // 1
+            [0xF0, 0x10, 0xF0, 0x80, 0xF0], // 2
+            [0xF0, 0x10, 0xF0, 0x10, 0xF0], // 3
+            [0x90, 0x90, 0xF0, 0x10, 0x10], // 4
+            [0xF0, 0x80, 0xF0, 0x10, 0xF0], // 5
+            [0xF0, 0x80, 0xF0, 0x90, 0xF0], // 6
+            [0xF0, 0x10, 0x20, 0x40, 0x40], // 7
+            [0xF0, 0x90, 0xF0, 0x90, 0xF0], // 8
+            [0xF0, 0x90, 0xF0, 0x10, 0xF0], // 9
+            [0xF0, 0x90, 0xF0, 0x90, 0x90], // A
+            [0xE0, 0x90, 0xE0, 0x90, 0xE0], // B
+            [0xF0, 0x80, 0x80, 0x80, 0xF0], // C
+            [0xE0, 0x90, 0x90, 0x90, 0xE0], // D
+            [0xF0, 0x80, 0xF0, 0x80, 0xF0], // E
+            [0xF0, 0x80, 0xF0, 0x80, 0x80], // F
+        ];
+        for (idx, glyph) in FONT.iter().enumerate() {
+            let base = 0x050 + idx * 5;
+            memory[base..base + 5].copy_from_slice(glyph);
+        }
         let end = ROM_BASE as usize + rom.len();
         if end <= MEMORY_SIZE {
             memory[ROM_BASE as usize..end].copy_from_slice(rom);

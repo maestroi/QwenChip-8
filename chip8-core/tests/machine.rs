@@ -15,9 +15,14 @@ fn rom_is_loaded_at_documented_base() {
         &[0x12u8, 0x34, 0x56],
         "ROM bytes must sit at the documented base 0x200"
     );
+    // A5a: the only non-blank area below the ROM base is the font at
+    // 0x050–0x09F (reference: Timendus guide); everything else stays blank.
+    let blank_below = (0..base)
+        .filter(|&a| !(0x050..0x0A0).contains(&a))
+        .all(|a| m.memory()[a] == 0);
     assert!(
-        m.memory()[0..base].iter().all(|&b| b == 0),
-        "memory below the ROM base stays blank"
+        blank_below,
+        "memory below the ROM base stays blank except the font at 0x050"
     );
 }
 

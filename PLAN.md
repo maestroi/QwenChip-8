@@ -117,7 +117,7 @@ until then verify with the direct headless commands plus a pixel-match against
   tests, red on old code "FAILED. 6 passed; 3 failed", green "ok. 9 passed; 0 failed". The
   DXYN arm reads the quirk via the existing public `Machine::quirks()` accessor — no
   `pub(crate)` field change needed, smaller diff than the plan wording. See NOTES.md.)
-- [ ] [core] A5a fontset bytes: in `Machine::new` (`chip8-core/src/machine.rs`) write the
+- [x] [core] A5a fontset bytes: in `Machine::new` (`chip8-core/src/machine.rs`) write the
   16-char 0–F font (5 bytes/char, 80 bytes) into memory 0x050–0x09F before the ROM loads at
   0x200 — base 0x050 and the exact glyph bytes are already confirmed in the NOTES.md A5
   handoff (do not re-investigate; no ROM-base adjustment needed). Write
@@ -126,7 +126,12 @@ until then verify with the direct headless commands plus a pixel-match against
   ROM bytes at 0x200 are untouched. Verify: `cargo test -q -p chip8-core --test a5` green
   and `./verify.sh` PASS (font is text infrastructure — `1-chip8-logo.ch8` still renders
   its own artwork at 0x250 per the NOTES.md A5 handoff; `scripts/checks/m2.sh` does not
-  exist yet, so verify with direct commands per the Group A note above).
+  exist yet, so verify with direct commands per the Group A note above). (Done 2026-12-10:
+  font const table in `Machine::new` before ROM copy; `tests/a5.rs` 3 tests red on old code
+  "FAILED. 1 passed; 2 failed", green "ok. 3 passed; 0 failed". Re-recorded the stale WS2
+  golden `machine.rs::rom_is_loaded_at_documented_base` (asserted all-below-0x200 blank —
+  pre-font state) to exclude the font range; see NOTES.md. verify.sh PASS, logo 520 lit px
+  unchanged.)
 - [ ] [core] A5b font drawable: add one integration test to `chip8-core/tests/a5.rs` that
   runs `A050` (ANNN → I=0x050) + `D005` (DXYN x=0 y=0 n=5) on a fresh `Machine` and
   asserts the drawn pixels equal glyph '0' (F0 90 90 90 F0) — proving the A5a font is
