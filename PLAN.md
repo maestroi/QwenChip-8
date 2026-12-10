@@ -359,10 +359,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   deliberately empty input script, rc=0 on keypad.txt. NOTE for 3.2b-ii: m5's
   liveness pair (input@2000 vs input@500) is byte-identical and can never pass as
   written — it must compare input-vs-no-input. Outputs in NOTES.md.)
-- [ ] 3.2b-i M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm` from
+- [x] 3.2b-i M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm` from
   the 3.2a keypad run (visually confirmed). One new file. Verify: a fresh 3.2a scripted run
   of 6-keypad is byte-identical to the recorded golden (`cmp` exits 0); paste output into
   NOTES.md.
+  (Done: golden recorded at --frames 5000 with roms/inputs/keypad.txt, 6157-byte P6 PPM,
+  rc=0; parser-rendered ASCII confirms the 4x4 grid of 16 key glyphs, 137 lit px. Fresh run
+  cmp rc=0; seen FAILING rc=1 with a last-byte-flipped golden copy. roms/ref/ is
+  git-ignored, so the golden stays on disk untracked like the other goldens. CHECKS.md +=
+  golden-keypad. check-milestones baseline unchanged: rc=1, same 4 parked FAILs — M5 still
+  dies on its liveness defect before the golden arm, fixed by 3.2b-ii.)
 - [ ] 3.2b-ii M5 keypad checker: the checker's m5 asserts the final frame matches the
   3.2b-i golden AND liveness — but the liveness pair MUST become input-vs-no-input:
   today's M5 FAIL is m5's own defect, its input@2000-vs-input@500 pair is byte-identical
