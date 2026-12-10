@@ -638,7 +638,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   vs quirks.png 66 -> 24, only row 4 (d-3 x50-57 content) remains; checker baseline now
   "5 milestone(s) FAIL" (M4 flags 99% + M4 result 96% stale, M7x2, M8); ./verify.sh OK;
   CHECKS.md += quirks-defaults-d5c (seen red). NOTES.md has the real outputs.)
-- [ ] 2.12c-iii-d-5d-i-1a-1 Resolve the 0x85C-vs-0x85E load anomaly (handoff NEXT STEP,
+- [x] 2.12c-iii-d-5d-i-1a-1 Resolve the 0x85C-vs-0x85E load anomaly (DONE: verdict in NOTES.md —
+  F265@0x67E loads V0..V2 so V2<-[0x85E] IS the clip result; handoff's "V1..V6/V2..V7"
+  labels misread Fx65 (moves V0..Vx, x+1 regs); row-4 string chain 0x6A8-0x6C8 keyed on V2,
+  domain {1,6,7,8} matches the clip test; F165@0x62A is the DISP.WAIT y=11 row).
+  Original text:
   part 1): disassemble ONLY roms/5-quirks.ch8 file bytes 0x356–0x4CE (addr 0x556–0x6CE,
   the result-rendering section — bounded dump, never the whole ROM) to determine which of
   the F165 block loads at 0x628 (`a85cf165`) / 0x67C (`a85cf265`) actually fetches the
