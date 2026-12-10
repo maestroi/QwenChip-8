@@ -725,31 +725,30 @@ records both the diagnosis and the working script. Split into i1/i2:
   domain stored here is {0,1,6,7} — 8=ERR3 comes from the hires path, noted; string chain
   0x6A8-0x6C8 anchors 0x9A5/0x9C5/0x9CA confirmed. Old dis.py 6xkk/8xyF mislabels flagged.
   No verdict, no source edits, no ROM runs; ./verify.sh OK.)
-- [!] 2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the
-  too-large i-1a-2 — NOTES.md only, zero source edits, zero ROM runs, no new disasm:
-  analysis of i-1a-2a's recorded semantics, grep-only on /tmp/opencode/quirks.dis if a
-  detail is missing). For each of the four comparisons record: which wired quirk dimensions
-  it touches (clip-draw / VF logical_vf_reset / shift_vf_reset / d-5b throttle timing), and
-  whether our semantics can yield the ERR-domain {6,7,8} while the ref yields 1
-  (V2=1 => "ON"). Append the verdict to NOTES.md; if the disasm alone cannot decide, record
-  the candidate dimensions and hand off — do NOT instrument the CLI.
-- [ ] 2.12c-iii-d-5d-i-1a-2b-alt Replace the blocked `- [!] ...2.12c-iii-d-5d-i-1a-2b`
-  (root cause of the still-failing M4 quirks reference diff 24) with a SMALLER,
-  DIFFERENT approach — do NOT retry the open-ended disasm analysis: both prior attempts
-  died (NOTES "increment likely too big" 6m timeout; openloop.log 11:40 split failure),
-  and the disasm facts are already recorded. Bounded experiment, ONE new file, no
-  disasm, no ROM runs, no CLI instrumentation: chip8-core/tests/clip_probe_replay.rs
-  replays the ROM's four clip comparisons as unit tests against the default-config
-  `step()`, using ONLY the recorded i-1a-2a semantics (NOTES 2.12c-iii-d-5d-i-1a-2a:
-  probe draws (28,29,6)/(22,2,2)->V5, (34,2,2)->V6, (61,5,6)/(3,4,2)->V7, (3,10,2)->V8;
-  comparisons 0x482-0x494; constants OFF=0 ON=1 ERR1=6 ERR2=7). Pin the V0 result each
-  comparison produces in OUR emulator (green: the current diverging value), then flip
-  one candidate dimension at a time in the test config (wrap ON / logical_vf_reset OFF /
-  d-5b throttle timing) and record in NOTES.md which comparison diverges and which
-  config yields the ref's V0=1 (ON). Verify: `cargo test -p chip8-core --test
-  clip_probe_replay` exits 0; paste the verdict into NOTES.md. This verdict is i-1a-3's
-  input; M4 quirks is NOT re-claimed until the body run's reference diff is 0 (lower
-  quirks-ratchet.min as fixes land, never raise it).
+- [ ] 2.12c-iii-d-5d-i-1a-2b-a Bounded API recon for the clip-probe replay test (grep-only
+  with `head -40` caps, zero source edits, zero ROM runs, NOTES.md append ONLY — do NOT
+  re-disassemble: NOTES 2.12c-iii-d-5d-i-1a-2a already records all four comparisons and the
+  probe draws; the 2b/2b-alt deaths were context overflow, not missing facts). Record in
+  NOTES.md the exact chip8-core public surface one integration test needs: the `step()`
+  entry point, how to write sprite bytes to memory at I, how to preset Vx/Vy/V0, and the
+  config/quirk struct field names for wrap, logical_vf_reset and the d-5b throttle timing
+  (grep-only on chip8-core/src/lib.rs and the config module; never a full file read).
+  ./verify.sh unchanged -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-b Create chip8-core/tests/clip_probe_replay.rs (ONE new file,
+  ONE test, no config flips): replay the first vertical clip probe from NOTES i-1a-2a
+  (probe draw (28,29,n=6) overflowing the bottom edge -> VF-captured V5, then the recorded
+  comparison pair 0x482 SKIP_NE V5,0 / 0x484 LD V0,01; constants OFF=0 ON=1) against the
+  default-config core via the API recorded in 2b-a, and PIN the current (diverging) VF and
+  V0 values with green assertions matching observed behavior — the test must pass as written,
+  pinning the diverging value, not the ref's. `cargo test -p chip8-core --test
+  clip_probe_replay` exits 0; ./verify.sh -> OK.
+- [ ] 2.12c-iii-d-5d-i-1a-2b-c Extend chip8-core/tests/clip_probe_replay.rs (same file, one
+  edit): add one test per candidate dimension — wrap ON / logical_vf_reset OFF / d-5b
+  throttle timing — replaying the same probe under each config with green assertions pinning
+  observed values, then append to NOTES.md the verdict: which comparison diverges and which
+  config yields the ref's V0=1 (ON). This verdict is i-1a-3's input; M4 quirks is NOT
+  re-claimed (reference diff stays 24; lower quirks-ratchet.min as fixes land, never raise).
+  `cargo test -p chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one
