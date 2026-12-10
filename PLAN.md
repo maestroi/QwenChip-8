@@ -124,7 +124,18 @@ until then verify with the direct headless commands plus a pixel-match against
   failed"; workspace 19 suites ok, 0 failed; `./verify.sh` exit 0 → "== PASS: format,
   build, tests, clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
   (ratchet unchanged). No stale golden referenced 8XY6/8XYE (grep clean). See NOTES.md.)
-- [ ] [core] A6d random: `CXNN`. Verify: unit test.
+- [x] [core] A6d random: `CXNN`. Verify: unit test. (Done 2026-12-10: new arm in
+  `chip8-core/src/cpu.rs` `0xC000..=0xCFFF` → Vx = random & NN; random source is a
+  deterministic xorshift32 in `Machine::next_rand()` (machine.rs, fixed seed
+  0x2545F491 — documented: games need variety, not entropy; deterministic keeps
+  headless/test runs reproducible). New `chip8-core/tests/a6d.rs` 5 tests written
+  FIRST: red on old code "FAILED. 1 passed; 4 failed" (mask/zero/variation asserts
+  fail on the nop, e.g. "left: 240 right: 0" — 0xF0 = untouched 0xFF pre-set; the 1
+  passing = PC-advance, nops advance PC too), green "ok. 5 passed; 0 failed";
+  workspace 20 suites ok, 0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build,
+  tests, clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
+  (ratchet unchanged). No stale golden outside the new a6d.rs (grep clean per the
+  LESSONS scoping rule). No CHECKS.md bullet (unit tests only). See NOTES.md.)
 - [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
   sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
   `beep()` reflects FX18).

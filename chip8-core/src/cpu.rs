@@ -4,7 +4,8 @@
 //! `ANNN` (I=NNN), the A6a bitwise logic `8XY1`/`8XY2`/`8XY3` (Vx = Vx OR/AND/XOR
 //! Vy) and the A6b arithmetic `8XY4`/`8XY5`/`8XY7` (add/subtract with VF
 //! carry/borrow flags), the A6c shifts `8XY6`/`8XYE` (Vx >>= 1 / <<= 1,
-//! VF = bit shifted out, Y ignored — modern default), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! VF = bit shifted out, Y ignored — modern default), the A6d random `CXNN`
+//! (Vx = random byte AND NN, deterministic xorshift32 source), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
@@ -32,7 +33,7 @@ impl Machine {
         (u16::from(hi) << 8) | u16::from(lo)
     }
 
-    /// Execute one fetched instruction (00E0/0000 + A1–A4a arms).
+    /// Execute one fetched instruction (implemented arms; see module doc).
     fn execute(&mut self, op: u16) {
         match op {
             0x00E0 => {
@@ -175,6 +176,15 @@ impl Machine {
             0xB000..=0xBFFF => {
                 self.pc = u16::from(self.v[0]).wrapping_add(op & 0x0FFF);
             }
+            // CXNN: Vx = random byte AND NN (A6d). The random source is
+            // the Machine's deterministic xorshift32 stream (documented in
+            // machine.rs); the Timendus guide specifies no exact values,
+            // only "random ... ANDs it with NN".
+            0xC000..=0xCFFF => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let rand = self.next_rand();
+                self.v[x] = rand & (op as u8);
+            }
             // DXYN (A4a drawing default + A4b `wrap_clip` quirk): draw an
             // N-row sprite starting at (Vx, Vy), XOR-ed into video memory.
             // Documented default: the START coordinates wrap (`& 63` /
@@ -219,7 +229,7 @@ impl Machine {
                 }
                 self.v[0xF] = u8::from(collision);
             }
-            _ => {} // unimplemented until A6+; stays a nop
+            _ => {} // unimplemented (0nnn, EXNN, FXNN groups); stays a nop
         }
     }
 }

@@ -41,6 +41,10 @@ pub struct Machine {
     ticks: u64,
     frames: u64,
     quirks: Quirks,
+    /// xorshift32 state for `CXNN` (A6d). Fixed non-zero seed: the stream
+    /// is deterministic per process so headless runs/tests are
+    /// reproducible; games only need variety, not entropy.
+    rand_state: u32,
 }
 
 impl Machine {
@@ -89,7 +93,18 @@ impl Machine {
             ticks: 0,
             frames: 0,
             quirks,
+            rand_state: 0x2545_F491, // classic non-zero xorshift32 seed
         }
+    }
+
+    /// Next pseudo-random byte (A6d `CXNN`): xorshift32 step, low byte.
+    pub(crate) fn next_rand(&mut self) -> u8 {
+        let mut x = self.rand_state;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.rand_state = x;
+        (x & 0xFF) as u8
     }
 
     /// Full address space (tests + later FX55/FX65).
