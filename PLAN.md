@@ -274,6 +274,21 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
+- [ ] 2.12c-ii-c-s1 Strengthen the M4 quirks result screen against the suite's documented
+  screen (smaller replacement for the blocked `- [!] 2.12c-ii-c` — that died twice on the
+  100k context cap, openloop.log; do NOT re-run fetch+diff as one open-ended job). One
+  fetch + one diff, small outputs only: (1) find the quirks result-screen screenshot URL
+  in the github.com/Timendus/chip8-test-suite README and
+  `curl -sL <url> -o /tmp/opencode/quirks.png` (never commit; if the raw URL 404s, list
+  the repo's docs/ via the GitHub API and record the path used); (2) verify 64x32 with
+  `python3 -c "from PIL import Image; print(Image.open('/tmp/opencode/quirks.png').size)"`
+  (python3+PIL and ImageMagick `convert` exist — probed 2026-12-10, no install needed);
+  (3) diff it against `roms/ref/5-quirks-result.ppm` with the 2.12a method (12x
+  block-centre sampling, bright-channel threshold) and print ONLY the differing-pixel
+  count. Verify: paste the curl rc, the PNG size and the diff count into NOTES.md. Diff
+  count 0 = the recorded result screen IS the suite's documented screen and M4 quirks is
+  fully met; any other number = record it and add the diagnosis as a NEW increment —
+  never re-claim M4 quirks on the self-consistent golden alone.
 - [x] 2.12c-iii-a Strengthen M4 quirks, step 3a of 3 (split: record vs wire, one file
   each): record `roms/ref/5-quirks-result.ppm` from the ii-c-verified result-screen run
   (copy the /tmp result PPM into roms/ref/; the golden is git-ignored). One new file, no
@@ -331,18 +346,25 @@ records both the diagnosis and the working script. Split into i1/i2:
   of 6-keypad is byte-identical to the recorded golden (`cmp` exits 0); paste output into
   NOTES.md.
 - [ ] 3.2b-ii M5 keypad checker: the checker's m5 asserts the final frame matches the
-  3.2b-i golden AND frames change (liveness). One file (`scripts/check-milestones.sh`).
-  Verify: `scripts/check-milestones.sh` M5 PASS with the golden match; paste output into
-  NOTES.md.
-- [ ] 3.3 M6 beep fix: decrement dt/st per frame in `run_frame` and track the sound
-  flag, no audio (chip8-core/src/lib.rs; the per-frame decrement is not implemented —
-  NOTES 2.9 defers it here; `sound` is never set today). TDD: a new chip8-core unit
-  test red first (decrement absent), then green. The M6 check itself is strengthened
-  in 3.3a.
+  3.2b-i golden AND liveness — but the liveness pair MUST become input-vs-no-input:
+  today's M5 FAIL is m5's own defect, its input@2000-vs-input@500 pair is byte-identical
+  (settled frames are static between press groups, NOTES 3.2a-ii) and can never pass as
+  written; compare the input@5000 run against the same ROM WITHOUT `--input` (137-px
+  grid vs 328-px platform screen — the CHECKS.md keypad-liveness pair). One file
+  (`scripts/check-milestones.sh`). Verify: `scripts/check-milestones.sh` M5 PASS with the
+  golden match; paste output into NOTES.md.
+- [ ] 3.3 M6 beep fix: set the `sound` flag (chip8-core/src/lib.rs; the field exists but
+  is never set today — FX18/FX15 must drive it), no audio. NOTE (contradiction resolved
+  2026-12-10, lead): the per-frame dt/st decrement is ALREADY implemented and asserted
+  (2.12c-ii-c-pre `[x]`, chip8-core/tests/timer_tick.rs, CHECKS.md timer-tick) — do NOT
+  re-implement or re-add it; this item's old text ("decrement not implemented") was stale.
+  TDD: a new chip8-core unit test red first (sound flag unset after FX18/FX15), then
+  green. The M6 check itself is strengthened in 3.3a.
 - [ ] 3.3a-i Strengthen the M6 check, part 1 of 2 (the check is weak today: m6 passes on
   exit 0 only — the Watch pattern of QA claiming "M6 met"): add a chip8-core test that
-  loads `roms/7-beep.ch8` and asserts st becomes non-zero (Fx15) and dt/st decrement per
-  frame. One new test file. Verify: the test passes, and the test is red when the 3.3
+  loads `roms/7-beep.ch8` and asserts st becomes non-zero (Fx15) and the sound flag is
+  set (do NOT duplicate the dt/st decrement assertion — tests/timer_tick.rs already has
+  it, 2.12c-ii-c-pre). One new test file. Verify: the test passes, and the test is red when the 3.3
   sound-flag/decrement code is removed; paste both real outputs into NOTES.md.
 - [ ] 3.3a-ii Strengthen the M6 check, part 2 of 2: make `scripts/check-milestones.sh` m6
   run the 3.3a-i test, so M6 PASS requires the assertion. One file. Verify:
