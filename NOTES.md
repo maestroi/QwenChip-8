@@ -50,3 +50,4 @@
 - Lesson: a red-only increment cannot pass the harness gate (attempt 2 died ending red); d-4a's
   test + d-4b's wiring must land together red->green in one session. d-4b left unticked for the
   lead; CHECKS.md bullet deferred to d-4c as planned. M4 quirks NOT re-claimed (row 5 needs d-5).
+- [qa] ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace -> 42 "test result: ok", 0 FAILED; cargo fmt --all --check rc=0. | cargo test -p chip8-core --test shift_vy_into_vx -> "ok. 4 passed; 0 failed" (file is new; wiring at lib.rs 0x8 arms 6/E: quirk ON -> v[x]=v[y]>>/<<1, VF untouched, default false). | Red-first reproduced in /tmp copy with wiring disabled -> "FAILED. 1 passed; 3 failed" exactly as claimed. | 4-flags 5000-frame run rc=0 -> cmp -s roms/ref/4-flags.ppm SAME; scripts/check-milestones.sh -> "4 milestone(s) FAIL" (M7x2+M8 parked + M4 stale golden), matching claimed baseline; git status clean at f7d5b0b.
