@@ -1,7 +1,8 @@
 //! Opcode execution. `run_cycles` advances PC and executes the opcodes that
 //! have landed so far: `00E0` (clear), `0000` (nop), the A1 register/memory
 //! group `6XNN` (Vx=NN), `7XNN` (Vx+=NN, carry unchanged), `8XY0` (Vx=Vy) and
-//! `ANNN` (I=NNN), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! `ANNN` (I=NNN), the A6a bitwise logic `8XY1`/`8XY2`/`8XY3` (Vx = Vx OR/AND/XOR
+//! Vy), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
@@ -70,7 +71,7 @@ impl Machine {
                 }
             }
             // 5XY0: skip one instruction if Vx == Vy. Guard keeps 5XY1..5XYE
-            // nops until A6a.
+            // nops (no such opcodes exist; the guard predates A6a).
             0x5000..=0x5FFF if op & 0x000F == 0 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 let y = ((op >> 4) & 0xF) as usize;
@@ -96,11 +97,23 @@ impl Machine {
                 let x = ((op >> 8) & 0xF) as usize;
                 self.v[x] = self.v[x].wrapping_add(op as u8);
             }
-            // 8XY0: Vx = Vy. Guard keeps 8XY1..8XYE nops until A6.
+            // 8XY0: Vx = Vy. Guard keeps 8XY4..8XYE nops until A6b/A6c.
             0x8000..=0x8FFF if op & 0x000F == 0 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 let y = ((op >> 4) & 0xF) as usize;
                 self.v[x] = self.v[y];
+            }
+            // A6a bitwise logic: 8XY1 = OR, 8XY2 = AND, 8XY3 = XOR — Vx :=
+            // Vx op Vy; Vy is not affected, and VF is left unchanged
+            // (documented default: the Timendus guide sets no flag here).
+            0x8000..=0x8FFF if matches!(op & 0x000F, 1..=3) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let y = ((op >> 4) & 0xF) as usize;
+                self.v[x] = match op & 0x000F {
+                    0x1 => self.v[x] | self.v[y],
+                    0x2 => self.v[x] & self.v[y],
+                    _ => self.v[x] ^ self.v[y],
+                };
             }
             // ANNN: I = NNN.
             0xA000..=0xAFFF => {

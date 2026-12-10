@@ -63,12 +63,19 @@ fn op_8xy0_copies_vy_to_vx() {
 }
 
 #[test]
-fn op_8xy1_is_still_a_nop_until_a6a() {
-    // Proves the 8XY0 arm is not over-broad: 8XY1 (0x8011) must NOT be
-    // treated as a copy. Updated when A6a implements 8XY1.
-    let mut m = Machine::new(&[0x61, 0x08, 0x80, 0x11], Quirks::default());
-    m.run_cycles(2);
-    assert_eq!(m.v(0), 0, "8XY1 is unimplemented; must not copy V1 into V0");
+fn op_8xy1_or_after_a6a() {
+    // Re-recorded golden (A6a, 2026-12-10): this test previously asserted
+    // 8XY1 (0x8011) was a nop — a golden of our own pre-A6a output. Per the
+    // Timendus guide (loop cache write-a-chip-8-emulator), 8XY1 sets
+    // Vx := Vx OR Vy: here V0=0x08 OR V1=0x03 -> V0=0x0B, V1 untouched.
+    let mut m = Machine::new(&[0x60, 0x08, 0x61, 0x03, 0x80, 0x11], Quirks::default());
+    m.run_cycles(3);
+    assert_eq!(
+        m.v(0),
+        0x0B,
+        "8XY1: V0 = V0 OR V1 = 0x08 | 0x03 = 0x0B (not nop 0x08, not copy 0x03)"
+    );
+    assert_eq!(m.v(1), 0x03, "8XY1 does not affect Vy");
 }
 
 #[test]
