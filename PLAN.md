@@ -82,12 +82,18 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
   `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
   Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
   roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
-- [ ] [check] Commit the upstream reference screens (moved ahead of WS8, lead 2026-12-10, so
-  the evidence ratchet compares against a reference from the first frames — GOAL.md: a pixel
-  count alone is never proof): Timendus suite `pictures/` — ibm-logo, corax+, flags; GPL-3.0,
-  licence note per GOAL.md — as `tests/refs/*.png`. References come from upstream ONLY —
-  never record a golden from this project's own output (LESSONS.md). Verify:
-  `ls tests/refs/`; paste output.
+- [ ] [check] Commit the upstream reference screen ibm-logo (moved ahead of WS8, lead
+  2026-12-10, so the evidence ratchet compares against a reference from the first frames —
+  GOAL.md: a pixel count alone is never proof): Timendus suite `pictures/ibm-logo` —
+  GPL-3.0, licence note per GOAL.md — as `tests/refs/ibm-logo.png`. References come from
+  upstream ONLY — never record a golden from this project's own output (LESSONS.md).
+  Verify: `ls tests/refs/`; paste output.
+- [ ] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
+  ibm-logo item): Timendus suite `pictures/corax+`, GPL-3.0, licence note per GOAL.md — as
+  `tests/refs/corax+.png`. Verify: `ls tests/refs/`; paste output.
+- [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
+  ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
+  `tests/refs/flags.png`. Verify: `ls tests/refs/`; paste output.
 - [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
   so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
   `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
@@ -101,10 +107,12 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
 - [ ] [cli] WS7 scripted input stub: `--input keys.txt` in headless mode — lines
   `<frame> <key> <press|release>` applied via `Machine::set_key` before that frame.
   Verify: a run with a keys file that presses a key exits 0 (diff check comes with M5).
-- [ ] [cli] WS6 TUI path: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
-  unicode half-block lines (` `/`▄`/`▀`/`█`), raw terminal via `stty` subprocess (std-only,
-  no crates), Esc exits cleanly and restores the terminal. Verify: run in a real terminal,
-  the frame renders, Esc restores the prompt; paste the transcript.
+- [ ] [cli] WS6a TUI rendering: `chip8-cli/src/tui.rs` — `--tui` renders the framebuffer as
+  unicode half-block lines (` `/`▄`/`▀`/`█`) to stdout, one frame per tick. Verify: run
+  `--tui` in a real terminal, the frame renders; paste the transcript.
+- [ ] [cli] WS6b TUI raw mode and clean exit: raw terminal via `stty` subprocess in `tui.rs`
+  (std-only, no crates), Esc exits cleanly and restores the terminal. Verify: run in a real
+  terminal, Esc restores the prompt; paste the transcript.
 - [ ] [ux] WS9 skeleton walkthrough: a tester runs `--tui roms/1-chip8-logo.ch8` in a real
   terminal over SSH, presses Esc, and reports whether the terminal is restored and what was
   drawn; report pasted into NOTES.md.
@@ -161,11 +169,15 @@ criterion, prints PASS/FAIL.
   Verify: unit tests per opcode.
 - [ ] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests.
 - [ ] [core] A6d random: `CXNN`. Verify: unit test.
-- [ ] [core] A7 timers and beep flag: `FX15` (set delay), `FX18` (set sound/beep flag),
-  `FX07` (read delay), timer decay in `tick()` at ~60 Hz. Verify: unit test (timer set,
-  frames tick it down, `beep()` reflects FX18).
-- [ ] [core] A8 keypad and wait-for-key: `EX9E`/`EXA1` polling the machine keypad, `FX0A`
-  blocking wait-for-key. Verify: unit test driving `set_key`.
+- [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
+  sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
+  `beep()` reflects FX18).
+- [ ] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
+  test (frames tick the delay timer down).
+- [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
+  Verify: unit test driving `set_key`.
+- [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
+  `set_key`.
 - [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
 - [ ] [core] A9b BCD: `FX33`. Verify: unit test.
 - [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
@@ -216,8 +228,11 @@ pasted output.
 - [ ] [core] D1 quirks defaults chosen and documented (GOAL constraint): settle
   shift / load-store increment / jump-with-offset / vF-reset / wrap-clip defaults to a
   baseline that makes `roms/` play correctly (start: standard, all off; change only with
-  evidence); document in `quirks.rs` doc comments and a README section. Verify: re-run
-  `m2.sh`, `m3.sh`, `m5.sh`, `m6.sh` — all still PASS.
+  evidence); document in `quirks.rs` doc comments. Verify: re-run `m2.sh`, `m3.sh`,
+  `m5.sh`, `m6.sh` — all still PASS.
+- [ ] [docs] D1b README section for the quirks defaults: state the settled defaults and
+  their rationale (P1 expands this into the full README). Verify: the section matches the
+  `quirks.rs` doc comments; paste the section.
 - [ ] [core] D2 corax+ (3) passes: run `sh scripts/checks/m4.sh`, diff against the
   upstream-documented result, fix each opcode edge case it finds as its own increment
   (e.g. shift VF behaviour, `BNNN`, `FX55`/`FX65`). Verify: `m4.sh` reports corax+ PASS.
