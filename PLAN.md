@@ -213,13 +213,23 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   "2 passed; 0 failed". `./verify.sh` rc=0, 38 ok suites, 0 FAILED, "== PASS: format, build,
   tests, clippy, evidence ratchet". B3a fully done — no swap, refutation note stands on
   B3a-1. See NOTES.md.)
-- [ ] [core] B3b scripted paddle input + m5 check: create `tests/keys/br8kout.txt` (WS7
+- [x] [core] B3b scripted paddle input + m5 check: create `tests/keys/br8kout.txt` (WS7
   syntax, pressing 'a'/'d' between frames, matching the fixed mapping) and
   `scripts/checks/m5.sh` — two headless `roms/br8kout.ch8` runs with the keys file plus a
   no-keys baseline; assert the paddle region differs from baseline (alive-check per
   GOAL.md) and that the 'a' vs 'd' runs diverge in the correct direction; add the CHECKS.md
   bullet for the evidence ratchet; plus a printed prompt for the human `--tui`
   confirmation. Verify: `sh scripts/checks/m5.sh` prints PASS; paste output.
+  (Done 2026-12-10: `tests/keys/br8kout.txt` (hex 7@100-110 = 'a' LEFT, 9@120-130 = 'd'
+  RIGHT) + `scripts/checks/m5.sh` — 3 headless 140-frame runs (baseline / key-7 lines /
+  key-9 lines derived from the committed file), asserts exact measured row-30 paddle ranges
+  30-35 / 22-27 / 42-47 + GOAL alive-check (cmp keyed vs base frames) + strict direction;
+  `$1` overrides the keys file for fail-proof. `sh scripts/checks/m5.sh` rc 0: "OK: m5
+  br8kout paddle responds to scripted input — 'a'(7) LEFT to x 22-27, 'd'(9) RIGHT to x
+  42-47 vs baseline [30-35]; alive-check passed" + human TUI prompt. Fail-proof: 1-frame-tap
+  keys file → 3 FAIL lines rc 1. CHECKS.md m5 bullet updated. `./verify.sh` rc 0, 38 ok
+  suites, 0 FAILED, ratchet 93.55 holds. No source change → no TDD red step (data + script
+  only). See NOTES.md.)
 - [ ] [ux] UX after Group B: a tester plays Br8kout with `cargo run -p chip8-cli -- --tui
   roms/br8kout.ch8` over SSH: title screen, a key starts play, paddle slides with A/D, ball
   bounces, bricks disappear, score changes, Esc restores the terminal; report pasted in.

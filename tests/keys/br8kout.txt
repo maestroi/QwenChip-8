@@ -1,0 +1,8 @@
+# br8kout paddle script (WS7 syntax: <frame> <key> <press|release>, hex keys).
+# 'a' -> 7 moves the paddle LEFT, 'd' -> 9 moves it RIGHT (measured 2026-12-10,
+# roms/br8kout.ch8, paddle = row 30; a 10-frame tap moves it 8-12 px).
+# scripts/checks/m5.sh derives the per-key variants from this file.
+100 7 press
+110 7 release
+120 9 press
+130 9 release

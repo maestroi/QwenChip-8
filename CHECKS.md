@@ -152,9 +152,16 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   `.git/openloop-evidence/{m1.build.txt,m1.verify.txt,m1.txt}` (no .ppm — M1 has no
   frame). Proven able to fail: run on a clone with a deliberately broken
   `chip8-core/src/lib.rs` → "FAIL: cargo build --workspace exited nonzero" exit 1.
-- **m5-br8kout** (M5): `sh scripts/checks/m5.sh` — br8kout frames before/after scripted A/D
-  input differ in the paddle region (alive-check per GOAL.md) + human TUI confirmation.
-  Moderate: proves motion and input wiring, not game correctness.
+- **m5-br8kout** (M5): PASS — `sh scripts/checks/m5.sh` exit 0, "OK: m5 br8kout paddle
+  responds to scripted input — 'a'(7) LEFT to x 22-27, 'd'(9) RIGHT to x 42-47 vs baseline
+  [30-35]; alive-check passed" (2026-12-10). Three headless 140-frame runs of
+  `roms/br8kout.ch8`: no keys (baseline), the key-7 lines of `tests/keys/br8kout.txt`
+  ('a' in the TUI), the key-9 lines ('d'); asserts the exact measured row-30 paddle ranges
+  (30-35 / 22-27 / 42-47 — measured + QA-reproduced; direction 7=LEFT/9=RIGHT cross-verified
+  in B3a) and the GOAL alive-check (each keyed frame differs from baseline). Proven able to
+  fail: `sh scripts/checks/m5.sh <1-frame-tap keys file>` → three FAIL lines (a-run frame
+  equals baseline, range mismatch, not strictly LEFT) exit 1. Prints the human `--tui`
+  confirmation prompt on pass. Moderate: proves motion + input wiring, not game correctness.
 - **m6-danm8ku** (M6): `sh scripts/checks/m6.sh` — title frame non-blank + frame after
   scripted input differs. WEAK as planned ("non-blank" proves little) — strengthen with the
   documented title layout once a reference exists.
