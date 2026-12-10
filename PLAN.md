@@ -78,8 +78,11 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   currently report FAIL — that is the honest baseline. (Done 2026-12-10; the baseline assumption
   is stale — the binary already exists from Phase 0a, so the honest report is PASS, not FAIL.
   TDD test `scripts/test_m1.sh`; can-fail proven in a no-Cargo.toml sandbox → exit 1.)
-- [ ] [checks] `scripts/checks/m2.sh` per ACCEPTANCE (M2: IBM-logo frame is 64x32, non-blank,
-  matches the recorded reference). Currently FAIL.
+- [x] [checks] `scripts/checks/m2.sh` per ACCEPTANCE (M2: IBM-logo frame is 64x32, non-blank,
+  matches the recorded reference). Currently FAIL. (Done 2026-12-10; honest baseline: the check
+  exists and reports FAIL "blank" — the emulator cannot draw sprites yet and no reference exists.
+  TDD test `scripts/test_m2.sh`: passes only on a non-blank frame matching its reference (sandbox),
+  fails on the real blank frame; M2 listed in known-open.txt so run.sh stays green.)
 - [ ] [checks] `scripts/checks/m3.sh` per ACCEPTANCE (M3: CHIP-8-logo frame matches golden).
   Currently FAIL.
 - [ ] [checks] `scripts/checks/m4.sh` (M4: corax+/flags/quirks final frames 100% pixel-match vs

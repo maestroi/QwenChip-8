@@ -180,3 +180,25 @@ Learnings / dead ends:
   in the same increment. No ARCHITECTURE.md boundary change: m1.sh only shells out to cargo and
   checks the binary path, nothing new in the module graph.
 - [qa] QA-PASS 2026-12-10 (increment: scripts/checks/m1.sh, commit 76d1a30) | sh scripts/checks/m1.sh -> "m1.sh: PASS — cargo build ok, target/debug/chip8-cli exists (4748456 bytes)" EXIT=0; ls -l confirms 4748456 bytes — matches NOTES verbatim. | sh scripts/checks/run.sh -> "M1: PASS" / "run.sh: OK — 1 check(s) run, no unlisted failure" EXIT=0; sh scripts/test_m1.sh -> PASS EXIT=0 (I read it: asserts exit 1+FAIL in a no-Cargo.toml sandbox, real can-fail proof). | ./verify.sh -> "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" / "verify.sh: OK — build, tests, fmt and clippy all passed" EXIT=0; git status clean. | Goal met: M1 measured honestly (build+binary, exit 0/1); the plan's "must report FAIL" was stale (binary pre-existed, proven by evidence.sh), deviation documented in PLAN.md/CHECKS.md — honest, not a violation. ACCEPTANCE: M1+M9 met by real output; M2-M8 open. No misquotes.
+
+## 2026-12-10 — increment: scripts/checks/m2.sh (ACCEPTANCE M2 check, PLAN Phase 0)
+- TDD: wrote `scripts/test_m2.sh` FIRST; red on old code: "test_m2.sh: FAIL:
+  scripts/checks/m2.sh does not exist" EXIT=1. After implementing: "test_m2.sh: PASS — m2.sh
+  fails on the real (blank) repo frame and passes only on a non-blank frame matching its
+  reference" EXIT=0. Can-fail proven on real content: sandbox fake CLI with a blank 64x32 P6 →
+  exit 1 + "blank"; non-blank frame with a mismatching reference → exit 1; non-blank frame
+  byte-matching its reference → exit 0 + PASS (sandbox fake git repo, fake chip8-cli).
+- Real runs: `sh scripts/checks/m2.sh` → "m2.sh: FAIL: frame is blank (0 non-zero pixel bytes) —
+  the IBM logo did not render" EXIT=1 (honest baseline: step() decodes 00E0/0000 only, so the IBM
+  ROM renders nothing; no reference exists yet — recorded only in Phase 3 M2 against the
+  Timendus documented screen, never our own output). `sh scripts/checks/run.sh` → "M1: PASS" /
+  "M2: FAIL" + "M2: known-open — not yet met, does not block" / "run.sh: OK — 2 check(s) run, no
+  unlisted failure" EXIT=0 (M2 added to known-open.txt). `./verify.sh` tail →
+  "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" / "verify.sh: OK —
+  build, tests, fmt and clippy all passed" EXIT=0.
+- Learnings: P6 header is 13 bytes ("P6\n64 32\n255\n"), so the payload starts at byte 14
+  (`tail -c +14`) — evidence.sh's 6157 = 6144 + 13 confirms it. The sandbox fake CLI must write
+  its frame deterministically from a payload file, not an env var, because m2.sh invokes it
+  without the test's environment. No ARCHITECTURE.md boundary change: m2.sh only shells out to
+  the CLI and the evidence dir, like m1.sh. CHECKS.md gets a checks-m2 bullet keyed to the
+  passing test script (m2.sh itself cannot pass until Phase 3 M2).

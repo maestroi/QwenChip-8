@@ -52,6 +52,15 @@
   with no Cargo.toml (where cargo build really fails). Seen red on purpose: before m1.sh existed
   → "test_m1.sh: FAIL: scripts/checks/m1.sh does not exist", exit 1.
 
+- **checks-m2**: `sh scripts/test_m2.sh` — exit 0 = pass. TDD test for
+  `scripts/checks/m2.sh` (ACCEPTANCE M2: IBM-logo frame 64x32, non-blank, byte-matches the
+  recorded reference `.git/openloop-evidence/m2-frame.ref.ppm`). Exact values: real repo →
+  exit 1 + FAIL naming "blank" (honest baseline — no sprite opcodes yet, no reference);
+  sandbox fake CLI with a non-blank 64x32 P6 matching its reference → exit 0 + PASS;
+  blank frame → exit 1 "blank"; mismatching reference → exit 1. Seen red on purpose: before
+  m2.sh existed → "FAIL: scripts/checks/m2.sh does not exist", exit 1. m2.sh itself reports
+  FAIL today (M2 in known-open.txt, does not block run.sh).
+
 No ROM/render check passes yet: M1 (build + binary) is met, but no ROM has been run against a
 recorded reference. The remaining `scripts/checks/m*.sh` per-milestone checks are later Phase 0
 increments; each must report FAIL until its milestone is met. Golden/reference frames do not exist
