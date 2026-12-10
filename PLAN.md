@@ -160,12 +160,17 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   measured value", exit 0; built-in fail proof produced "FAIL: pixel-match 93.55% <
   evidence.min 99.99%", floor restored to 93.55 (verified `cat evidence.min`); `./verify.sh`
   exit 0. See NOTES.md.)
-- [ ] [check] Commit the upstream 1-chip8-logo reference (split from the M2 check item —
+- [x] [check] Commit the upstream 1-chip8-logo reference (split from the M2 check item —
   reference commits are their own increments, same upstream-only rule as the
   ibm-logo/corax+ refs): download verbatim from the Timendus suite (GPL-3.0, licence
   note per `tests/refs/README.md` — check the suite README/pictures listing for the
   exact file); if upstream has no such picture, record that finding in NOTES.md and the
   next increment uses its fallback. Verify: `ls tests/refs/`; paste output.
+  (Done 2026-12-10: upstream picture is `pictures/chip-8-logo.png` (suite README links it
+  for 1-chip8-logo.ch8); downloaded verbatim as `tests/refs/chip-8-logo.png` (sha256
+  50ada4a8…d1f18d, 768x384 = 12x scale), README entry added. Sanity compare: our frame 10
+  point-sampled vs it = AE 0 — EXACT match, so m2.sh gets a real pixel-match ratchet, no
+  lit-px-floor fallback needed. `ls tests/refs/` output in NOTES.md.)
 - [ ] [check] M2 check script, strengthened (split from the original M2 item — was
   exit-0 + pixel count, weak, GOAL.md: a count alone is never proof):
   `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8` exits 0 with PPM
