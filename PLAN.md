@@ -137,13 +137,15 @@ until then verify with the direct headless commands plus a pixel-match against
   directly, so a ROM that pushes I > 0xFFF via FX1E then draws would panic — no committed
   ROM does. No stale golden: grep FX1E/FX29/0x1E/0x29 across tests/cli/scripts/CHECKS.md
   matched only a2.rs's ROM-byte index `rom[0x29]` and this increment's own a9a.rs.)
-- [ ] [core] A9b BCD (1/2): add the `FX33` arm to the `0xF000..=0xFFFF` match in
+- [x] [core] A9b BCD (1/2): add the `FX33` arm to the `0xF000..=0xFFFF` match in
   `chip8-core/src/cpu.rs` (same shape as A9a's arm; `mem[vx] = v/100`,
   `mem[vx+1] = (v/10)%10`, `mem[vx+2] = v%10`, VF/I/other regs untouched — the approach
   the failed attempt already validated per NOTES.md) AND create `chip8-core/tests/a9b.rs`
   with unit tests using only the pre-existing public API, in the SAME increment (tests and
   fix together — never end red). Make NO ROM-scan claims in a9b.rs comments or NOTES.md yet.
   Verify: `cargo test -q -p chip8-core --test a9b` then `./verify.sh` exits 0.
+  (Done 2026-12-10: arm in cpu.rs + `chip8-core/tests/a9b.rs`, 6 tests; red→green;
+  no ROM-scan claims made here — ground truth is the (2/2) item.)
 - [ ] [core] A9b BCD (2/2): ground-truth the ROM claims — byte-scan the committed corax+
   ROM (hexdump/grep for the `F?33` opcode sites) and run it headless `--frames 20`, then
   write ONLY the verified addresses/operand values into the a9b.rs comments and NOTES.md

@@ -259,12 +259,30 @@ impl Machine {
                     _ => self.i = FONT_BASE + u16::from(self.v[x] & 0x0F) * 5,
                 }
             }
+            // A9b BCD: FX33 stores the three decimal digits of VX at
+            // I, I+1, I+2 (Timendus guide's example: VX = 156 -> 1, 5,
+            // 6). Digits are VX/100, (VX/10)%10, VX%10. VF, I and the
+            // other registers are untouched (the guide leaves the VIP's
+            // VF result "undefined" for these ALU instructions).
+            0xF000..=0xFFFF if op & 0x00FF == 0x33 => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let value = self.v[x];
+                let digits = [value / 100, (value / 10) % 10, value % 10];
+                for (n, digit) in digits.into_iter().enumerate() {
+                    let addr = self.i.checked_add(n as u16);
+                    if let Some(addr) = addr {
+                        if let Some(slot) = self.memory.get_mut(addr as usize) {
+                            *slot = digit;
+                        }
+                    }
+                }
+            }
             // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
-            // timer; the remaining FXNN opcodes (FX33, FX55/FX65) stay
-            // nops until A9. FX0A is the A8b arm below.
+            // timer; the remaining FXNN opcodes (FX55/FX65) stay
+            // nops until A9c. FX0A is the A8b arm below.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
                 match op & 0x00FF {
