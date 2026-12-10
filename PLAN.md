@@ -40,7 +40,7 @@ end BEFORE any other increment.
   `00E0` clear and `0000` nop (one unit test with hand-computed bytes); then
   `chip8-core/src/quirks.rs` — `Quirks` with `Default` wired into `Machine::new` (one unit
   test). One file per change; `./verify.sh` exits 0 after each.
-- [ ] [cli] Gate prerequisite 3 of 3 (headless path + evidence; = the WS5 / ibm-logo
+- [x] [cli] Gate prerequisite 3 of 3 (headless path + evidence; = the WS5 / ibm-logo
   reference / WS8 items below — NOTES.md: "cannot open scripts/evidence.sh"):
   `chip8-cli/src/headless.rs` + arg parsing in `chip8-cli/src/main.rs` for
   `--frames N --screenshot out.ppm` writing a P3 PPM from `Machine::screen()`; commit the
@@ -103,11 +103,11 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
   (placeholder: all flags off) wired into `Machine::new`; doc comment says the real
   defaults are chosen in Phase 4. Verify: one unit test that `Quirks::default()` compiles
   and is accepted by `Machine::new`.
-- [ ] [cli] WS5 headless path: `chip8-cli/src/headless.rs` + arg parsing in `main.rs` for
+- [x] [cli] WS5 headless path: `chip8-cli/src/headless.rs` + arg parsing in `main.rs` for
   `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
   Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
   roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
-- [ ] [check] Commit the upstream reference screen ibm-logo (moved ahead of WS8, lead
+- [x] [check] Commit the upstream reference screen ibm-logo (moved ahead of WS8, lead
   2026-12-10, so the evidence ratchet compares against a reference from the first frames —
   GOAL.md: a pixel count alone is never proof): Timendus suite `pictures/ibm-logo` —
   GPL-3.0, licence note per GOAL.md — as `tests/refs/ibm-logo.png`. References come from
@@ -119,7 +119,7 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
 - [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
   `tests/refs/flags.png`. Verify: `ls tests/refs/`; paste output.
-- [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
+- [x] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
   so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
   `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
   fails when the measured number is worse than `evidence.min`. Metric: pixel-match against

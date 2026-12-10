@@ -1,0 +1,48 @@
+#!/bin/sh
+# Evidence ratchet (GOAL.md / WS8): run the headless path on a known input,
+# compare the frame against the committed UPSTREAM reference (never a golden
+# from our own output), write .git/openloop-evidence/{frame.ppm,evidence.txt}
+# and fail when the measured pixel-match is worse than evidence.min.
+# Metric: binarize both frames by luminance (>= 128 = on) and count matching
+# pixels out of 2048. The reference is the 12x-scaled 64x32 Timendus picture,
+# reduced back to exactly 64x32 grayscale.
+# Optional $1 overrides the reference path (used to prove the check can fail).
+set -eu
+cd "$(dirname "$0")/.."
+
+EV="$(git rev-parse --git-dir)/openloop-evidence"
+mkdir -p "$EV"
+REF="${1:-tests/refs/ibm-logo.png}"
+ROM=roms/1-chip8-logo.ch8
+FRAMES=1
+
+command -v convert >/dev/null 2>&1 || { echo "FAIL: ImageMagick convert needed for the reference compare" >&2; exit 1; }
+[ -f "$REF" ] || { echo "FAIL: reference $REF missing" >&2; exit 1; }
+[ -f evidence.min ] || { echo "FAIL: evidence.min missing" >&2; exit 1; }
+
+cargo run -q -p chip8-cli -- --frames "$FRAMES" --screenshot "$EV/frame.ppm" "$ROM" || exit 1
+
+# Reference -> 64x32 grayscale luminance, one value per pixel (2048 lines).
+convert "$REF" -resize 64x32! -colorspace Gray -depth 8 txt:- \
+    | sed -nE 's/.*gray[ab]?\(([0-9]+).*/\1/p' > "$EV/evidence.ref.txt"
+[ "$(wc -l < "$EV/evidence.ref.txt")" -eq 2048 ] || { echo "FAIL: reference did not reduce to 2048 pixels" >&2; exit 1; }
+
+# Our P3 PPM: skip the 3 header lines, each pixel is 3 identical samples.
+awk 'NR>3 {for (i = 1; i <= NF; i += 3) print ($i >= 128) ? 1 : 0}' "$EV/frame.ppm" > "$EV/frame.on"
+
+PCT=$(paste "$EV/frame.on" "$EV/evidence.ref.txt" \
+    | awk '{n++; f = $1; r = ($2 >= 128) ? 1 : 0; if (f == r) m++} END {printf "%.2f", 100 * m / n}')
+MIN=$(cat evidence.min)
+
+{
+    echo "evidence: headless --frames $FRAMES $ROM"
+    echo "reference: $REF (upstream, luminance>=128 binarized)"
+    echo "pixel-match: $PCT% (min $MIN%)"
+    date -u +"%Y-%m-%dT%H:%M:%SZ"
+} > "$EV/evidence.txt"
+
+if awk -v p="$PCT" -v m="$MIN" 'BEGIN {exit !(p < m)}'; then
+    echo "FAIL: pixel-match $PCT% < evidence.min $MIN%" >&2
+    exit 1
+fi
+echo "OK: pixel-match $PCT% >= evidence.min $MIN%"
