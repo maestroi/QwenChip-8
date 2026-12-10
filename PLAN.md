@@ -97,9 +97,10 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
   `tick()`/`frame()` counters. Verify: one unit test (screen is 64x32 blank; ROM bytes are
   in memory at the documented base). (Done as Gate prereq 2, 2026-12-10 — duplicate item;
   base 0x200 confirmed against the ref CHIP-8 doc; verified in NOTES.md 2026-12-10.)
-- [ ] [core] WS3 cpu stub: `chip8-core/src/cpu.rs` — PC advance plus `00E0` (clear) and
+- [x] [core] WS3 cpu stub: `chip8-core/src/cpu.rs` — PC advance plus `00E0` (clear) and
   `0000` (nop) executed via `run_cycles`. Verify: one unit test with hand-computed bytes
-  (a pixel is set, then cleared by `00E0`).
+  (a pixel is set, then cleared by `00E0`). (Done as Gate prereq 2, 2026-12-10 — duplicate
+  item; `chip8-core/tests/cpu.rs` covers both opcodes + PC advance, verified in NOTES.md.)
 - [ ] [core] WS4 quirks stub: `chip8-core/src/quirks.rs` — `Quirks` struct with `Default`
   (placeholder: all flags off) wired into `Machine::new`; doc comment says the real
   defaults are chosen in Phase 4. Verify: one unit test that `Quirks::default()` compiles
