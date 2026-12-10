@@ -28,7 +28,7 @@ TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
 
-- [ ] [core] WS1a (first half of the failed WS1, pulled up because NOTES.md attempt 1
+- [x] [core] WS1a (first half of the failed WS1, pulled up because NOTES.md attempt 1
   failed with "no Cargo.toml"): create root `Cargo.toml` — `[workspace]` with
   `members = ["chip8-core"]`, `resolver = "2"` — plus `chip8-core/Cargo.toml`
   (lib, name `chip8-core`, version 0.1.0, edition 2021, zero dependencies) and

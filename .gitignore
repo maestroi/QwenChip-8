@@ -12,4 +12,6 @@ __pycache__/
 *.profraw
 *.dmp
 core
+/target/
+*.ppm
 .DS_Store
