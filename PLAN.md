@@ -15,27 +15,29 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — wire the checks that already pass, then the MVP path (lead run 2026-12-10, fifth pass)
+## Top priority — the MVP path: TUI + scripted input so both games play (lead run 2026-12-10, sixth pass)
 
-Group A is DONE — do NOT reopen CPU opcode work: A6a–A9c, A10a all landed and archived
-(PLAN-archive.md). Wiring is DONE — do NOT re-wire `frame()`→`run_cycles` (WS-WIRE2
-archived). Ground truth measured once today (each command run once, outputs in
-CHECKS.md): `sh scripts/evidence.sh` exit 0 ("OK: pixel-match 93.55% >= evidence.min
-87.74%" — M7 ratchet holds). `2-ibm-logo.ch8` 10 frames vs `tests/refs/ibm-logo.png`
-(point-sampled): ours 230 / ref 230, overlap 230, extra 0, missed 0 — EXACT (M3 met by
-measurement). `3-corax+.ch8` 60 frames vs `tests/refs/corax+.png`: ours 563 / ref 563,
-overlap 563, extra 0, missed 0 — EXACT (the old "ref 732 / missed 169 / partial" was
-the same interpolating-reduce artifact A10a fixed for ibm-logo; with `-filter point`
-corax+ matches too — D2's opcode work is done, only the m4.sh script is missing).
-`br8kout.ch8` 30 frames = 205 lit px; `danm8ku.ch8` 30 frames = 152 lit px (was 0 —
-C1's "fully blank" observation is stale, it renders partially now); `1-chip8-logo.ch8`
-exit 0, P3, 520 lit px (WEAK criterion — no reference committed for this ROM). flags
-compare cannot run (`tests/refs/flags.png` not committed). The loop's m2–m7 check
-failures are MECHANICAL: `scripts/checks/*.sh` and `tests/keys/` do not exist — not
-emulator faults. Order of attack: (1) wire `scripts/checks/m3.sh`/`m4.sh` (both encode
-compares that pass TODAY) + `m7.sh`/`m2.sh`; (2) MVP path: WS7 scripted input → WS6a/WS6b
-TUI → B1 keys → B3/m5.sh → a human plays br8kout → C1 danm8ku → m6.sh → a human plays
-danm8ku; (3) conformance (D1/D3/D4–D6) and polish last.
+Group A is DONE and the m2/m3/m4/m7 check scripts are WIRED — do NOT reopen CPU opcode
+work or re-wire check scripts that exist. Ground truth measured once today (each command
+run once): `./verify.sh` exit 0 ("== PASS: format, build, tests, clippy, evidence
+ratchet"); `sh scripts/evidence.sh` exit 0 ("OK: pixel-match 93.55% >= evidence.min
+93.55%" — M7 ratchet holds); `sh scripts/checks/m2.sh` → "OK: m2 chip8-logo exact match —
+overlap 520, extra 0, missed 0 (ours 520 / ref 520)"; `sh scripts/checks/m3.sh` → "OK: m3
+exact match — overlap 230, extra 0, missed 0 (ours 230 / ref 230)"; `sh scripts/checks/m4.sh`
+→ "OK: m4 corax+ exact match — overlap 563, extra 0, missed 0 (ours 563 / ref 563)";
+`sh scripts/checks/m7.sh` → "OK: m7 — ratchet holds at 93.55 and fails when the floor is
+raised past the measured value". Game state re-measured: `br8kout.ch8` 30 frames = 205
+lit px, `danm8ku.ch8` 30 frames = 152 lit px (C1's stale "fully blank" note stays dead —
+diagnose danm8ku from the 152-px frame). flags compare cannot run (`tests/refs/flags.png`
+not committed). The loop's remaining check failures (m5-br8kout, m6-danm8ku) are
+MECHANICAL: `scripts/checks/m5.sh`, `m6.sh` and `tests/keys/` do not exist — not emulator
+faults; the existing B3/C1/C2 items cover them, so no new increments were added.
+Order of attack: (1) MVP path — WS7 scripted input → WS6a/WS6b TUI → WS9 walkthrough →
+B1 keys → B2/B3 + m5.sh → a human plays br8kout → C1 danm8ku → C2 + m6.sh → a human plays
+danm8ku; (2) the two Phase 2 items (m1.sh, evidence naming) are small and non-blocking and
+stay where they are; (3) then conformance (flags-ref + D1/D3/D4–D6) and polish — the
+flags-ref commit and the two Group A UX verification items (re-check, UX 2/2) moved below
+the MVP path this pass (MVP-first ruling applies to verification work too).
 
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
@@ -56,11 +58,14 @@ scripted input (WS7) and the check scripts — the MVP path. One module per incr
 output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commit 8c10d0d.)
 
 
-(Group A is COMPLETE — lead 2026-12-10 fifth pass: A6a–A9c and A10a all landed and are
-[x]/archived; ibm-logo and corax+ now match their upstream references EXACTLY under
-point-sampled reduction. The old note "unimplemented opcodes are the root cause of all
-six failing checks" is stale: the m2–m7 loop checks now fail only because
-`scripts/checks/*.sh` do not exist — see the top wiring increment.)
+(Group A is COMPLETE — lead 2026-12-10: A6a–A9c and A10a all landed and are
+[x]/archived; ibm-logo and corax+ match their upstream references EXACTLY under
+point-sampled reduction, and `scripts/checks/m2.sh`/`m3.sh`/`m4.sh`/`m7.sh` exist and pass
+(lead sixth pass, measured once: 520/520, 230/230, 563/563, ratchet 93.55 holds). The old
+notes "unimplemented opcodes are the root cause of all failing checks" and "m2–m7 loop
+checks fail only because `scripts/checks/*.sh` do not exist" are both stale: only the
+m5-br8kout / m6-danm8ku loop checks still fail, mechanically — `scripts/checks/m5.sh`,
+`m6.sh` and `tests/keys/` do not exist; the MVP path below is the fix.)
 
 ### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
 
@@ -96,19 +101,12 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   `chip8-cli/tests/help.rs` written FIRST, red "0 passed; 2 failed" (old code dies
   "missing --frames N" exit 1) → green "2 passed; 0 failed"; `cargo run -q -p chip8-cli
   -- --help; echo rc=$?` → usage text + rc=0; `./verify.sh` exit 0. See NOTES.md.)
-- [ ] [ux] re-check: after the `--help` fix, re-run the UX sequence — `--help` shows usage
-  rc=0; the 10-frame `2-ibm-logo.ch8` screenshot is still rc 0 / P3 and the reading is
-  unchanged (IBM logo, no text line).
-- [ ] [ux] UX after Group A (2/2) — compare the screenshot reading with the upstream reference:
-  reduce `tests/refs/ibm-logo.png` with `convert -filter point -resize 64x32!` to a small PNG
-  (never read the 768x384 original — keep context small), open it with the read tool, and
-  confirm the logo blocks match the 1/2 screenshot shape-for-shape; paste the final UX report
-  (what was seen, that it matches the upstream-documented output, no text line) into NOTES.md.
-  No source change; `./verify.sh` must exit 0.
 
-- [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
-  ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
-  `tests/refs/flags.png`. Verify: `ls tests/refs/`; paste output.
+(The two Group A UX verification items — the `--help` re-check and the upstream-reference
+shape comparison (2/2) — moved below the MVP path, lead sixth pass: the MVP-first ruling
+applies to verification work too. They now sit in Phase 4. The flags reference commit also
+moved below the MVP path — it only unblocks D3, which is conformance work behind MVP.)
+
 - [x] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
   so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
   `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
@@ -135,10 +133,10 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
 ## Phase 2 — Milestone checks early (progress measured, not claimed)
 
 One small check script per ACCEPTANCE.md milestone. Each is `scripts/checks/mN.sh`: runs the
-acceptance command, asserts the criterion, prints PASS/FAIL. (Lead 2026-12-10, fifth pass:
-m2/m3/m4/m7 moved to the top unchecked list — their compares pass today, so they are wired
-before anything else; m5/m6 merged into B3/C2 below because they need scripted input and a
-working TUI first.)
+acceptance command, asserts the criterion, prints PASS/FAIL. (Lead 2026-12-10 sixth pass:
+m2/m3/m4/m7 are DONE and pass — archived; the two items below are small and non-blocking,
+they stay here; m1/m5/m6 were the last unwired loop checks — m5/m6 live in B3/C2 because
+they need scripted input and a working TUI first.)
 
 - [ ] [check] M1 check: `scripts/checks/m1.sh` — `cargo build --workspace` and
   `./verify.sh` both exit 0 ("PASS: format, build, tests, clippy"). Verify: `sh scripts/checks/m1.sh`.
@@ -174,10 +172,11 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
 
 - [ ] [core] C1 diagnose Danm8ku's partial render: run it headless, find what still stops
   the title/gameplay, fix it (one opcode or behaviour per increment; repeat only if more
-  than one gap). Observed 2026-12-10 (fifth pass): `--frames 30` renders 152 lit px — the
-  old "0 lit px, fully blank" note is STALE (Group A landed since); the screen is partial,
-  not blank, so diagnose from the rendered frame, not from a blank-frame assumption.
-  Verify: unit test for the fixed behaviour + headless run showing more of the title.
+  than one gap). Observed 2026-12-10 (sixth pass, re-measured): `--frames 30` renders
+  152 lit px — the old "0 lit px, fully blank" note is STALE (Group A landed since); the
+  screen is partial, not blank, so diagnose from the rendered frame, not from a blank-frame
+  assumption. Verify: unit test for the fixed behaviour + headless run showing more of the
+  title.
 - [ ] [core] C2 scripted input for Danm8ku + m6 check: commit `tests/keys/danm8ku.txt`
   (start key + movement) and create `scripts/checks/m6.sh` — title frame non-blank, frame
   after a scripted key differs from the frame before it. Verify:
@@ -199,13 +198,18 @@ pasted output.
 - [ ] [docs] D1b README section for the quirks defaults: state the settled defaults and
   their rationale (P1 expands this into the full README). Verify: the section matches the
   `quirks.rs` doc comments; paste the section.
+- [ ] [check] Commit the upstream reference screen flags (moved below the MVP path, lead
+  sixth pass — it only unblocks D3, conformance work behind MVP; same upstream-only rule as
+  the ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md —
+  as `tests/refs/flags.png`. Verify: `ls tests/refs/`; paste output.
 - [ ] [core] D3 flags (4) passes: with the D1 defaults, `4-flags.ch8` shows its documented
   pass screen; adjust defaults only if the games in `roms/` break (they win over the flags
-  ROM's preference). BLOCKED until `tests/refs/flags.png` is committed (top unchecked list) —
-  then extend `m4.sh` with the flags compare. Verify: `m4.sh` reports flags PASS.
-  (D2 corax+ is deleted as a duplicate, lead 2026-12-10 fifth pass: measured EXACT today —
-  ours 563 / ref 563, extra 0, missed 0 vs the point-sampled upstream reference; its only
-  remaining work is the top wiring increment `scripts/checks/m4.sh`.)
+  ROM's preference). BLOCKED until `tests/refs/flags.png` is committed (the item above —
+  moved below the MVP path) — then extend `m4.sh` with the flags compare. Verify: `m4.sh`
+  reports flags PASS.
+  (D2 corax+ is deleted as a duplicate: measured EXACT — ours 563 / ref 563, extra 0,
+  missed 0 vs the point-sampled upstream reference; `scripts/checks/m4.sh` exists and
+  passes — lead sixth pass, measured once today.)
 - [ ] [core] D4 beep tracking: `7-beep.ch8` sets and clears the beep flag via `FX18`;
   flag only, no sound (GOAL non-goal). Verify: one unit test + headless run of `7-beep.ch8`.
 - [ ] [core] D5 keypad ROM sanity (`6-keypad.ch8`, not required): key matrix polling works
@@ -217,8 +221,19 @@ pasted output.
 - [ ] [check] Strengthen the weak checks — m5/m6 regions (moved below the MVP, lead
   2026-12-10): m5/m6 keep the alive-check but assert the documented screen regions. Verify:
   `sh scripts/checks/m5.sh` runs the region assertion (fails until M5); paste output.
-  (The m2/m3/m4 strengthening item is deleted as a duplicate, fifth pass: m3/m4 assert exact
-  reference matches in the top wiring increment, m2's strengthened ratchet is its own top item.)
+  (The m2/m3/m4 strengthening item is deleted as a duplicate: m3/m4 assert exact
+  reference matches (scripts wired and passing), m2's strengthened ratchet is done.)
+- [ ] [ux] re-check (moved from Phase 1, lead sixth pass — verification behind MVP): after
+  the `--help` fix, re-run the UX sequence — `--help` shows usage
+  rc=0; the 10-frame `2-ibm-logo.ch8` screenshot is still rc 0 / P3 and the reading is
+  unchanged (IBM logo, no text line).
+- [ ] [ux] UX after Group A (2/2) (moved from Phase 1, lead sixth pass — verification
+  behind MVP): compare the screenshot reading with the upstream reference:
+  reduce `tests/refs/ibm-logo.png` with `convert -filter point -resize 64x32!` to a small PNG
+  (never read the 768x384 original — keep context small), open it with the read tool, and
+  confirm the logo blocks match the 1/2 screenshot shape-for-shape; paste the final UX report
+  (what was seen, that it matches the upstream-documented output, no text line) into NOTES.md.
+  No source change; `./verify.sh` must exit 0.
 - [ ] [ux] UX after Phase 4: a tester runs `--tui` on every required ROM (`1`–`4`,
   `br8kout`, `danm8ku`), reads the pass screens, plays both games again, and reports any
   visual or input anomaly; report pasted into NOTES.md.
