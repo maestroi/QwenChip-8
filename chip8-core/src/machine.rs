@@ -16,6 +16,9 @@ pub const SCREEN_WIDTH: usize = 64;
 pub const SCREEN_HEIGHT: usize = 32;
 /// Documented ROM base address; memory below it stays reserved/blank.
 pub const ROM_BASE: u16 = 0x200;
+/// Base of the 0–F font (5 bytes/glyph, 80 bytes total, 0x050–0x09F);
+/// `FX29` (A9a) points I at `FONT_BASE + (VX & 0x0F) * 5`.
+pub const FONT_BASE: u16 = 0x050;
 /// CHIP-8 address space is 4 KiB.
 pub const MEMORY_SIZE: usize = 4096;
 /// Provisional instructions executed per `frame()`: 10 at ~60 Hz ≈ 600 IPS,
@@ -88,7 +91,7 @@ impl Machine {
             [0xF0, 0x80, 0xF0, 0x80, 0x80], // F
         ];
         for (idx, glyph) in FONT.iter().enumerate() {
-            let base = 0x050 + idx * 5;
+            let base = (FONT_BASE + idx as u16 * 5) as usize;
             memory[base..base + 5].copy_from_slice(glyph);
         }
         let end = ROM_BASE as usize + rom.len();

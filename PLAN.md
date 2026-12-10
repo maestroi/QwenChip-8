@@ -119,7 +119,24 @@ until then verify with the direct headless commands plus a pixel-match against
   committed ROM trace exercises FX0A yet). No stale golden: grep F00A/FX0A across
   tests/cli/scripts/CHECKS.md matched only this increment's a8b.rs. No CHECKS.md
   bullet (unit tests only). See NOTES.md.)
-- [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
+- [x] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
+  (Done 2026-12-10: new arm `0xF000..=0xFFFF if matches!(op & 0x00FF, 0x1E | 0x29)` in
+  `cpu.rs` — FX1E: `i = i.wrapping_add(v[x])` (16-bit, VF untouched per the VIP default);
+  FX29: `i = FONT_BASE + (v[x] & 0x0F) * 5` (low-nibble = documented COSMAC VIP behaviour;
+  new `pub const FONT_BASE: u16 = 0x050` in `machine.rs`, also used by the font write).
+  ROM ground truth from committed corax+: `A589 / 6604 / F61E` → I = 0x58D (the ROM later
+  sets `A58D` directly — FX1E confirmed) and `6E08 / FE29` → I = 0x078 (values ≤ 15, so
+  nibble/full-byte conventions coincide there). New `chip8-core/tests/a9a.rs` 9 tests
+  written FIRST: red on old code "FAILED. 3 passed; 6 failed" (e.g. "left: 0 right: 80",
+  "left: 1417 right: 1421"; the 3 passing are guards); green "ok. 9 passed; 0 failed";
+  workspace 25 suites ok, 0 FAILED; all 9 ROMs headless exit 0 (no panic);
+  `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet" +
+  "OK: pixel-match 87.74% >= evidence.min 87.74%". IBM logo unchanged (230 lit px — the
+  ROM uses neither FX1E nor FX29; the PLAN's "text line needs FX29" guess is wrong, A10a
+  must find the real cause). Latent issue noted in NOTES.md: DXYN indexes memory[i]
+  directly, so a ROM that pushes I > 0xFFF via FX1E then draws would panic — no committed
+  ROM does. No stale golden: grep FX1E/FX29/0x1E/0x29 across tests/cli/scripts/CHECKS.md
+  matched only a2.rs's ROM-byte index `rom[0x29]` and this increment's own a9a.rs.)
 - [ ] [core] A9b BCD: `FX33`. Verify: unit test.
 - [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
   Verify: unit tests.

@@ -16,7 +16,7 @@
 //! opcode is a nop (PC advances by 2) so the machine keeps making progress
 //! instead of stalling.
 
-use crate::machine::{Machine, STACK_SIZE};
+use crate::machine::{Machine, FONT_BASE, STACK_SIZE};
 
 impl Machine {
     /// Execute `cycles` CHIP-8 instructions.
@@ -240,12 +240,31 @@ impl Machine {
                 }
                 self.v[0xF] = u8::from(collision);
             }
+            // A9a I-register I/O: FX1E adds VX into the index register
+            // ("the index register I will get the value in VX added to
+            // it", Timendus guide). I is 16-bit, so the addition wraps;
+            // the original VIP did not set VF on overflow (the guide
+            // notes some interpreters do — a D1-quirks question, not a
+            // default here). FX29 sets I to the address of the font
+            // character named by VX — the VIP "took the last nibble of
+            // VX and used that as the character"; the 0–F font (5
+            // bytes/glyph) lives at FONT_BASE, so I = FONT_BASE +
+            // (VX & 0x0F) * 5. The committed corax+ ROM exercises both:
+            // `A589 / 6604 / F61E` → I = 0x58D (it later loads 0x58D
+            // directly) and `6E08 / FE29` → I = FONT_BASE + 40.
+            0xF000..=0xFFFF if matches!(op & 0x00FF, 0x1E | 0x29) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                match op & 0x00FF {
+                    0x1E => self.i = self.i.wrapping_add(u16::from(self.v[x])),
+                    _ => self.i = FONT_BASE + u16::from(self.v[x] & 0x0F) * 5,
+                }
+            }
             // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
-            // timer; the other FXNN opcodes (FX1E, FX29, FX33,
-            // FX55/FX65) stay nops until A9. FX0A is the A8b arm below.
+            // timer; the remaining FXNN opcodes (FX33, FX55/FX65) stay
+            // nops until A9. FX0A is the A8b arm below.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
                 match op & 0x00FF {
