@@ -274,7 +274,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   and /tmp scratch only — recording `roms/ref/5-quirks-result.ppm` and wiring pixel-match
   into the checker stays 2.12c-iii's job. Verify: paste the comparison and the OK-line
   dump into NOTES.md.
-- [ ] 2.12c-ii-c-s1a Correct the falsified pixel-equality record in NOTES.md. The failed
+- [x] 2.12c-ii-c-s1a Correct the falsified pixel-equality record in NOTES.md. The failed
   2.12c-ii-c-s1 already ran (fetch+diff+defer done, no M4 re-claim; 70/656 sampled
   pixels reproduce) but its "verified" equality fact is false; the diagnosis is already
   in NOTES.md — do NOT re-investigate, do NOT re-fetch quirks.png. One edit, one file:
@@ -283,6 +283,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   pixel-equal to the suite's quirks.png, bg is (153,102,1)=#996601 (the "#996F00"
   claim was wrong), only the row equality (y1-4)==ours(y21-24) holds; the glyph-swap
   direction is right, pixel equality is not.
+  (Done: last NOTES.md bullet amended in place — authoritative corrected record:
+  result diff 70 / menu 656 (re-ran quirksdiff.py today), bg (153,102,1)=#996601,
+  both band equalities FALSE (47 px each: left text cols x1-31 + window (y3,x59)/
+  (y4,x61) band1, (y23,x59)/(y24,x61) band2), x44-52 subregion holds both directions;
+  no re-fetch/re-investigation, NOTES.md only; ./verify.sh OK.)
 - [ ] 2.12c-ii-c-s1b Record the actual diff outcome on the blocked `- [!] 2.12c-ii-c`
   entry in PLAN.md so no future 2.12c-ii-c-s2 instructions can inherit the false
   equality fact. One edit, one file: append a result note to that entry (the line
