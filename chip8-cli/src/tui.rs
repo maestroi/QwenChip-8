@@ -1,12 +1,18 @@
-//! WS6a TUI rendering: draw `Machine::screen()` as unicode half-block
-//! lines to stdout, one frame per ~16 ms tick. Raw terminal mode, Esc
-//! exit and terminal restore land in WS6b; this module only renders.
+//! WS6a/WS6b TUI: draw `Machine::screen()` as unicode half-block lines
+//! to stdout, one frame per ~16 ms tick. Raw terminal via `stty`
+//! subprocesses (std-only, no crates): settings are saved with `stty -g`
+//! and restored when the loop ends; Esc (0x1B) on stdin exits cleanly.
+//! If stdin is not a tty the `stty` calls fail and are ignored.
 
-use std::io::{self, Write};
-use std::thread::sleep;
+use std::io::{self, Read, Write};
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
 use std::time::Duration;
 
 use chip8_core::{Machine, Quirks};
+
+const ESC: u8 = 0x1B;
 
 /// Render one 64x32 framebuffer as 16 lines of 64 unicode half-block
 /// characters. Each character covers two pixel rows (top, bottom):
@@ -29,17 +35,85 @@ pub fn render(screen: &[[bool; 64]; 32]) -> String {
 }
 
 /// Run the TUI: one `Machine::frame()` per tick (~16 ms), printing the
-/// rendered screen each tick. Stops when stdout closes (piped reader
-/// gone); Esc/raw-mode exit is WS6b.
+/// rendered screen each tick. Enters raw-ish terminal mode via `stty`
+/// (non-canonical, no echo; a no-op when stdin is not a tty), exits
+/// cleanly on Esc from stdin, and restores the saved terminal settings
+/// on every exit path. Also stops when stdout closes (piped reader gone).
 pub fn run(rom: &[u8]) {
+    let saved = save_term_settings();
+    enter_raw_mode();
+    let (tx, rx) = mpsc::channel::<u8>();
+    thread::spawn(move || {
+        let mut lock = io::stdin().lock();
+        let mut buf = [0u8; 64];
+        loop {
+            match lock.read(&mut buf) {
+                Ok(0) | Err(_) => return,
+                Ok(n) => {
+                    for &b in &buf[..n] {
+                        if tx.send(b).is_err() {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
     let mut machine = Machine::new(rom, Quirks::default());
     let stdout = io::stdout();
     loop {
+        for b in rx.try_iter() {
+            if b == ESC {
+                restore_term_settings(saved.as_deref());
+                return;
+            }
+        }
         machine.frame();
         let mut out = stdout.lock();
         if write!(out, "{}", render(machine.screen())).is_err() {
-            return;
+            break;
         }
-        sleep(Duration::from_millis(16));
+        thread::sleep(Duration::from_millis(16));
+    }
+    restore_term_settings(saved.as_deref());
+}
+
+/// Save the terminal settings with `stty -g` (stdin inherited, stdout
+/// captured). Returns None when stdin is not a tty or stty is absent.
+fn save_term_settings() -> Option<String> {
+    let child = Command::new("stty")
+        .arg("-g")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let out = child.wait_with_output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    if s.is_empty() {
+        None
+    } else {
+        Some(s)
+    }
+}
+
+/// Make stdin non-blocking-per-character without full raw mode (output
+/// post-processing stays on, so newlines keep working). Fails silently
+/// when stdin is not a tty.
+fn enter_raw_mode() {
+    let _ = Command::new("stty")
+        .args(["-icanon", "-echo", "min", "1", "time", "0"])
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Restore the settings saved by `save_term_settings`; a no-op when
+/// nothing was saved (stdin was not a tty).
+fn restore_term_settings(saved: Option<&str>) {
+    if let Some(s) = saved {
+        let _ = Command::new("stty").arg(s).stderr(Stdio::null()).status();
     }
 }

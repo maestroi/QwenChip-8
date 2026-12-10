@@ -3,8 +3,8 @@
 //! No arguments: print the version. `--frames N --screenshot out.ppm ROM`:
 //! run N frames headless (WS5) and write a P3 PPM of the final screen.
 //! `--help` / `-h`: print usage and exit 0.
-//! `--tui ROM`: render the screen as unicode half-block lines (WS6a;
-//! raw mode + Esc exit land in WS6b).
+//! `--tui ROM`: render the screen as unicode half-block lines with raw
+//! terminal mode via `stty`; Esc exits cleanly and restores the terminal.
 
 use std::process::exit;
 
