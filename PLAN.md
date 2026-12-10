@@ -28,13 +28,19 @@ TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
 
-- [ ] [core] Prerequisite for the CI increment below (this is WS1 from Phase 1, pulled up
-  because NOTES.md attempt 1 failed with "no Cargo.toml"): create root `Cargo.toml`
-  (members `chip8-core`, `chip8-cli`, version 0.1.0, zero dependencies),
-  `chip8-core/src/lib.rs` with `#![deny(unsafe_code)]` and re-exports, and
-  `chip8-cli/src/main.rs` printing the version. Verify: `cargo build --workspace &&
-  ./verify.sh` exits 0 ("PASS: format, build, tests, clippy"; evidence step is skipped
-  because `scripts/evidence.sh` does not exist yet).
+- [ ] [core] WS1a (first half of the failed WS1, pulled up because NOTES.md attempt 1
+  failed with "no Cargo.toml"): create root `Cargo.toml` — `[workspace]` with
+  `members = ["chip8-core"]`, `resolver = "2"` — plus `chip8-core/Cargo.toml`
+  (lib, name `chip8-core`, version 0.1.0, edition 2021, zero dependencies) and
+  `chip8-core/src/lib.rs` containing `#![deny(unsafe_code)]` and one minimal public
+  item (e.g. `pub const VERSION: &str = env!("CARGO_PKG_VERSION");`; re-exports come
+  with machine.rs/cpu.rs later). Verify: `./verify.sh` exits 0 ("PASS: format, build,
+  tests, clippy"; evidence step skipped while `scripts/evidence.sh` is absent).
+- [ ] [core] WS1b (second half of the failed WS1): add `"chip8-cli"` to `members` in the
+  root `Cargo.toml`, create `chip8-cli/Cargo.toml` (bin, name `chip8-cli`, version
+  0.1.0, zero dependencies) and `chip8-cli/src/main.rs` whose `main` prints the version
+  via `env!("CARGO_PKG_VERSION")`. Verify: `cargo build --workspace && ./verify.sh`
+  exits 0 with both crates built.
 - [ ] [devops] CI workflow: add `.github/workflows/ci.yml` (checkout → `./verify.sh`:
   fmt, build, test, clippy, evidence ratchet). Workspace version 0.1.0 goes into the first
   `Cargo.toml` (WS1). Until M1 its step reports the honest failure "no Cargo.toml" — record
