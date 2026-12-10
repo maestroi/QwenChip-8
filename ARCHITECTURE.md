@@ -1,0 +1,57 @@
+# ARCHITECTURE.md — CHIP-8 emulator (Rust cargo workspace)
+
+State: **no code exists yet**. Only docs, `roms/`, `verify.sh`, `.gitignore` are committed.
+Below is the simplest structure that reaches the goal; nothing needs changing.
+
+## Modules
+
+```
+Cargo.toml            # workspace: members = chip8-core, chip8-cli; no external deps
+chip8-core/src/       # library crate (emulator core)
+  lib.rs              # re-exports; #![deny(unsafe_code)]
+  cpu.rs              # opcode execution, V/VF registers, memory, stack, PC
+  quirks.rs           # Quirks bitflags + documented defaults (games play correctly)
+  machine.rs          # 64x32 framebuffer, timers (~60Hz), keypad, beep flag; step/tick loop
+chip8-cli/src/
+  main.rs             # arg parsing, deterministic frame/tick model for --frames
+  tui.rs              # --tui: unicode half-block render, raw terminal, Esc restore
+  headless.rs         # --frames/--screenshot PPM writer, --input keys.txt parser
+scripts/evidence.sh   # ratchet: writes .git/openloop-evidence/{frame.ppm,evidence.txt}
+evidence.min          # single number, only ever raised
+```
+
+One job each: `cpu` executes one opcode; `quirks` holds the toggle flags; `machine` owns
+state, timers, input and advances one frame; `tui`/`headless` only render or drive.
+
+## Interfaces (core <-> cli)
+
+```rust
+// chip8-core
+pub struct Machine { /* vram, stack, regs, keypad, timers, quirks */ }
+impl Machine {
+    pub fn new(rom: &[u8], quirks: Quirks) -> Self;
+    pub fn run_cycles(&mut self, cycles: u32);      // execute ~500-700 IPS worth
+    pub fn tick(&mut self);                         // timers + keypad decay (~60 Hz)
+    pub fn frame(&mut self);                        // tick + run one frame's cycles
+    pub fn screen(&self) -> &[[bool; 64]; 32];      // pixels
+    pub fn set_key(&mut self, key: u8, pressed: bool);
+    pub fn beep(&self) -> bool;                     // flag only, no sound
+}
+#[derive(Default)] pub struct Quirks { pub shift: bool, pub load_store_inc: bool, /* ... */ }
+// chip8-cli: reads Machine::screen/set_key/frame only; core never imports cli.
+```
+
+## Dependency direction
+
+`chip8-cli` -> `chip8-core` only. Core is std-only, no terminal/IO, fully testable headless.
+
+## Tests, checks, reference data
+
+- Unit tests: `chip8-core/src` (`#[cfg(test)]`) and `chip8-core/tests/`; opcode tests vs
+  hand-computed cases; integration test in `chip8-cli/tests/` for --frames/PPM output.
+- `keys.txt`: documented in README; lines `<frame> <key> <press|release>`; example committed
+  at `tests/keys/br8kout.txt` (paddle A/D) for the alive-check evidence.
+- Checks: `./verify.sh` (fmt, build, test, clippy, then scripts/evidence.sh); evidence ratchet
+  in `evidence.min` + `scripts/evidence.sh`; real output pasted into `NOTES.md`.
+- Reference data: `roms/` fixtures (test ROMs 2/3/4 must show pass screens; 5 is a non-goal).
+  No reference images exist; if added they need a licence and a pixel-match percentage.
