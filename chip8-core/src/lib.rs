@@ -302,8 +302,13 @@ impl Emulator {
                             // FX15: delay timer = Vx, sound timer = Vx.
                             self.dt = self.v[x];
                             self.st = self.v[x];
+                            self.sound = self.st != 0; // M6: beep flag tracks the sound timer
                         }
-                        0x18 => self.st = self.v[x], // FX18: sound timer = Vx
+                        0x18 => {
+                            // FX18: sound timer = Vx (drives the M6 beep flag).
+                            self.st = self.v[x];
+                            self.sound = self.st != 0;
+                        }
                         0x1E => self.i = (self.i + self.v[x] as u16) & 0xFFF, // FX1E: I += Vx
                         0x29 => self.i = 0x050 + self.v[x] as u16 * 5, // FX29: I = font sprite for Vx
                         0x55 | 0x65 => {

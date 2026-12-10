@@ -382,13 +382,18 @@ records both the diagnosis and the working script. Split into i1/i2:
   checker rc=1 with exactly the 3 parked FAILs (M7x2, M8); seen FAILING the liveness arm
   with a deliberately empty input script (pair identical); CHECKS.md milestones bullet
   updated; ./verify.sh OK.)
-- [ ] 3.3 M6 beep fix: set the `sound` flag (chip8-core/src/lib.rs; the field exists but
+- [x] 3.3 M6 beep fix: set the `sound` flag (chip8-core/src/lib.rs; the field exists but
   is never set today — FX18/FX15 must drive it), no audio. NOTE (contradiction resolved
   2026-12-10, lead): the per-frame dt/st decrement is ALREADY implemented and asserted
   (2.12c-ii-c-pre `[x]`, chip8-core/tests/timer_tick.rs, CHECKS.md timer-tick) — do NOT
   re-implement or re-add it; this item's old text ("decrement not implemented") was stale.
   TDD: a new chip8-core unit test red first (sound flag unset after FX18/FX15), then
   green. The M6 check itself is strengthened in 3.3a.
+  (Done: chip8-core/tests/sound_flag.rs TDD — 4 tests red first on old src (sound never
+  set/cleared), then green after the FX15/FX18 arms in step() set `self.sound =
+  self.st != 0`; ./verify.sh OK; check-milestones unchanged (3 parked FAILs); CHECKS.md +=
+  sound-flag-fx18-fx15. Known limit recorded: the flag is not cleared when st later
+  counts down to 0 — PLAN scope is FX15/FX18 driving it; no audio.)
 - [ ] 3.3a-i Strengthen the M6 check, part 1 of 2 (the check is weak today: m6 passes on
   exit 0 only — the Watch pattern of QA claiming "M6 met"): add a chip8-core test that
   loads `roms/7-beep.ch8` and asserts st becomes non-zero (Fx15) and the sound flag is
