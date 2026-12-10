@@ -650,7 +650,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   `a85ef055`) but the results section loads from I=0x85C. Append the verdict to NOTES.md.
   No traced run, no source edits; do NOT redo the row-4 pixel decode, the 24-px body
   measurement, or the recorded probes (LESSONS).
-- [ ] 2.12c-iii-d-5e-i-1 Persist the suite reference (split from 5e-i — two new files,
+- [x] 2.12c-iii-d-5e-i-1 Persist the suite reference (split from 5e-i — two new files,
   one per increment; TOP PRIORITY — it blocks every partial fix): `roms/ref/5-quirks-result.ppm`
   was recorded from OUR OWN output (2.12c-iii-a) and pins a screen known WRONG: row 4 draws
   the ERR1/ERR2 fail marks instead of the reference's "ON"; the fresh body run differs from
@@ -660,7 +660,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   (/tmp is ephemeral; roms/ is git-ignored like the goldens). One new file, no code change,
   NO checker edit (m4() keeps its current cmp pin, so ./verify.sh stays green). Verify:
   `cmp /tmp/opencode/quirks.png roms/ref/quirks-ref.png` exits 0; paste the real output
-  into NOTES.md.
+  into NOTES.md. (Done: copied the suite ref (768x384 RGBA PNG, 11326 B — the same file
+  quirksdiff.py samples at 12x block centres) to roms/ref/quirks-ref.png; cmp rc=0;
+  git-ignored like the other goldens so nothing is staged; no checker edit, verify.sh OK.
+  No CHECKS.md bullet: the cmp depends on ephemeral /tmp/opencode/quirks.png and would
+  rot; 5e-ii's ratchet arm is the durable gate. Outputs in NOTES.md.)
 - [ ] 2.12c-iii-d-5e-i-2 Persist the ratchet floor (second half of 5e-i, after 5e-i-1):
   create the new tracked file `quirks-ratchet.min` containing exactly 24 (start value =
   today's measured 24/656 sampled-px diff of the fresh body run vs quirks.png). One new
