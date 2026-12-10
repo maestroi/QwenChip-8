@@ -759,8 +759,6 @@ records both the diagnosis and the working script. Split into i1/i2:
   wrap check (default wrap:OFF -> wrap probe fully off-screen -> V9=0 != 4 -> V0=7 ERR2,
   analysis only, unverified). Red proven: first run RED on wrong col math (0xFE = cols 0-6,
   px 28-34); scratch-copy clip-break removal -> RED. ./verify.sh OK, 45 suites.)
-- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] regression [golden-flags]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` passed at 21f9244 but fails since eaf1c97 "openloop: regression queued". Read `git show eaf1c97`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0)
 - [ ] 2.12c-iii-d-5d-i-1a-2b-c Extend chip8-core/tests/clip_probe_replay.rs (same file, one
   edit): add one test per candidate dimension — wrap ON / logical_vf_reset OFF / d-5b
   throttle timing — replaying the same probe under each config with green assertions pinning
@@ -812,8 +810,10 @@ records both the diagnosis and the working script. Split into i1/i2:
   config, so it is STALE (checker match 99% < 100, measured 2026-12-10) — do NOT revert
   the flip, do NOT re-record blind (DIRECTION watch). Steps, NOTES.md + /tmp/opencode
   scratch only, ZERO source/golden edits: (1) fetch the suite's documented 4-flags pass
-  screen ONCE into /tmp/opencode/flags.png (Timendus chip8-test-suite per-test screenshot
-  — same source as /tmp/opencode/quirks.png; never commit); (2) fresh run
+  screen ONCE into /tmp/opencode/flags.png — exact URL verified 2026-12-10 (HTTP 200):
+  `curl -s -o /tmp/opencode/flags.png https://raw.githubusercontent.com/Timendus/chip8-test-suite/master/pictures/flags.png`
+  (same repo layout as quirks.png, durable copy already at roms/ref/quirks-ref.png;
+  never commit); (2) fresh run
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/opencode/flags-now.ppm
   roms/4-flags.ch8` and diff it vs flags.png with the 2.12a method (12x block-centre
   sampling, bright-channel threshold; pattern /tmp/opencode/quirksdiff.py, capped output);
