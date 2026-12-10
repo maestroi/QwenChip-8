@@ -4,8 +4,8 @@
 //! `ANNN` (I=NNN), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
-//! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction).
-//! Every other
+//! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
+//! and the A4a drawing default `DXYN` (sprite draw). Every other
 //! opcode arrives one increment at a time (A4+); until then an unimplemented
 //! opcode is a nop (PC advances by 2) so the machine keeps making progress
 //! instead of stalling.
@@ -29,7 +29,7 @@ impl Machine {
         (u16::from(hi) << 8) | u16::from(lo)
     }
 
-    /// Execute one fetched instruction (00E0/0000 + A1/A2 groups so far).
+    /// Execute one fetched instruction (00E0/0000 + A1–A4a arms).
     fn execute(&mut self, op: u16) {
         match op {
             0x00E0 => {
@@ -112,7 +112,40 @@ impl Machine {
             0xB000..=0xBFFF => {
                 self.pc = u16::from(self.v[0]).wrapping_add(op & 0x0FFF);
             }
-            _ => {} // unimplemented until A3+; stays a nop
+            // DXYN (A4a drawing default): draw an N-row sprite starting at
+            // (Vx, Vy), XOR-ed into video memory. Documented default: the
+            // START coordinates wrap (`& 63` / `& 31`), the sprite BODY clips
+            // at the screen edge (the `wrap_clip` quirk, unwired until A4b,
+            // would wrap the body instead), and VF=1 iff any pixel was
+            // cleared (collision), else VF=0. Clipped-off pixels never
+            // collide. N=0 draws nothing (VF=0).
+            0xD000..=0xDFFF => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let y = ((op >> 4) & 0xF) as usize;
+                let n = (op & 0x000F) as usize;
+                let start_x = u16::from(self.v[x]) & 63;
+                let start_y = u16::from(self.v[y]) & 31;
+                let mut collision = false;
+                for row in 0..n {
+                    let byte = self.memory[self.i.wrapping_add(row as u16) as usize];
+                    let sy = start_y + row as u16;
+                    if sy >= 32 {
+                        break; // rows below the screen edge clip away
+                    }
+                    for bit in 0..8 {
+                        if byte & (0x80 >> bit) != 0 {
+                            let sx = start_x + bit as u16;
+                            if sx < 64 {
+                                let px = &mut self.screen[sy as usize][sx as usize];
+                                collision |= *px;
+                                *px = !*px; // XOR into video memory
+                            }
+                        }
+                    }
+                }
+                self.v[0xF] = u8::from(collision);
+            }
+            _ => {} // unimplemented until A6+; stays a nop
         }
     }
 }

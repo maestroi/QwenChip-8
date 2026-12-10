@@ -97,12 +97,18 @@ until then verify with the direct headless commands plus a pixel-match against
   call stack added to `Machine`; quirk `jump_offset` renamed `jump_plain` and documented.
   See NOTES.md.)
 - [x] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
-- [ ] [core] A4a drawing default: `DXYN` arm in `chip8-core/src/cpu.rs` implementing the
+- [x] [core] A4a drawing default: `DXYN` arm in `chip8-core/src/cpu.rs` implementing the
   chosen default — start coords wrap `&63`/`&31`, sprite body clips at the screen edge,
   XOR into video memory, VF=1 on any cleared pixel — with the default documented in the
   arm's doc comment; add the default-only tests (draw at edges, collision sets VF, no
   wrap_clip) to `chip8-core/tests/a4.rs`. Resume from the NOTES.md A4 handoff (drafted
-  `tests/a4.rs` + DXYN arm, red: 1 passed/7 failed). Verify: unit tests.
+  `tests/a4.rs` + DXYN arm, red: 1 passed/7 failed). Verify: unit tests. (Done 2026-12-10:
+  `chip8-core/tests/a4.rs`, 6 tests — expected pixels read from the ROM's own sprite data
+  per the `.8o` trace; red re-proven on old code "FAILED. 0 passed; 6 failed", green
+  "ok. 6 passed; 0 failed". `2-ibm-logo.ch8` now renders: 230 lit px, overlap=230/extra=0
+  vs `tests/refs/ibm-logo.png` (match 94.19% at 10 frames). Evidence stopgap re-paired to
+  `2-ibm-logo.ch8` (was blank-contaminated `1-chip8-logo.ch8`); ratchet ROSE 82.96→87.74.
+  See NOTES.md.)
 - [ ] [core] A4b drawing quirk: wire the already-declared `wrap_clip` quirk
   (`chip8-core/src/quirks.rs`) into the `DXYN` arm in `chip8-core/src/cpu.rs` so the body
   wraps instead of clipping when set — one edit there plus `pub(crate)` on the `Machine`

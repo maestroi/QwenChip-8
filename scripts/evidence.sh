@@ -13,7 +13,12 @@ cd "$(dirname "$0")/.."
 EV="$(git rev-parse --git-dir)/openloop-evidence"
 mkdir -p "$EV"
 REF="${1:-tests/refs/ibm-logo.png}"
-ROM=roms/1-chip8-logo.ch8
+# A4a (2026-12-10): run the ROM the reference actually depicts. The old
+# 1-chip8-logo.ch8 pairing was a WS8 stopgap: it only "passed" while every
+# frame was blank (blank vs the reference's dark background = 82.96%).
+# 2-ibm-logo.ch8 draws the IBM logo the reference shows, so the match is a
+# real compare now (and the ratchet rose instead of being lowered).
+ROM=roms/2-ibm-logo.ch8
 FRAMES=1
 
 command -v convert >/dev/null 2>&1 || { echo "FAIL: ImageMagick convert needed for the reference compare" >&2; exit 1; }

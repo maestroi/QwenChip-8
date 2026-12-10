@@ -36,14 +36,18 @@ into NOTES.md.
   build, tests, clippy"). Proves format/build/test/clippy on the lib-only workspace — nothing
   about emulation; chip8-cli became a workspace member in WS1b (gate prereq 1, 2026-12-10:
   `cargo run -p chip8-cli` prints `chip8-cli 0.1.0`), but no emulation code exists yet.
-- **evidence-logo** (WS-WIRE gate; part of M2/M3): `sh scripts/evidence.sh` — headless
-  `--frames 1` on `roms/1-chip8-logo.ch8` writes `.git/openloop-evidence/frame.ppm`, and
-  the pixel-match (luminance >= 128 binarized, 2048 px) against the committed UPSTREAM
-  reference `tests/refs/ibm-logo.png` (Timendus suite, GPL-3.0) is reported in
-  `evidence.txt` and ratcheted by `evidence.min` (82.96 today = blank stub frame vs the
-  reference background). Proven able to fail (2026-12-10): wrong reference (all-white
-  dummy) → "FAIL: pixel-match 0.00% < evidence.min 82.96%" exit 1; `evidence.min` raised
-  to 83.00 → exit 1; restored → exit 0.
+- **evidence-logo** (WS-WIRE gate; part of M2/M3; strengthened by A4a 2026-12-10):
+  `sh scripts/evidence.sh` — headless `--frames 1` on `roms/2-ibm-logo.ch8` writes
+  `.git/openloop-evidence/frame.ppm`, and the pixel-match (luminance >= 128 binarized,
+  2048 px) against the committed UPSTREAM reference `tests/refs/ibm-logo.png` (Timendus
+  suite, GPL-3.0) is reported in `evidence.txt` and ratcheted by `evidence.min`. A4a
+  re-paired the run to the ROM the reference depicts (the old `1-chip8-logo.ch8` stopgap
+  only passed while frames were blank: 82.96 = blank vs the reference's dark background);
+  the ratchet ROSE to 87.74 (frame 1 draws the logo's first two glyphs; full 6-glyph frame
+  at 10 frames matches 94.19% with overlap=230/extra=0). Proven able to fail (A4a):
+  `evidence.min` raised to 88.00 → "FAIL: pixel-match 87.74% < evidence.min 88.00%"
+  exit 1; wrong reference `sh scripts/evidence.sh tests/refs/corax+.png` → "FAIL:
+  pixel-match 64.99%" exit 1; restored → exit 0.
 - **m2-headless-logo** (M2): `sh scripts/checks/m2.sh` — headless run of
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream
