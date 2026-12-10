@@ -119,7 +119,7 @@ records both the diagnosis and the working script. Split into i1/i2:
    12/13 + 23/24, 4 px each - the four flag bands); all-white control ref ->
    1553 (measure not vacuous); checker still "4 milestone(s) FAIL", verify.sh
    OK. 2.12a-0b initializes flags-ratchet.min at 16. Evidence in NOTES.md.)
-- [ ] 2.12a-0b Convert the m4 4-flags arm from the stale self-golden cmp pin to a
+- [!] 2.12a-0b Convert the m4 4-flags arm from the stale self-golden cmp pin to a
   reference ratchet, step 2 of 2 (split from 2.12a-0a): rewrite the m4 4-flags arm in
   `scripts/check-milestones.sh` to the quirks-arm pattern (5e-ii): PASS at diff <= a NEW
   tracked `flags-ratchet.min` initialized to 2.12a-0a's measured diff (never raised;
@@ -217,7 +217,7 @@ above; none of it blocks booting or playing a real ROM; dependency order: wrap p
 -> disasm analysis -> row-4 fix -> re-record at 0 diff -> flags golden decision -> M4
 close -> golden strengthening)
 
-- [ ] 2.12c-iii-d-5d-i-1a-3 (re-scoped 2026-12-10 lead: the analysis-only version timed
+- [!] 2.12c-iii-d-5d-i-1a-3 (re-scoped 2026-12-10 lead: the analysis-only version timed
   out twice as "too big", and DIRECTION's watch says the chain must CHANGE a measured
   value, not add more notes) Verify the NOTES c-4b wrap:OFF ERR2 hypothesis with ONE
   bounded replay test: extend chip8-core/tests/clip_probe_replay.rs (same file, one
@@ -229,7 +229,7 @@ close -> golden strengthening)
   Paste the verdict + the one edit site inside `step` (chip8-core/src/lib.rs) that i-2a
   must apply (or the refuted verdict) into NOTES.md. Verify: `cargo test -p chip8-core
   --test clip_probe_replay` exits 0; ./verify.sh -> OK. Zero src edits.
-- [ ] 2.12c-iii-d-5d-i-1b Resolve the stray-2px double-draw hypothesis {(55,17),(56,17)}
+- [!] 2.12c-iii-d-5d-i-1b Resolve the stray-2px double-draw hypothesis {(55,17),(56,17)}
   (4th glyph = '2' XOR that run; handoff "not yet done": why v0 before CALL 29C matters).
   grep-only on /tmp/opencode/quirks.dis for drawText @0x29C / drawChar @0x302: confirm or
   refute that string[0] (loaded to VC @0x29C) is drawn twice via the CALL @0x29E, using
@@ -237,7 +237,7 @@ close -> golden strengthening)
   frame /tmp/opencode/d5b-body.ppm (no re-measurement, no re-fetch); paste the verdict +
   the confirmed one-edit site in `step` (chip8-core/src/lib.rs) into NOTES.md. Zero
   source edits; feeds i-2a.
-- [ ] 2.12c-iii-d-5d-i-2a Apply the row-4 fix i-1 identified (split from the too-large
+- [!] 2.12c-iii-d-5d-i-2a Apply the row-4 fix i-1 identified (split from the too-large
   i-2 — fix vs golden re-record, one focused change each; i-2 absorbed the auto-queued
   regression line, deleted as a misattributed duplicate: its blamed commit 5e66a2b is
   docs-only (`git show --stat` verified: ACCEPTANCE/CHECKS/DIRECTION/PLAN only), so do
@@ -246,7 +246,7 @@ close -> golden strengthening)
   edit in chip8-core + one red-first test (d-5c pattern, red->green same session). If
   i-1 found no fix (the ref row unreachable), record that verdict in NOTES.md and
   re-scope — never re-record early; i-2b is then unreachable.
-- [ ] 2.12c-iii-d-5d-i-2b Close the golden-quirks-result regression — re-record
+- [!] 2.12c-iii-d-5d-i-2b Close the golden-quirks-result regression — re-record
   `roms/ref/5-quirks-result.ppm` ONLY at 0 sampled-px diff vs quirks.png (only after
   i-2a landed a fix): `target/debug/chip8-cli --frames 5000 --screenshot
   roms/ref/5-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`,
@@ -264,7 +264,7 @@ close -> golden strengthening)
   4-flags reference diff and the arm green at the ratchet; after a 3a re-record,
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8
   && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0.
-- [ ] 2.12c-iii-d-5d-ii Close-out, step ii of 2: reclaim M4 quirks in ACCEPTANCE.md —
+- [!] 2.12c-iii-d-5d-ii Close-out, step ii of 2: reclaim M4 quirks in ACCEPTANCE.md —
   NOT on "no M4 FAIL" alone: since 2.12c-iii-d-5e the quirks-result arm is a reference
   ratchet that passes at any diff <= quirks-ratchet.min, so require the measured reference
   diff == 0 (`python3 /tmp/opencode/quirksdiff.py /tmp/golden-quirks-result.ppm` prints 0
