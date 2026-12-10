@@ -150,9 +150,16 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   "OK: pixel-match 93.55% >= evidence.min 93.55%" + "OK" exit 0; fail-proof wrong
   reference `tests/refs/corax+.png` → "FAIL: pixel-match 71.04% < evidence.min 93.55%"
   exit 1, then correct check re-run; `./verify.sh` exit 0. See NOTES.md.)
-- [ ] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
+- [x] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
   OK` prints OK; then temporarily lower `evidence.min` and confirm the script FAILS (the
   ratchet is real), restore the value. Verify: `sh scripts/checks/m7.sh`; paste output.
+  (Done 2026-12-10: `scripts/checks/m7.sh` created. Direction note: evidence.sh fails when
+  pixel-match < min, so the fail proof RAISES the floor to 99.99, not lowers it.
+  `sh scripts/checks/m7.sh && echo OK` → "OK: pixel-match 93.55% >= evidence.min 93.55%" +
+  "OK" + "OK: m7 — ratchet holds at 93.55 and fails when the floor is raised past the
+  measured value", exit 0; built-in fail proof produced "FAIL: pixel-match 93.55% <
+  evidence.min 99.99%", floor restored to 93.55 (verified `cat evidence.min`); `./verify.sh`
+  exit 0. See NOTES.md.)
 - [ ] [check] Commit the upstream 1-chip8-logo reference (split from the M2 check item —
   reference commits are their own increments, same upstream-only rule as the
   ibm-logo/corax+ refs): download verbatim from the Timendus suite (GPL-3.0, licence

@@ -145,9 +145,14 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
 - **m6-danm8ku** (M6): `sh scripts/checks/m6.sh` — title frame non-blank + frame after
   scripted input differs. WEAK as planned ("non-blank" proves little) — strengthen with the
   documented title layout once a reference exists.
-- **m7-evidence-ratchet** (M7): `sh scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
-  OK` prints OK, and the ratchet provably fails when `evidence.min` is moved past the
-  measured value. Proves the ratchet is real, not decorative.
+- **m7-evidence-ratchet** (M7): PASS — `sh scripts/checks/m7.sh && echo OK` exit 0, "OK: m7 —
+  ratchet holds at 93.55 and fails when the floor is raised past the measured value"
+  (2026-12-10). Runs `sh scripts/evidence.sh` at the committed floor (prints OK), then moves
+  `evidence.min` to 99.99 (evidence.sh fails when pixel-match < min, so the fail proof must
+  RAISE the floor — the PLAN item's "lower" wording was a slip) and requires a FAIL line,
+  restores the floor via trap and re-runs evidence.sh so the evidence files hold the passing
+  state. Real fail-proof output: "FAIL: pixel-match 93.55% < evidence.min 99.99%". Writes
+  `.git/openloop-evidence/{m7.txt,m7.fail.txt}` (overwrite).
 - **fresh-clone** (devops): `sh scripts/fresh-clone.sh` — clean clone builds and verifies;
   proves nothing committed-but-missing sneaks through.
 
