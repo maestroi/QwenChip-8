@@ -176,8 +176,21 @@ until then verify with the direct headless commands plus a pixel-match against
   (ratchet unchanged; no committed ROM trace exercises the keypad yet). No stale
   golden: grep E09E/E0A1/EX9E/EXA1/set_key across tests/cli/scripts/CHECKS.md was
   empty. No CHECKS.md bullet (unit tests only). See NOTES.md.)
-- [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
-  `set_key`.
+- [x] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
+  `set_key`. (Done 2026-12-10: `waiting_key: bool` field in `chip8-core/src/machine.rs`;
+  new arm `0xF000..=0xFFFF if op & 0x00FF == 0x0A` in `chip8-core/src/cpu.rs` — a key
+  already held completes it immediately (lowest-numbered held key wins, documented
+  tie-break), else PC rewinds over the FX0A and `run_cycles` halts until a key is held
+  (timers keep decaying via `tick()`/`frame()`) — Timendus guide in the loop cache
+  ("blocks ... unless a key is pressed ... timers still decreased while waiting"). New
+  `chip8-core/tests/a8b.rs` 7 tests written FIRST: red on parent "FAILED. 0 passed;
+  7 failed" (e.g. "must block ... left: 520 right: 512" — nop runs PC past, and
+  "V1 = 0"), green "ok. 7 passed; 0 failed"; workspace 24 suites "test result: ok",
+  0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests, clippy, evidence
+  ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%" (ratchet unchanged; no
+  committed ROM trace exercises FX0A yet). No stale golden: grep F00A/FX0A across
+  tests/cli/scripts/CHECKS.md matched only this increment's a8b.rs. No CHECKS.md
+  bullet (unit tests only). See NOTES.md.)
 - [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
 - [ ] [core] A9b BCD: `FX33`. Verify: unit test.
 - [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.

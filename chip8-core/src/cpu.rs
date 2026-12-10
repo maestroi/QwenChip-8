@@ -22,6 +22,15 @@ impl Machine {
     /// Execute `cycles` CHIP-8 instructions.
     pub fn run_cycles(&mut self, cycles: u32) {
         for _ in 0..cycles {
+            // A8b: an FX0A blocked on a key press halts execution;
+            // resume as soon as any key is held, otherwise stop.
+            if self.waiting_key {
+                if self.keypad.iter().any(|&pressed| pressed) {
+                    self.waiting_key = false;
+                } else {
+                    return;
+                }
+            }
             let op = self.fetch();
             self.execute(op);
         }
@@ -235,14 +244,34 @@ impl Machine {
             // sound timer to Vx (`beep()` = sound timer above 0, flag only,
             // no sound), FX07 reads the delay timer into Vx. Per the
             // Timendus guide there is no instruction to read the sound
-            // timer; the other FXNN opcodes (FX0A, FX1E, FX29, FX33,
-            // FX55/FX65) stay nops until A8b/A9.
+            // timer; the other FXNN opcodes (FX1E, FX29, FX33,
+            // FX55/FX65) stay nops until A9. FX0A is the A8b arm below.
             0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
                 let x = ((op >> 8) & 0xF) as usize;
                 match op & 0x00FF {
                     0x07 => self.v[x] = self.delay_timer,
                     0x15 => self.delay_timer = self.v[x],
                     _ => self.sound_timer = self.v[x],
+                }
+            }
+            // A8b wait-for-key: FX0A "blocks; it stops executing
+            // instructions and waits for key input" (Timendus guide).
+            // A key already held completes it immediately (the guide's
+            // "unless a key is pressed"); otherwise PC is rewound over
+            // the instruction and `run_cycles` halts until a key is
+            // held (timers keep decaying via `tick()`/`frame()`). The
+            // stored key is the lowest-numbered held key — a documented
+            // tie-break the guide leaves unspecified.
+            0xF000..=0xFFFF if op & 0x00FF == 0x0A => {
+                let x = ((op >> 8) & 0xF) as usize;
+                match self.keypad.iter().position(|&pressed| pressed) {
+                    Some(key) => self.v[x] = key as u8,
+                    None => {
+                        self.waiting_key = true;
+                        // fetch already advanced PC: rewind so the FX0A
+                        // re-executes (and completes) after the press.
+                        self.pc = self.pc.wrapping_sub(2);
+                    }
                 }
             }
             // A8a keypad polling: EX9E skips one instruction if the key

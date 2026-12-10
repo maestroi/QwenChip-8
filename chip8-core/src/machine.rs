@@ -55,6 +55,9 @@ pub struct Machine {
     /// Keypad state (A8a): the 16 hex keys 0–F, all released at start;
     /// written by `set_key`, read by `EX9E`/`EXA1` in `cpu.rs`.
     pub(crate) keypad: [bool; 16],
+    /// A8b wait-for-key: true while an `FX0A` is blocked on a key
+    /// press; `run_cycles` resumes it as soon as any key is held.
+    pub(crate) waiting_key: bool,
 }
 
 impl Machine {
@@ -107,6 +110,7 @@ impl Machine {
             delay_timer: 0,
             sound_timer: 0,
             keypad: [false; 16],
+            waiting_key: false,
         }
     }
 
