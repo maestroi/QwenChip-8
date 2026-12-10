@@ -25,6 +25,31 @@ roms/1-chip8-logo.ch8` exits 101 with "package(s) `chip8-cli` not found in works
 ground-truth checks (m2–m7) fail for this one root cause. The headless path must work end to
 end BEFORE any other increment.
 
+- [ ] [core] Gate prerequisite 1 of 3 (chip8-cli package; = the WS1b item below — NOTES.md
+  ground truth: "package(s) `chip8-cli` not found in workspace"): add `"chip8-cli"` to
+  `members` in the root `Cargo.toml`; create `chip8-cli/Cargo.toml` (bin `chip8-cli` 0.1.0,
+  path dep on `chip8-core`) and `chip8-cli/src/main.rs` whose `main()` prints
+  `chip8-cli <CARGO_PKG_VERSION>`; add `chip8-cli/tests/version.rs` asserting the built
+  binary's stdout contains `0.1.0` — it cannot pass before the crate exists, so it goes green
+  only by this one change (answers the QA rejection: no test that passes on pre-change code).
+  Verify: `cargo build --workspace && ./verify.sh` exits 0.
+- [ ] [core] Gate prerequisite 2 of 3 (emulation core; = the WS2/WS3/WS4 items below —
+  NOTES.md: no emulation code exists yet): `chip8-core/src/machine.rs` — `Machine::new(rom,
+  quirks)` loads the ROM at base 0x200 with a blank 64x32 `screen()` and `frame()`/`tick()`
+  counters (one unit test); then `chip8-core/src/cpu.rs` — `run_cycles` advancing PC plus
+  `00E0` clear and `0000` nop (one unit test with hand-computed bytes); then
+  `chip8-core/src/quirks.rs` — `Quirks` with `Default` wired into `Machine::new` (one unit
+  test). One file per change; `./verify.sh` exits 0 after each.
+- [ ] [cli] Gate prerequisite 3 of 3 (headless path + evidence; = the WS5 / ibm-logo
+  reference / WS8 items below — NOTES.md: "cannot open scripts/evidence.sh"):
+  `chip8-cli/src/headless.rs` + arg parsing in `chip8-cli/src/main.rs` for
+  `--frames N --screenshot out.ppm` writing a P3 PPM from `Machine::screen()`; commit the
+  upstream reference `tests/refs/ibm-logo.png` (Timendus suite, GPL-3.0 licence note per
+  GOAL.md); `scripts/evidence.sh` runs the headless command, compares pixel-match against
+  that reference, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}` and ratchets
+  `evidence.min`. Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot
+  /tmp/opencode/skel.ppm roms/1-chip8-logo.ch8` exits 0 with PPM magic and
+  `sh scripts/evidence.sh && echo OK` prints OK.
 - [ ] [core] WS-WIRE gate (lead 2026-12-10): the real ROM cannot run end to end — the
   components are unbuilt/unwired (no `chip8-cli` package, no emulation code, no evidence
   script). Wire them with the one-change increments below, in this order: WS1b
