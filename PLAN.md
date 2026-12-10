@@ -47,10 +47,6 @@ records both the diagnosis and the working script. Split into i1/i2:
 
 ## Phase 3 — keypad and beep (M5, M6)
 
-- [x] 2.12c-iii-d-5d-i-1a-2b-c-2 Extend chip8-core/tests/clip_probe_replay.rs (same file,
-  one edit) with the logical_vf_reset-OFF dimension: ONE test replaying the same probe
-  under logical_vf_reset:OFF with green assertions pinning observed values. `cargo test -p
-  chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
 - [x] 2.12c-iii-d-5d-i-1a-2b-c-3 Extend chip8-core/tests/clip_probe_replay.rs (same file,
   one edit) with the d-5b throttle-timing dimension: ONE test replaying the same probe
   under the d-5b throttle timing with green assertions pinning observed values. `cargo
