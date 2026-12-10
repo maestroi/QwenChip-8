@@ -612,10 +612,18 @@ records both the diagnosis and the working script. Split into i1/i2:
   row 3 disp = d-5b's timing model, not a flip. Also: d-5c's PLAN test list is incomplete
   — logical_vf_reset.rs (run() uses defaults) and shift_shl.rs/shift_shr.rs (VF tests use
   Quirks::default()) also pin old defaults; full 4-file list in NOTES.md.)
-- [ ] 2.12c-iii-d-5b Fix the disp timing model — ONE function: `run_frame` in
+- [x] 2.12c-iii-d-5b Fix the disp timing model — ONE function: `run_frame` in
   chip8-core/src/lib.rs (or the chip8-cli frame loop only if d-5a's NOTES findings point there),
   implementing exactly the model d-5a recorded; pin it with one focused test (extend
   chip8-core/tests/timer_tick.rs or add one small tests file). No default flips, no re-record yet.
+  (Done: model (1) v-blank throttle in run_frame — a DxyN draw breaks the instruction loop
+  after step(); dt/st still tick exactly once per frame even when the frame ends early.
+  TDD: chip8-core/tests/draw_throttle.rs red first "FAILED. 2 passed; 2 failed" (v0=3/6 vs
+  1/2), then "ok. 4 passed"; workspace green. Ground truth: body run rc=0, row-3 y11-14
+  sampled-px diff vs quirks.png = 0 (was 14) — narrow ON mark, v2==6; all six other goldens
+  byte-identical (cmp SAME x6); checker unchanged 4 parked FAILs (M4 result 97%, stale by
+  design until d-5d-i); CHECKS.md += draw-throttle-8xyD + quirks-row3-disp-ref (row-3 check
+  seen rc=1 on the pre-fix frame, diff 14); ./verify.sh -> "verify: OK".)
 - [ ] 2.12c-iii-d-5c Flip the remaining quirk defaults — ONE edit site: `impl Default for Quirks`
   in chip8-core/src/lib.rs, setting exactly the flags d-5a listed (wrap / load_store_inc_i stay
   as d-2/d-3 left them), plus updating only the tests that pin the old defaults

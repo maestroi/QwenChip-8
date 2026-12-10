@@ -355,13 +355,24 @@ impl Emulator {
         }
     }
 
-    /// Run one frame: OPS_PER_FRAME instructions, plus one dt/st tick per
-    /// frame (Cowgod reference: the delay and sound timers count down).
+    /// Run one frame: at most OPS_PER_FRAME instructions, plus one dt/st tick
+    /// per frame (Cowgod reference: the delay and sound timers count down).
+    /// A DxyN draw ends the frame immediately (v-blank throttle): the
+    /// 5-quirks get-frames-per-second loop needs 30 <= frames-per-iteration
+    /// < 36 for its 30-draw iteration, which plain 10-instruction frames
+    /// cannot hit (NOTES 2.12c-iii-d-5a-i-2).
     pub fn run_frame(&mut self) {
         self.dt = self.dt.saturating_sub(1);
         self.st = self.st.saturating_sub(1);
         for _ in 0..OPS_PER_FRAME {
+            let op = u16::from_be_bytes([
+                self.memory[self.pc as usize],
+                self.memory[(self.pc + 1) as usize & 0xFFF],
+            ]);
             self.step();
+            if op >> 12 == 0xD {
+                break;
+            }
         }
     }
 
