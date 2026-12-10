@@ -305,10 +305,14 @@ records both the diagnosis and the working script. Split into i1/i2:
   TDD — 5 red first on the --input stub, then green; main.rs parses --input, reads the
   script via parse_key_script, applies events with frame == f before frame f runs;
   CHECKS.md += scripted-input-cli; ./verify.sh OK.)
-- [ ] 3.2a M5 keypad input: write `roms/inputs/keypad.txt` pressing all 16 keys spaced
-  across frames; run `roms/6-keypad.ch8` with it; frames change between press groups
-  (liveness — the checker's m5 already compares a short vs a long run). One new file.
-  Verify: run exits 0; frames differ across press groups.
+- [ ] 3.2a-i M5 keypad script file: create `roms/inputs/keypad.txt` — 16 press/release
+  pairs for keys 0-f spaced across frames, format `frame key press|release` (per 3.1a).
+  One new file. Verify: `cargo run -q --bin chip8-cli -- --frames 2000 --input
+  roms/inputs/keypad.txt roms/6-keypad.ch8` exits 0 (script parses, no error).
+- [ ] 3.2a-ii M5 keypad liveness: run `roms/6-keypad.ch8` with `roms/inputs/keypad.txt`
+  at two frame counts (e.g. `--frames 500` vs `--frames 5000`), screenshots to
+  /tmp/opencode, `cmp` the two PPMs — they must differ (frames change between press
+  groups). No source change; paste the cmp output into NOTES.md.
 - [ ] 3.2b-i M5 keypad golden: record the golden pass screen `roms/ref/6-keypad.ppm` from
   the 3.2a keypad run (visually confirmed). One new file. Verify: a fresh 3.2a scripted run
   of 6-keypad is byte-identical to the recorded golden (`cmp` exits 0); paste output into
