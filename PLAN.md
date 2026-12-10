@@ -462,7 +462,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   ROM drew different marks on the same rows (quirk-behaviour difference); fix increment
   to identify which behaviour, next session. No fetch (quirks.png reused), no re-diff,
   NOTES.md + PLAN.md only; ./verify.sh OK.)
-- [ ] 2.12c-iii-c re-verify: 2.12b/2.12c-iii-b M4 quirks result screen — identify the mark
+- [x] 2.12c-iii-c re-verify: 2.12b/2.12c-iii-b M4 quirks result screen — identify the mark
   flip (root cause of GOAL criterion 1 staying unmet; the blocked `- [!] 2.12c-ii-c` entry is
   superseded by this increment — do not wait on it). The result golden PASSes 100% against our
   OWN recording only; the real compare against the suite's documented quirks.png FAILS
@@ -484,6 +484,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   `Quirks`) as iii-d's edit and which quirk tests the result rows map to. Name in NOTES.md which
   hypothesis the data supports. The command that must then pass: the result-screen run at 0
   sampled-px diff vs quirks.png (2.12a method) — M4 quirks is NOT re-claimed before that.
+  (Done: hypothesis (a) animation REFUTED — f1000 = menu (key held 100..4000), f5000 == f20000
+  byte-identical result screen (cmp rc=0 both vs 5-quirks-result.ppm), no animation moment exists;
+  hypothesis (b) quirk-config SUPPORTED — marks decoded as the ROM's per-test state text (ON =
+  narrow x42-48, OFF = wide x42-52, char-sprite widths confirm; flag tail at x59-61 from ROM source
+  in /tmp/opencode/quirks-prog.txt extracted from 5-quirks.html, no fetch): ref = ON,ON,ON,ON,OFF,OFF
+  vs ours OFF,OFF,OFF,OFF,ON,OFF for rows vf/mem/disp/clip/shift/jump (row 6 matches). Row->code
+  mapping + minimal `--quirks <mask>` knob recorded for iii-d in NOTES.md (iii-d also needs NEW
+  flags: logical-VF-reset, shift Vy-into-Vx dimension — our shift_vf_reset is the wrong dimension —
+  and disp has no knob, it is the timing model). Dumps + vectors pasted in NOTES.md; no source
+  edit; ./verify.sh OK.)
 - [ ] 2.12c-iii-d Apply the identified fix and re-assert M4 quirks (queued AFTER iii-c's record;
   do NOT start before it, and split further from that record if the edit spans two files). One
   source edit in chip8-core for the behaviour iii-c identified (the quirk knob + the ROM-decided
