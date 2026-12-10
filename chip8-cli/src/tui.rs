@@ -35,7 +35,8 @@ pub fn render(screen: &[[bool; 64]; 32]) -> String {
 }
 
 /// Run the TUI: one `Machine::frame()` per tick (~16 ms), printing the
-/// rendered screen each tick. Enters raw-ish terminal mode via `stty`
+/// rendered screen each tick prefixed with ANSI clear+home (`\x1b[2J\x1b[H`)
+/// so it redraws in place. Enters raw-ish terminal mode via `stty`
 /// (non-canonical, no echo; a no-op when stdin is not a tty), exits
 /// cleanly on Esc from stdin, and restores the saved terminal settings
 /// on every exit path. Also stops when stdout closes (piped reader gone).
@@ -71,7 +72,9 @@ pub fn run(rom: &[u8]) {
         }
         machine.frame();
         let mut out = stdout.lock();
-        if write!(out, "{}", render(machine.screen())).is_err() {
+        // Clear + home so the screen redraws in place instead of scrolling
+        // (WS9 defect fix; render() itself stays escape-free).
+        if write!(out, "\x1b[2J\x1b[H{}", render(machine.screen())).is_err() {
             break;
         }
         thread::sleep(Duration::from_millis(16));

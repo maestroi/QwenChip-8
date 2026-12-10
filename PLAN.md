@@ -161,7 +161,7 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   RESTORED-IDENTICAL. Defect found: frames print back-to-back with no clear/home, so the
   terminal scrolls/duplicates instead of redrawing in place — fix item added below;
   transcript+measurements in .git/openloop-evidence/ws9-*. See NOTES.md.)
-- [ ] fix: [cli] TUI redraw in place: `tui.rs` `run()` must emit ANSI clear+home (`\x1b[2J\x1b[H`)
+- [x] fix: [cli] TUI redraw in place: `tui.rs` `run()` must emit ANSI clear+home (`\x1b[2J\x1b[H`)
   before each frame so the 64x32 screen redraws in place instead of scrolling (measured 2026-12-10
   WS9: run3 printed 59 identical frames back-to-back with zero cursor control in the pty
   transcript — a real user sees the logo scroll/duplicate, never a stable screen). Verify:
@@ -169,6 +169,16 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   → rc 0, `grep -c $'\033\[2J' /tmp/opencode/tui-fix.txt` ≈ frame count, and the last 16 lines
   are the stable 520-px logo. (Note: `tests/tui.rs` asserts escape-free frames from `render()` —
   keep the escape in `run()`, not `render()`.)
+  (Done 2026-12-10: `run()` now writes `"\x1b[2J\x1b[H{}"` per frame in
+  `tui.rs`; `render()` untouched, escape-free. TDD: `chip8-cli/tests/tui_redraw.rs`
+  written FIRST — red "0 passed; 1 failed" ("--tui must emit ANSI clear+home …;
+  output had none") → green "1 passed; 0 failed"; `tests/tui.rs` strips the
+  frame-1 prefix before its exact-frame assert. pty: `(sleep 2; printf '\033') |
+  timeout 10 script -qec "./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8"
+  /dev/null > /tmp/opencode/tui-fix.txt` → rc 0, 124 clear+home sequences
+  (~60 Hz), last two frames identical, final frame = stable logo (351 half-block
+  chars = 520 lit px). Transcript .git/openloop-evidence/tui-fix.txt.
+  `./verify.sh` rc 0, 32 ok suites. See NOTES.md.)
 - [ ] [ux] re-check: after the TUI redraw fix, repeat the WS9 walkthrough — start, wait, press a
   key, wait, Esc; the pty transcript must show the clear/home sequence per frame (no scrolling),
   Esc rc 0, and stty before/after RESTORED-IDENTICAL; paste the real outputs into NOTES.md.

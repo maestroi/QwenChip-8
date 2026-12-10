@@ -52,6 +52,12 @@ fn tui_renders_half_block_frame() {
     let _ = child.kill();
     let _ = child.wait();
 
+    // run() prefixes every frame with ANSI clear+home (WS9 redraw fix);
+    // the frame CONTENT must stay escape-free — strip the prefix here.
+    if let Some(rest) = frame[0].strip_prefix("\x1b[2J\x1b[H") {
+        frame[0] = rest.to_string();
+    }
+
     let expected: Vec<String> = (0..16)
         .map(|i| {
             if i == 1 {
