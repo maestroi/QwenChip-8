@@ -21,6 +21,10 @@ pub struct Quirks {
     /// Logical ops (8xy1/8xy2/8xy3) reset VF to 0 instead of leaving it
     /// untouched — the 5-quirks result screen's row 1 ("vf") state.
     pub logical_vf_reset: bool,
+    /// Shift instructions (8xy6/8xyE) shift Vy into Vx (Vx = Vy>>1 / Vy<<1,
+    /// VF untouched) instead of shifting Vx into Vx — the 5-quirks result
+    /// screen's row 5 ("shift") state; wiring lands in d-4b.
+    pub shift_vy_into_vx: bool,
 }
 
 impl Default for Quirks {
@@ -31,6 +35,7 @@ impl Default for Quirks {
             load_store_inc_i: true,
             jump_offset: false,
             logical_vf_reset: false,
+            shift_vy_into_vx: false,
         }
     }
 }

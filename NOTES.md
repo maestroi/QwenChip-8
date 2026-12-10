@@ -58,3 +58,16 @@
 - [qa] QA-PASS 2.12c-iii-d-3 (wrap default OFF, row 4 clip): all claims re-verified independently. | ./verify.sh -> rc=0, "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace -> 40 suites ok, 0 FAILED; --test draw_clip_default -> "2 passed; 0 failed"; lib.rs Quirks::default wrap: false; initial_state.rs assert!(!q.wrap). Red-first real: copy with wrap:true -> "FAILED. 0 passed; 2 failed" on both clip tests. | Goldens: cmp 1-chip8-logo/2-ibm-logo (60f) and 3-corax+/4-flags (5000f) vs roms/ref -> SAME x4; 5-quirks body run rc=0, 514 lit px; scripts/check-milestones.sh -> M1/M2/M3/M4(quirks screens)/M5/M6/M9 PASS, "4 milestone(s) FAIL" (M7x2+M8 parked + M4 result golden 98% stale-by-design) matching NOTES/ACCEPTANCE. | Diff re-derived: python3 d3-method vs roms/ref/quirks.png -> total 66, row-4 block y16-19 = 24 (was 14); wrap-ON vs wrap-OFF body runs differ ONLY on rows 16-19 — flip changes observed behaviour as claimed, extra row-4 content honestly logged as d-5 work, re-recording parked per PLAN. git status clean at 843065e.
 - [openloop] attempt 1 on "2.12c-iii-d-4 Row 5 (shift): the real shift quirk — `8xy6`/`8xyE` shifting Vy into Vx" failed: session failed or timed out (increment likely too big): aborted after the context passed 101.1k (cap 100.0k): the increment is too big for one session
 - [openloop] attempt 1 on "2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs" failed: For more information about this error, try `rustc --explain E0609`. | error: could not compile `chip8-core` (test "shift_vy_into_vx") due to 3 previous errors | warning: build failed, waiting for other jobs to finish...
+
+## 2.12c-iii-d-4pre-1 — `shift_vy_into_vx` field added (default false), 0x8 arms untouched
+- TDD: new chip8-core/tests/quirks_shift_vy_field.rs (field exists + defaults false + settable)
+  FIRST red on old src — compile error "error[E0609]: no field `shift_vy_into_vx`" (3 errors,
+  the same class that killed d-4a attempt 1) — then lib.rs edit (`pub shift_vy_into_vx: bool`
+  in Quirks + `shift_vy_into_vx: false` in default) -> `cargo test -p chip8-core --test
+  quirks_shift_vy_field` -> "test result: ok. 2 passed; 0 failed". No 0x8 arm touched (d-4b).
+- Side fix: quirks_config.rs quirks_of() builds Quirks by literal -> E0063 missing field;
+  added `shift_vy_into_vx: mask & 0x20 != 0` (menu screen is quirk-independent, test still
+  valid). `cargo test --workspace` -> 41 "test result: ok", 0 FAILED; ./verify.sh ->
+  "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK".
+- CHECKS.md += shift-vy-into-vx-field (weak scope: pins the field only; the behaviour
+  red-first test is d-4a's shift_vy_into_vx.rs, whose E0609 now becomes a runtime red).
