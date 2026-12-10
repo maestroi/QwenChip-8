@@ -556,10 +556,15 @@ records both the diagnosis and the working script. Split into i1/i2:
   shift_vf_reset untouched) -> "ok. 4 passed"; workspace 42 suites ok 0 FAILED; ./verify.sh OK;
   checker unchanged 4 parked FAILs; 4-flags golden byte-identical (default stays false, d-5
   flips it). d-4b left unticked for the lead to re-scope; CHECKS.md bullet stays d-4c's job.)
-- [ ] 2.12c-iii-d-4c CHECKS.md record: grep CHECKS.md for the `load-store-default` bullet (d-2) and
+- [x] 2.12c-iii-d-4c CHECKS.md record: grep CHECKS.md for the `load-store-default` bullet (d-2) and
   add a sibling `shift-vy-into-vx` bullet: seen failing error[E0609] pre-implementation (NOTES
   d-4a), passing post d-4b; row-5 body run unchanged until d-5 flips the default, result golden
   stays stale-by-design. One file, one bullet.
+  (Done: sibling bullet added after shift-vy-into-vx-field — command
+  `cargo test -p chip8-core --test shift_vy_into_vx` exits 0 = "ok. 4 passed; 0 failed"; can-fail
+  proof re-run today in /tmp/opencode/d4c-qa with the wiring disabled -> "FAILED. 1 passed; 3 failed",
+  matching NOTES d-4a's red; PLAN's E0609 expectation noted stale in the bullet — the field landed
+  in d-4pre-1 so the red is a runtime assert; CHECKS.md only, ./verify.sh OK.)
 - [ ] regression [golden-quirks-result] — lead ruling 2026-12-10, replaces the auto-queued
   diagnosis, which blamed 5e66a2b "openloop: lead": that commit touched DOCS ONLY
   (ACCEPTANCE/CHECKS/DIRECTION/PLAN — `git show --stat` confirms no source change) and cannot
