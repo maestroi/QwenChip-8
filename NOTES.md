@@ -53,4 +53,4 @@ Learnings / dead ends:
 - Kept `chip8-core` out of `chip8-cli`'s dependencies for now — an unused path dependency trips
   cargo's `unused_dependencies` warning (LESSONS: warnings are errors); it goes back in the
   increment where the CLI first calls core.
-- rustfmt here wants a trailing newline on every source file; run `cargo fmt --all` before verify.
+- rustfmt here wants a trailing newline on every source file; run `cargo fmt --all` before verify.- [qa] QA-PASS 2026-12-10 (increment: workspace scaffold, commit 1767ed9) | sh verify.sh -> "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0 (real gate: Cargo.toml exists, build+test+fmt+clippy all ran). | cargo build --workspace && ls target/debug/chip8-cli -> binary exists (ACCEPTANCE M1 met). | ./target/debug/chip8-cli (no ROM) -> prints "usage: chip8-cli [--frames N] ... <rom.ch8>", exit=1 (no fake success). | cargo test -p chip8-cli --test scaffold -> "test cli_without_rom_fails_with_usage ... ok; 1 passed". | Goal met: scaffold only — no ROM can run yet (scripts/evidence.sh absent, M2–M9 unclaimed and unmet, as stated). No image claims, so 4b not applicable.
