@@ -741,7 +741,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   config field — hardcoded in run_frame lib.rs:364-377 (break after any 0xD draw), so the
   throttle replay must use run_frame; 0xD arm writes v[0xF] unconditionally —
   logical_vf_reset only affects 8xy1/2/3. Zero source edits, zero ROM runs; ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-b Create chip8-core/tests/clip_probe_replay.rs (ONE new file,
+- [x] 2.12c-iii-d-5d-i-1a-2b-b Create chip8-core/tests/clip_probe_replay.rs (ONE new file,
   ONE test, no config flips): replay the first vertical clip probe from NOTES i-1a-2a
   (probe draw (28,29,n=6) overflowing the bottom edge -> VF-captured V5, then the recorded
   comparison pair 0x482 SKIP_NE V5,0 / 0x484 LD V0,01; constants OFF=0 ON=1) against the
@@ -749,6 +749,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   V0 values with green assertions matching observed behavior — the test must pass as written,
   pinning the diverging value, not the ref's. `cargo test -p chip8-core --test
   clip_probe_replay` exits 0; ./verify.sh -> OK.
+  (Done: tests/clip_probe_replay.rs, ONE test
+  vertical_probe_first_comparison_pins_current_values — replays ROM 0x430-0x444 + 0x480-0x484
+  (A9D4/601C/611D/D016/6016/6102/D012/85F0/6000/4500/6001) with the real cursor sprite
+  fe fe fe fe 0a 1f at 0x9D4, default config, 11x step(). PINS observed: VF=0 after both
+  draws (blank -> no collision), V5=0, V0=1 (ON), pc=0x216 (no skip), 21+14 lit px, bottom
+  overflow clipped not wrapped. FINDING for 2b-c: comparison 1 is NOT the divergence point —
+  V5=0 -> V0=1 matches the ref's ON; the divergence must come from comparisons 2-4 or the
+  wrap check (default wrap:OFF -> wrap probe fully off-screen -> V9=0 != 4 -> V0=7 ERR2,
+  analysis only, unverified). Red proven: first run RED on wrong col math (0xFE = cols 0-6,
+  px 28-34); scratch-copy clip-break removal -> RED. ./verify.sh OK, 45 suites.)
 - [ ] 2.12c-iii-d-5d-i-1a-2b-c Extend chip8-core/tests/clip_probe_replay.rs (same file, one
   edit): add one test per candidate dimension — wrap ON / logical_vf_reset OFF / d-5b
   throttle timing — replaying the same probe under each config with green assertions pinning
