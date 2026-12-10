@@ -96,7 +96,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   Diffstat citation corrected per NOTES.md's recorded fix: the failed c-4 attempt's
   "NOTES.md +13" was wrong (QA-measured real: NOTES.md +17/-0 + PLAN.md +5/-1, reflog-
   verified), replaced by the actual commit numbers above. ./verify.sh -> "verify: OK".)
-- [ ] 2.12a-0a Convert the m4 4-flags arm from the stale self-golden cmp pin to a
+- [x] 2.12a-0a Convert the m4 4-flags arm from the stale self-golden cmp pin to a
   reference ratchet, step 1 of 2 (split from 2.12a-0 — measurement vs the arm rewrite,
   one focused change each): fetch the reference and measure, absorbing re-verify
   2.12a-1's measurement steps (that line is merged here, not lost). Golden rule: the
@@ -114,6 +114,11 @@ records both the diagnosis and the working script. Split into i1/i2:
   Zero tracked-file edits — one ignored reference PNG + /tmp scratch only. Verify: paste
   the measured diff and the PNG file size into NOTES.md (check-milestones.sh and
   verify.sh outputs unchanged — the 4-flags arm still FAILs at 99% as today).
+   (Done: flags-ref.png fetched 12733 B, real PNG 768x384, git-ignored; fresh
+   5000-frame run rc=0; measured diff vs flags-ref.png = 16 sampled px (rows
+   12/13 + 23/24, 4 px each - the four flag bands); all-white control ref ->
+   1553 (measure not vacuous); checker still "4 milestone(s) FAIL", verify.sh
+   OK. 2.12a-0b initializes flags-ratchet.min at 16. Evidence in NOTES.md.)
 - [ ] 2.12a-0b Convert the m4 4-flags arm from the stale self-golden cmp pin to a
   reference ratchet, step 2 of 2 (split from 2.12a-0a): rewrite the m4 4-flags arm in
   `scripts/check-milestones.sh` to the quirks-arm pattern (5e-ii): PASS at diff <= a NEW
