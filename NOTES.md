@@ -60,3 +60,19 @@
   the same red signature as NOTES d-4a; PLAN's error[E0609] expectation recorded stale (field landed
   in d-4pre-1). CHECKS.md + PLAN.md only; next is the regression/d-5 row (d-5 flips defaults + re-record).
 - [qa] QA-PASS 2.12c-iii-d-4c: doc-record increment claims all re-verified independently. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test -p chip8-core --test shift_vy_into_vx -> "test result: ok. 4 passed; 0 failed" as claimed. | CHECKS.md line 43 has the new sibling shift-vy-into-vx bullet (after shift-vy-into-vx-field, near the load-store-default d-2 bullet); PLAN d-4c ticked [x]; commit 4726688 diff = CHECKS.md + PLAN.md + NOTES.md only, no source. | Can-fail reproduced: /tmp/opencode/qa-d4c copy with both 0x8 quirk branches disabled (2 sites patched) -> "FAILED. 1 passed; 3 failed", matching the claimed red signature; real tree stays green. | Goal met: the record bullet exists with the real pass/fail signatures; no behaviour change claimed or expected at d-4c (d-5 flips defaults). scripts/check-milestones.sh -> "4 milestone(s) FAIL" = documented parked baseline (M7x2 + M8 + M4 5-quirks-result stale by design), matching prior QA baseline; M5/M6/M9 PASS.
+## regression [golden-quirks-result] — lead ruling confirmed, no action possible until d-5
+- Ruling claims re-measured today, all CONFIRM: (a) `git show --stat 5e66a2b` -> 4 files
+  ACCEPTANCE/CHECKS/DIRECTION/PLAN only, zero source — cannot alter emulator output;
+  (b) verify command `target/debug/chip8-cli --frames 5000 --screenshot
+  /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 &&
+  cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` -> rc=1,
+  `cmp ... differ: byte 1310, line 4` (same signature HINTS d-4a recorded);
+  (c) pixel match measured 2016/2048 = 98.4% (< goldens.min=100), lit px golden 510 vs
+  run 514 — matches the ruling's "98% of 2048 px" and LESSONS's 514-vs-510; CHECKS.md's
+  "504 lit px / 99%" number is stale (trust this fresh measurement; d-5 re-records anyway).
+- No source edit, no revert of the d-2/d-3 flips, no early golden re-record (ruling forbids
+  all three); CHECKS.md golden-quirks-result bullet already says "STALE BY DESIGN ...
+  expected to FAIL until then". Line left UNCHECKED in PLAN.md: ruling says "Discharged by
+  d-5" and DIRECTION.md defines discharge = verify cmd exits 0 + checker M4 PASS, so it
+  cannot be ticked before d-5 lands. ./verify.sh -> "evidence: OK nonblank=1560 >=
+  evidence.min=1560 / verify: OK". Next in focus chain: 2.12c-iii-d-5.
