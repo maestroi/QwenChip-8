@@ -266,7 +266,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   (Done: chip8-core/tests/timer_tick.rs TDD — red 2-failed on old src, then
   `self.dt/.st = saturating_sub(1)` once per frame at the top of run_frame -> 3 passed;
   goldens unchanged, verify OK, CHECKS.md += timer-tick.)
-- [ ] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
+- [!] 2.12c-ii-c Strengthen M4 quirks, step 2c of 3: assert the result screen. Fetch the
   suite's quirks.png once into /tmp/opencode (never commit) and diff the ii-b result-
   screen run against it with the 2.12a method (12x block-centre sampling, bright-channel
   threshold) for zero differing pixels; confirm the ASCII dump shows per-quirk OK lines
