@@ -9,7 +9,7 @@ fn default_quirks_are_all_off() {
     let q = Quirks::default();
     assert!(!q.shift, "shift placeholder must be off");
     assert!(!q.load_store_inc, "load_store_inc placeholder must be off");
-    assert!(!q.jump_offset, "jump_offset placeholder must be off");
+    assert!(!q.jump_plain, "jump_plain placeholder must be off");
     assert!(!q.vf_reset, "vf_reset placeholder must be off");
     assert!(!q.wrap_clip, "wrap_clip placeholder must be off");
 }

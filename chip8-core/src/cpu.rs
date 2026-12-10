@@ -1,11 +1,14 @@
 //! Opcode execution. `run_cycles` advances PC and executes the opcodes that
-//! have landed so far: `00E0` (clear), `0000` (nop) and the A1 register/memory
+//! have landed so far: `00E0` (clear), `0000` (nop), the A1 register/memory
 //! group `6XNN` (Vx=NN), `7XNN` (Vx+=NN, carry unchanged), `8XY0` (Vx=Vy) and
-//! `ANNN` (I=NNN). Every other opcode arrives one increment at a time (A2+);
-//! until then an unimplemented opcode is a nop (PC advances by 2) so the
-//! machine keeps making progress instead of stalling.
+//! `ANNN` (I=NNN), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
+//! V0+NNN — COSMAC VIP default, documented in `quirks.rs`). Every other
+//! opcode arrives one increment at a time (A3+); until then an unimplemented
+//! opcode is a nop (PC advances by 2) so the machine keeps making progress
+//! instead of stalling.
 
-use crate::machine::Machine;
+use crate::machine::{Machine, STACK_SIZE};
 
 impl Machine {
     /// Execute `cycles` CHIP-8 instructions.
@@ -24,7 +27,7 @@ impl Machine {
         (u16::from(hi) << 8) | u16::from(lo)
     }
 
-    /// Execute one fetched instruction (00E0/0000 + A1 group so far).
+    /// Execute one fetched instruction (00E0/0000 + A1/A2 groups so far).
     fn execute(&mut self, op: u16) {
         match op {
             0x00E0 => {
@@ -33,6 +36,23 @@ impl Machine {
                 }
             }
             0x0000 => {} // nop (0nnn machine-code calls are not supported)
+            // 00EE: return from subroutine — pop the last address into PC.
+            // Empty stack wraps to the ring top (documented placeholder).
+            0x00EE => {
+                self.sp = (self.sp + STACK_SIZE - 1) % STACK_SIZE;
+                self.pc = self.stack[self.sp];
+            }
+            // 1NNN: jump to NNN; PC is set directly, no increment after.
+            0x1000..=0x1FFF => {
+                self.pc = op & 0x0FFF;
+            }
+            // 2NNN: call the subroutine at NNN — push the return address
+            // (PC after the call), then jump.
+            0x2000..=0x2FFF => {
+                self.stack[self.sp] = self.pc;
+                self.sp = (self.sp + 1) % STACK_SIZE;
+                self.pc = op & 0x0FFF;
+            }
             // 6XNN: Vx = NN.
             0x6000..=0x6FFF => {
                 let x = ((op >> 8) & 0xF) as usize;
@@ -53,7 +73,13 @@ impl Machine {
             0xA000..=0xAFFF => {
                 self.i = op & 0x0FFF;
             }
-            _ => {} // unimplemented until A2+; stays a nop
+            // BNNN: jump to V0 + NNN (COSMAC VIP original — the project
+            // default per PLAN A2; the CHIP-48 plain-NNN reading is the
+            // `jump_plain` quirk toggle, unwired until D1).
+            0xB000..=0xBFFF => {
+                self.pc = u16::from(self.v[0]).wrapping_add(op & 0x0FFF);
+            }
+            _ => {} // unimplemented until A3+; stays a nop
         }
     }
 }

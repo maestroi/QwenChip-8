@@ -90,8 +90,12 @@ until then verify with the direct headless commands plus a pixel-match against
   Verify: unit tests with hand-computed cases. (Done 2026-12-10: `chip8-core/tests/a1.rs`,
   7 tests, expected values from the `.8o` reference trace of `2-ibm-logo.ch8`; V0–VF/I
   registers added to `Machine` with `v()`/`i()` accessors. See NOTES.md.)
-- [ ] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
-  in `quirks.rs`). Verify: unit tests incl. call/return nesting.
+- [x] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
+  in `quirks.rs`). Verify: unit tests incl. call/return nesting. (Done 2026-12-10:
+  `chip8-core/tests/a2.rs`, 4 tests — expected values from the documented semantics
+  (Timendus guide in the loop cache; the `.8o` trace has no call/return); 16-level ring
+  call stack added to `Machine`; quirk `jump_offset` renamed `jump_plain` and documented.
+  See NOTES.md.)
 - [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
 - [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
   and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).

@@ -1,4 +1,5 @@
-//! Machine state: memory, 64x32 screen, PC, tick/frame counters, quirks.
+//! Machine state: memory, 64x32 screen, PC, call stack (A2: 16-level ring
+//! for `2NNN`/`00EE`), tick/frame counters, quirks.
 //!
 //! WS2: `Machine::new` loads the ROM at the documented base 0x200 (CHIP-8
 //! convention: 0x000-0x1FF is reserved), the screen starts blank, counters
@@ -19,6 +20,9 @@ pub const MEMORY_SIZE: usize = 4096;
 /// Provisional instructions executed per `frame()`: 10 at ~60 Hz ≈ 600 IPS,
 /// inside GOAL's ~500-700 IPS target. PLACEHOLDER until B2/D6 tune it.
 pub const CYCLES_PER_FRAME: u32 = 10;
+/// Call-stack depth (A2): 16 levels, used as a ring; overflow wraps
+/// (documented placeholder — no games in `roms/` nest that deep).
+pub const STACK_SIZE: usize = 16;
 
 /// The whole emulator state. `cpu.rs` executes opcodes against these fields;
 /// the cli only reads `screen()` / drives `frame()` and `set_key()`.
@@ -30,6 +34,10 @@ pub struct Machine {
     pub(crate) v: [u8; 16],
     /// The address register I (A1: written by ANNN).
     pub(crate) i: u16,
+    /// Call stack (A2: 2NNN pushes, 00EE pops), ring of `STACK_SIZE`.
+    pub(crate) stack: [u16; STACK_SIZE],
+    /// Ring index: next push slot / one past the last pop.
+    pub(crate) sp: usize,
     ticks: u64,
     frames: u64,
     quirks: Quirks,
@@ -50,6 +58,8 @@ impl Machine {
             pc: ROM_BASE,
             v: [0u8; 16],
             i: 0,
+            stack: [0u16; STACK_SIZE],
+            sp: 0,
             ticks: 0,
             frames: 0,
             quirks,
