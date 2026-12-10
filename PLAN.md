@@ -599,13 +599,19 @@ records both the diagnosis and the working script. Split into i1/i2:
   (Done: row-3 compare + instrumented scratch run recorded in NOTES.md — ours v2=7/v3=0 -> OFF vs
   ref ON (14 px row diff); d-5b requirement: 30 <= ticks-per-iteration < 36 with 1 tick/frame;
   zero source edits, git status clean before NOTES/PLAN; ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5a-ii Investigate (NOTES.md only, zero source edits): the remaining-flip list —
+- [x] 2.12c-iii-d-5a-ii Investigate (NOTES.md only, zero source edits): the remaining-flip list —
   grep ONLY `impl Default for Quirks` in chip8-core/src/lib.rs (one ~12-line function, never
   read the whole file) and combine it with the quirk signatures already in NOTES.md (d-4a: the
   3 shift_vy_into_vx quirk-ON tests pass with wiring; M4 row 5 still parked), then record in
   NOTES.md the exact list of flips the result screen still needs among logical_vf_reset /
   jump_offset / shift_vf_reset / shift_vy_into_vx. No ROM runs, no source edits. This is the
   input d-5c (`impl Default for Quirks` flag flips) needs.
+  (Done: NOTES.md only — exactly TWO remaining flips for d-5c: logical_vf_reset and
+  shift_vy_into_vx -> true (rows 1/5); jump_offset stays false (row 6 already matches,
+  s2b) and shift_vf_reset stays false (pinned by 4-flags golden, wrong dimension);
+  row 3 disp = d-5b's timing model, not a flip. Also: d-5c's PLAN test list is incomplete
+  — logical_vf_reset.rs (run() uses defaults) and shift_shl.rs/shift_shr.rs (VF tests use
+  Quirks::default()) also pin old defaults; full 4-file list in NOTES.md.)
 - [ ] 2.12c-iii-d-5b Fix the disp timing model — ONE function: `run_frame` in
   chip8-core/src/lib.rs (or the chip8-cli frame loop only if d-5a's NOTES findings point there),
   implementing exactly the model d-5a recorded; pin it with one focused test (extend
