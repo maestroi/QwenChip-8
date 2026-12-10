@@ -207,11 +207,18 @@ they need scripted input and a working TUI first.)
   clippy, evidence ratchet" + "OK: pixel-match 93.55% >= evidence.min 93.55%". Fail-proof:
   clone with a deliberately broken `chip8-core/src/lib.rs` → "FAIL: cargo build --workspace
   exited nonzero" exit 1. See NOTES.md.)
-- [ ] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
+- [x] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
   `.git/openloop-evidence/mN.ppm` (+ `mN.ref.ppm` when a reference exists, `mN.txt` for the
   text report) per LESSONS.md; `scripts/evidence.sh` keeps GOAL.md's `frame.ppm` /
   `evidence.txt` (GOAL.md outranks LESSONS.md). Verify: `sh scripts/checks/m2.sh` then
   `ls "$(git rev-parse --git-dir)/openloop-evidence/"`; paste output.
+  (Done 2026-12-10: m2/m3/m4 now write `mN.ref.ppm` (64x32 grayscale P6, point-sampled
+  reduce) and derive `mN.ref.txt` luminance from it — cmp IDENTICAL vs the old direct
+  extraction, so the compares are unchanged. m1/m7 have no frame → no .ppm (M1 item's
+  note stands); evidence.sh untouched. `sh scripts/checks/m2.sh` → "OK: m2 chip8-logo
+  exact match — overlap 520, extra 0, missed 0 (ours 520 / ref 520)" rc 0; ls shows
+  m2/m3/m4 .ppm+.ref.ppm+.txt. Fail-proof: `m2.sh tests/refs/corax+.png` → FAIL rc 1.
+  m3 230/230, m4 563/563, `./verify.sh` rc 0, 32 ok suites. See NOTES.md.)
 
 ## Phase 3 — MVP: real programs run; the user can actually play both games
 
