@@ -776,10 +776,20 @@ records both the diagnosis and the working script. Split into i1/i2:
   one edit) with the logical_vf_reset-OFF dimension: ONE test replaying the same probe
   under logical_vf_reset:OFF with green assertions pinning observed values. `cargo test -p
   chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-3 Extend chip8-core/tests/clip_probe_replay.rs (same file,
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-3 Extend chip8-core/tests/clip_probe_replay.rs (same file,
   one edit) with the d-5b throttle-timing dimension: ONE test replaying the same probe
   under the d-5b throttle timing with green assertions pinning observed values. `cargo
   test -p chip8-core --test clip_probe_replay` exits 0; ./verify.sh -> OK.
+  (Done: ONE test vertical_probe_first_comparison_under_throttle_timing_pins_observed_values
+  — same 11-instruction program driven through run_frame (no quirk flips; dt/st preset 5).
+  PINS the frame split the throttle produces: f1 pc=0x208 after 4 instrs (break at D016),
+  21 lit, VF=0; f2 pc=0x20E after 3 instrs (break at D012), 35 lit, VF=0; f3 V5=0, V0=1
+  (ON), pc=0x222 = 4 real instrs + 6 zero-padded no-op slots consuming the full budget;
+  dt/st tick once per frame (5->4->3->2). VERDICT INPUT for c-4: the throttle changes WHEN
+  instructions run, not their values — comparison 1 pins V5=0 -> V0=1 (ON), identical to
+  default/wrap:ON/logical-off. Red proven in /tmp/opencode/qa-2bc3 with the run_frame
+  break disabled -> "FAILED. 3 passed; 1 failed"; restored -> "ok. 4 passed". No CHECKS.md
+  bullet (unit pin, not a ROM/reference compare). ./verify.sh OK, 45 suites.)
 - [ ] 2.12c-iii-d-5d-i-1a-2b-c-4 Append the verdict to NOTES.md from c-1/c-2/c-3's pinned
   values (NOTES.md only, no test or source edits): which comparison diverges and which
   config yields the ref's V0=1 (ON). This verdict is i-1a-3's input; M4 quirks is NOT

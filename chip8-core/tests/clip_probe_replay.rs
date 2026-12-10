@@ -206,3 +206,76 @@ fn vertical_probe_first_comparison_under_logical_vf_reset_off_pins_observed_valu
     );
     assert_eq!(emu.pc, 0x200 + 22, "no skip taken; pc advanced linearly");
 }
+
+// 2b-c-3: the d-5b throttle-timing dimension — same probe, same program, but
+// driven through run_frame (the v-blank throttle: dt/st tick once per frame,
+// <= OPS_PER_FRAME=10 instructions, and a 0xD draw BREAKS the frame loop,
+// lib.rs run_frame). No quirk flips. Frame split: f1 = A9D4 601C 611D D016
+// (break after the draw), f2 = 6016 6102 D012 (break after the draw), f3 =
+// 85F0 6000 4500 6001 (no draw, full budget). Verdict input for c-4: the
+// throttle changes WHEN instructions run, not their values — comparison 1
+// must still pin V5=0 -> V0=1 (ON).
+#[test]
+fn vertical_probe_first_comparison_under_throttle_timing_pins_observed_values() {
+    let mut emu = Emulator::new();
+    emu.dt = 5;
+    emu.st = 5; // pin the once-per-frame tick (saturating_sub)
+    emu.memory[0x9D4..0x9DA].copy_from_slice(&[0xFE, 0xFE, 0xFE, 0xFE, 0x0A, 0x1F]);
+    let prog: [u16; 11] = [
+        0xA9D4, 0x601C, 0x611D, 0xD016, 0x6016, 0x6102, 0xD012, 0x85F0, 0x6000, 0x4500, 0x6001,
+    ];
+    let bytes: Vec<u8> = prog.iter().flat_map(|w| w.to_be_bytes()).collect();
+    emu.load_rom(&bytes).unwrap();
+
+    // Frame 1: 4 instructions, then the D016 draw breaks the frame loop.
+    // Clip mode: rows 29-31 px 28-34 = 21 lit; blank display -> VF=0.
+    emu.run_frame();
+    assert_eq!(
+        emu.pc, 0x208,
+        "frame 1 breaks after the 4th instruction (the draw)"
+    );
+    assert_eq!(
+        count_lit(&emu),
+        21,
+        "throttle frame 1 draws identically to step()"
+    );
+    assert_eq!(emu.v[0xF], 0, "blank display -> no collision");
+    assert_eq!(emu.dt, 4, "dt ticks exactly once per frame");
+    assert_eq!(emu.st, 4, "st ticks exactly once per frame");
+
+    // Frame 2: 3 instructions, D012 breaks again. Rows 2-3 px 22-28, no
+    // overlap with rows 29-31 -> +14 = 35; VF stays 0.
+    emu.run_frame();
+    assert_eq!(
+        emu.pc, 0x20E,
+        "frame 2 breaks after the 3rd instruction (the draw)"
+    );
+    assert_eq!(
+        count_lit(&emu),
+        35,
+        "throttle frame 2 adds rows 2-3, no collision"
+    );
+    assert_eq!(emu.v[0xF], 0, "no collision between the probe draws");
+    assert_eq!(emu.dt, 3, "dt ticked again");
+    assert_eq!(emu.st, 3, "st ticked again");
+
+    // Frame 3: 85F0 / 6000 / 4500 / 6001 — no draw, full 10-instruction
+    // budget; V5:=VF=0, V5==0 -> no skip -> V0:=1 (ON).
+    emu.run_frame();
+    assert_eq!(
+        emu.v[5], 0,
+        "V5 captures VF=0 under the throttle, same as step()"
+    );
+    assert_eq!(
+        emu.v[0], 1,
+        "comparison 1: V5==0 -> LD V0,01 (ON) under the throttle"
+    );
+    // The frame consumed its full budget: 4 real instructions (pc -> 0x216)
+    // plus 6 zero-padded no-op slots (pc += 2 each) -> 0x222.
+    assert_eq!(
+        emu.pc, 0x222,
+        "4 real instructions + 6 zero no-ops consume the frame budget"
+    );
+    assert_eq!(emu.dt, 2, "dt ticked once more");
+    assert_eq!(emu.st, 2, "st ticked once more");
+}
