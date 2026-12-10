@@ -151,3 +151,25 @@
   pc by 2; the corrected pin is 0x222.
 - [qa] QA PASS 2.12c-iii-d-5d-i-1a-2b-c-3 (throttle-timing pin; no on-screen claims, 4b N/A) | - `cargo test -p chip8-core --test clip_probe_replay` -> "test result: ok. 4 passed; 0 failed" (incl. new throttle test: f1 pc=0x208/21 lit, f2 pc=0x20E/35 lit, f3 V5=0/V0=1/pc=0x222, dt/st 5->4->3->2). | - `./verify.sh` -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; `cargo test --workspace` -> 45x "test result: ok" — both exactly as claimed. | - Red proof reproduced in /tmp/opencode/qa-2bc3 (run_frame 0xD break forced off, lib.rs:374): "test result: FAILED. 3 passed; 1 failed" — matches claim; test is non-vacuous and genuinely depends on the throttle; copy deleted after. | - `git show --stat HEAD`: NOTES/PLAN/test file only (+73 test lines), no source edits; `bash scripts/check-milestones.sh` -> PASS M1/M2/M3/M4-corax/M4-quirks/M4-quirks-result/M5/M6/M9, FAIL M4-4-flags 99% + M7x2 + M8 — matches ACCEPTANCE.md's recorded state; diagnostic increment changes no milestone, as stated.
 - [openloop] attempt 1 on "2.12c-iii-d-5d-i-1a-2b-c-4 Append the verdict to NOTES.md from c-1/c-2/c-3's pinned" failed: y` -> "4 passed" (all configs pin V5=0/V0=1, lines 85/147/204/270); `./verify.sh` -> "verify: OK"; `bash scripts/check-milestones.sh` -> M4-quirks-result PASS diff 24<=24 + "4 milestone(s) FAIL" as claimed; commit touches only NOTES.md/PLAN.md; wrap hypothesis explicitly UNVERIFIED. | Fix: correct the diffstat citation in NOTES.md (and note the PLAN.md Done annotation); no behavioural change needed.
+- [openloop] 2.12c-iii-d-5d-i-1a-2b-c-4a Verdict paragraph 1 from the c-1/c-2/c-3 pins
+  (NOTES.md only, one append, no test/source edits; split from the failed c-4 attempt —
+  its verdict entry never landed, see the failure note above and its fix directive).
+  COMPARISON 1 (0x480-0x484) IS NOT THE DIVERGENCE POINT: it already yields the ref's
+  V0=1 (ON) under EVERY pinned config in chip8-core/tests/clip_probe_replay.rs — default
+  (2b-b), wrap:ON (c-1: V5=0 -> V0=1 identical to clip/default; wrap only relocates
+  overflow px to rows 0-2, VF unaffected), logical_vf_reset:OFF (c-2: all pins identical
+  to default; the quirk only arms the 8xy1/2/3 paths, lib.rs:399 x!=0xF, and the probe
+  contains none — 85F0 is 8xy0, draw VF is written unconditionally), and the d-5b
+  throttle via run_frame (c-3: the throttle changes WHEN instructions run, not values;
+  f3 V5=0/V0=1/pc=0x222 = 4 real instrs + 6 zero no-op slots). All four configs pin
+  V5=0, V0=1 (ON), VF=0 after both draws, pc=0x216 (throttle f3 0x222). Cited
+  verdict-input lines (NOTES.md entries, not re-run): 2b-b "test result: ok. 1 passed;
+  0 failed", c-1 "ok. 2 passed; 0 failed", c-2 "ok. 3 passed; 0 failed", c-3 "ok. 4
+  passed; 0 failed". Divergence candidates (comparisons 2-4 at 0x486-0x490, wrap check
+  V9!=4 -> V0=7 under wrap:OFF) are c-4b's paragraph 2 and stay explicitly UNVERIFIED.
+  Evidence (run today): `cargo test -p chip8-core --test clip_probe_replay` -> "test
+  result: ok. 4 passed; 0 failed"; `./verify.sh` -> "evidence: OK nonblank=1560 >=
+  evidence.min=1560 / verify: OK". Diffstat of THIS commit, actual `git show --stat`: NOTES.md +22/-0 (`git show --stat HEAD`: 1 file changed, 22 insertions(+), 0 deletions(-)).
+  The failed c-4 attempt's "NOTES.md +13" citation was wrong (QA-measured real: NOTES.md
+  +17/-0, PLAN.md +5/-1) and is not reused; the PLAN.md tick + (Done:) annotation for
+  this chain is c-4c's job, not this increment's.
