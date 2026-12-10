@@ -40,6 +40,32 @@ golden() {
   GOLDEN_NOTE="golden PASS (match ${match}% >= goldens.min=$gmin)"
 }
 
+# 2.12a sampled-px diff of a 64x32 P6 PPM vs a reference PNG (the
+# /tmp/opencode/quirksdiff.py pattern): 12x block-centre sampling, bright
+# channel (R) > 200 threshold. Prints the differing-pixel count; nonzero rc
+# = compute error (missing/bad PIL image or PPM). Used by m4's 5-quirks-result
+# reference ratchet arm (2.12c-iii-d-5e-ii) instead of cmp-vs-own-golden.
+quirks_ref_diff() { # <ours.ppm> <ref.png>
+  python3 - "$1" "$2" <<'PY'
+import sys
+from PIL import Image
+ours_path, ref_path = sys.argv[1], sys.argv[2]
+ref = Image.open(ref_path).convert('RGB')
+W, H = ref.size
+assert (W, H) == (768, 384), (W, H)
+sx, sy = W // 64, H // 32  # 12, 12
+d = open(ours_path, 'rb').read()
+assert d[:13] == b'P6\n64 32\n255\n', 'bad PPM header'
+px = d[13:]
+diff = 0
+for y in range(32):
+    for x in range(64):
+        if (px[(y * 64 + x) * 3] > 200) != (ref.getpixel((x * sx + sx // 2, y * sy + sy // 2))[0] > 200):
+            diff += 1
+print(diff)
+PY
+}
+
 # Run the CLI headless on a rom; rc = cli exit code.
 run() { # <rom> <frames> <out.ppm> [input file]
   local extra=()
@@ -79,15 +105,37 @@ m4() { # Timendus 3-corax+, 4-flags, 5-quirks: exit 0, non-blank, golden if pres
     pass M4 "$rom non-blank; $GOLDEN_NOTE"
     rm -f "$out"
   done
-  # 5-quirks test BODY: scripted long-hold input drives the ROM past the menu to the
-  # per-quirk check-line screen; golden roms/ref/5-quirks-result.ppm pins its pixels.
+  # 5-quirks test BODY reference ratchet (2.12c-iii-d-5e-ii): the old cmp pin
+  # against roms/ref/5-quirks-result.ppm was recorded from OUR OWN output and
+  # pins a screen known wrong (row-4 ERR marks), so it gives partial fixes no
+  # signal. Compute the 2.12a sampled-px diff of the fresh body frame vs
+  # roms/ref/quirks-ref.png (the suite's quirks.png, persisted by 5e-i-1) and
+  # FAIL only when the diff EXCEEDS quirks-ratchet.min; print the diff every
+  # run. Lower the ratchet in the same commit as a shrinking fix, never raise
+  # (same discipline as evidence.min/goldens.min). At diff 0 the arm equals
+  # the old cmp pin and i-2b re-records the golden; the 4-flags arm keeps its
+  # cmp form until re-verify 2.12a measures it vs the suite's flags.png.
   local in=roms/inputs/quirks-body.txt out_res
+  local ref=roms/ref/quirks-ref.png ratchet=quirks-ratchet.min
   [ -f "$in" ] || { fail M4 "no scripted body input $in"; return; }
   out_res=$(mktemp /tmp/chip8-M4-5-quirks-result.XXXXXX.ppm)
   run 5-quirks.ch8 "${SUITE_FRAMES:-5000}" "$out_res" "$in" || { fail M4 "5-quirks result run exited nonzero"; rm -f "$out_res"; return; }
   nonblank "$out_res" || { fail M4 "5-quirks result frame blank"; rm -f "$out_res"; return; }
-  golden 5-quirks-result "$out_res" || { fail M4 "5-quirks-result $GOLDEN_NOTE"; rm -f "$out_res"; return; }
-  pass M4 "5-quirks result screen non-blank; $GOLDEN_NOTE"
+  if [ ! -f "$ref" ]; then
+    pass M4 "5-quirks result screen non-blank; reference ratchet SKIP ($ref absent)"
+    rm -f "$out_res"
+    return
+  fi
+  local diff rmin
+  diff=$(quirks_ref_diff "$out_res" "$ref") || { fail M4 "5-quirks-result reference diff failed to compute"; rm -f "$out_res"; return; }
+  rmin=0
+  [ -f "$ratchet" ] && rmin=$(cat "$ratchet")
+  if [ "$diff" -gt "$rmin" ]; then
+    fail M4 "5-quirks-result reference diff $diff > quirks-ratchet.min=$rmin"
+    rm -f "$out_res"
+    return
+  fi
+  pass M4 "5-quirks result screen non-blank; reference diff $diff <= quirks-ratchet.min=$rmin"
   rm -f "$out_res"
 }
 

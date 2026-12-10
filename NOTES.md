@@ -51,3 +51,20 @@
   pin, not a check; 5e-ii's ratchet arm is the gate that consumes it. Next: 5e-ii converts the
   m4 result arm to a diff-vs-quirks-ref.png ratchet (fails only above 24).
 - [qa] QA PASS — 2.12c-iii-d-5e-i-2 (persist quirks ratchet floor) | - `xxd quirks-ratchet.min` -> `3234 0a`; `cat` -> `24` — exactly "24"+newline as claimed. | - `git check-ignore -v quirks-ratchet.min` rc=1; `git status --porcelain` empty; `git show --stat HEAD` (51efb29) -> only NOTES.md/PLAN.md/quirks-ratchet.min — tracked, no source/checker edit. | - `./verify.sh` -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK" — unchanged, as claimed. | - Fresh body run `cargo run --bin chip8-cli -- --frames 5000 --screenshot /tmp/opencode/qa-body.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8` rc=0; `python3 /tmp/opencode/quirksdiff.py /tmp/opencode/qa-body.ppm` -> `24` — pinned floor is the real current diff, goal met.
+- [2.12c-iii-d-5e-ii] m4() result arm = reference ratchet (scripts/check-milestones.sh ONLY):
+  new quirks_ref_diff() (quirksdiff.py pattern in-script) computes the 2.12a sampled-px diff
+  (12x block-centre, R>200) of the fresh body frame vs roms/ref/quirks-ref.png; FAIL only above
+  quirks-ratchet.min=24, diff printed every run; SKIP-with-note if the ref is absent, ratchet
+  0 if missing. Real outputs — pre-edit: `bash scripts/check-milestones.sh` -> "FAIL M4
+  5-quirks-result golden FAIL (match 96% < goldens.min=100)" / "5 milestone(s) FAIL" rc=1;
+  post-edit: "PASS M4 5-quirks result screen non-blank; reference diff 24 <=
+  quirks-ratchet.min=24" / "4 milestone(s) FAIL" rc=1 (flags 99%, M7x2, M8 parked — stay).
+  Can-fail proof (LESSONS /tmp-copy pattern): /tmp/opencode/qa5eii with the ref deliberately
+  worsened to an all-white 768x384 PNG -> "FAIL M4 5-quirks-result reference diff 1540 >
+  quirks-ratchet.min=24" rc=1 (1540 = 2048-508 lit px, matches the recorded body frame);
+  CHECKS.md += quirks-result-reference-ratchet, command
+  `bash scripts/check-milestones.sh 2>&1 | grep -q "^PASS M4 5-quirks result screen"` ->
+  qa rc=1, real tree rc=0. ./verify.sh -> "verify: OK". Learning: the in-script PIL heredoc
+  keeps the checker self-contained (no /tmp dependency); 4-flags cmp pin untouched per PLAN,
+  golden re-record stays i-2b's job at diff 0; no test file — bash checker change, the
+  pre-edit arm FAIL above is the observed red state (repo pattern: 2.12c-iii-b/3.2b-ii/3.3a-ii).

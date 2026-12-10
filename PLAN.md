@@ -673,7 +673,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   outputs into NOTES.md. (Done: `printf '24\n' > quirks-ratchet.min` — `cat` prints 24,
   xxd `3234 0a` (newline like evidence.min); `./verify.sh` -> "verify: OK" unchanged (no
   code/checker edit); `git check-ignore` rc=1 so it is tracked; outputs in NOTES.md.)
-- [ ] 2.12c-iii-d-5e-ii Convert the 5-quirks-result golden pin into the reference ratchet
+- [x] 2.12c-iii-d-5e-ii Convert the 5-quirks-result golden pin into the reference ratchet
   (part 2 of 2, after 5e-i persisted roms/ref/quirks-ref.png + quirks-ratchet.min): change
   `scripts/check-milestones.sh` ONLY — m4()'s result arm computes the 2.12a sampled-px diff
   (12x block-centre, bright channel — the /tmp/opencode/quirksdiff.py pattern) of the fresh
@@ -691,6 +691,21 @@ records both the diagnosis and the working script. Split into i1/i2:
   other 4 FAILs — flags 99%, M7x2, M8 — stay), plus a deliberately worsened diff makes it
   exit 1 (prove the gate can fail per LESSONS, on a /tmp copy); paste both real outputs
   into NOTES.md.
+  (Done: scripts/check-milestones.sh ONLY — quirks_ref_diff() helper (the quirksdiff.py
+  pattern embedded in-script, PIL) + m4()'s result arm now FAILs only when the 2.12a
+  sampled-px diff of the fresh body frame vs roms/ref/quirks-ref.png EXCEEDS
+  quirks-ratchet.min, printing the diff every run; SKIP-with-note when the ref is absent
+  (fresh clone), ratchet defaults to 0 if the file is missing. Real outputs: pre-edit
+  baseline "FAIL M4 5-quirks-result golden FAIL (match 96% < goldens.min=100)" + "5
+  milestone(s) FAIL"; post-edit "PASS M4 5-quirks result screen non-blank; reference diff
+  24 <= quirks-ratchet.min=24" + "4 milestone(s) FAIL" (flags 99%, M7x2, M8 stay, exit 1
+  from parked arms). Can-fail proof on the /tmp/opencode/qa5eii copy with a deliberately
+  worsened all-white reference: "FAIL M4 5-quirks-result reference diff 1540 >
+  quirks-ratchet.min=24", rc=1; CHECKS.md += quirks-result-reference-ratchet, its command
+  seen rc=1 on qa / rc=0 on the real tree. ./verify.sh -> "verify: OK". No test file: bash
+  checker change per the repo's checker-increment pattern (2.12c-iii-b/3.2b-ii/3.3a-ii);
+  the pre-edit arm FAIL is the observed red state. 4-flags cmp pin untouched; golden
+  re-record stays i-2b's job at diff 0.)
 - [ ] 2.12c-iii-d-5d-i-1a-2a Disassemble the four clip comparisons (bounded disasm ONLY,
   no run; NOTES.md only, zero source edits, zero ROM runs — split from the too-large
   i-1a-2, which died twice on the ~100k context cap, 107.0k/108.7k; LESSONS "keep
