@@ -425,21 +425,28 @@ records both the diagnosis and the working script. Split into i1/i2:
   pixel bytes, 2 colours, 137 lit px, pixel region identical between the two runs (0
   bytes differ), ASCII dump shows the 4x4 grid; evidence in .git/openloop-evidence/
   ux-3.4-i/; NOTES.md 3.4-i block.)
-- [ ] 2.12c-ii-c-s2 Diagnose the 70-px result-screen diff vs the suite's quirks.png
-  (successor to the falsified `- [!] 2.12c-ii-c` goal and the stale DIRECTION focus:
-  the block-centre diff has ALREADY run — 70/656 differing sampled px is the
-  authoritative record per 2.12c-ii-c-s1a/s1b, so do NOT re-run the diff and never
-  re-claim 0-diff; M4 quirks stays unmet until the documented screen is matched).
-  Smaller/different approach — diagnosis only, no source edit: from the existing
-  golden `roms/ref/5-quirks-result.ppm` and ONE fresh curl of the suite's quirks.png
-  into /tmp/opencode (never commit), extract the two recorded diff bands as side-by-side
-  ASCII glyph dumps (band 1: left text cols x1-31 + (y3,x59)/(y4,x61); band 2:
-  (y23,x59)/(y24,x61) — per the corrected NOTES record 2.12c-ii-c-s1a) and record in
-  NOTES.md WHICH characters/rows differ and the root cause (our font glyph bytes vs
-  draw offset vs sampling artifact). One fetch + one capped ASCII dump — the 100k
-  context cap kills open-ended screen/ROM probes (Watch pattern). The fix increment
-  is planned next session from this record, ahead of 4.x/5.x. Verify: paste both band
-  dumps and the root-cause sentence into NOTES.md.
+- [ ] 2.12c-ii-c-s2a Diagnose band 1 of the 70-px result-screen diff (ASCII dump only;
+  NOTES.md only, no source edit; successor to the falsified `- [!] 2.12c-ii-c` goal).
+  The diff has ALREADY run — 70/656 differing sampled px and the band coords are the
+  authoritative record per NOTES 2.12c-ii-c-s1a/s1b: do NOT re-run the diff count and
+  never re-claim 0-diff; M4 quirks stays unmet until the documented screen is matched.
+  Steps, one touched file (NOTES.md): reuse /tmp/opencode/quirks.png if present, else
+  ONE curl of the suite's quirks.png into /tmp/opencode (never commit); decode the
+  golden `roms/ref/5-quirks-result.ppm` and that PNG with the minimal reader pattern of
+  the earlier s1a-bandcheck.py script (recreate it minimally in /tmp/opencode if gone —
+  no new repo files); print band 1 (ref y1-4 vs ours y21-24, left text cols x1-31) as a
+  CAPPED side-by-side ASCII glyph dump; paste the dump and WHICH characters/rows differ
+  into NOTES.md. No root-cause claim yet (that is s2b). Watch pattern: capped dumps
+  only — no open-ended screen/ROM probes (the 100k context cap killed the combined s2).
+- [ ] 2.12c-ii-c-s2b Diagnose band 2 + root cause of the 70-px diff (ASCII dump + one
+  sentence; NOTES.md only, no source edit; no re-diff per NOTES 2.12c-ii-c-s1a; M4
+  quirks stays unmet; the fix increment is planned next session from this record, ahead
+  of 4.x/5.x). Steps, one touched file (NOTES.md): reuse /tmp/opencode/quirks.png and
+  the s2a dump script if present, else ONE curl; print band 2 (ref y21-24 vs ours y1-4,
+  glyph-window px (y23,x59)/(y24,x61)) as a CAPPED side-by-side ASCII glyph dump; then
+  write ONE root-cause sentence in NOTES.md: which characters/rows differ in both bands
+  and whether the cause is our font glyph bytes vs draw offset vs sampling artifact.
+  Paste the band-2 dump and the root-cause sentence into NOTES.md.
 - [ ] 3.4-ii [ux] Tester: confirm the 4x4 grid advances per key press — make ONE tiny
   truncated input file `head -2 roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt`
   (the first press/release pair, key 1 at frames 20/70), run the CLI twice on
