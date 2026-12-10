@@ -150,9 +150,20 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
 
 ### Group B — Br8kout plays (M5)
 
-- [ ] [cli] B1 TUI key mapping: map terminal keys to the CHIP-8 0–F keypad (Br8kout paddle
-  is A and D per `roms/LICENSES.md`), press/release via `set_key`, Esc reserved for exit.
-  Verify: in `--tui`, a key visibly changes state; Esc restores the terminal.
+- [ ] [cli] B1 TUI key mapping 1/2 — mapping fn: add `fn key_to_chip8(b: u8) -> Option<u8>`
+  to `chip8-cli/src/tui.rs` implementing the QWERTY→VIP grid already decided in NOTES.md
+  (1234→123C, QWER→456D, ASDF→789E, ZXCV→A0BF; ESC and all other bytes → None), plus an
+  inline `#[cfg(test)]` unit test in the same file covering the full grid incl. 'a'→7 and
+  'd'→9 (Br8kout paddles per `roms/LICENSES.md`). No behavior change yet; `./verify.sh`
+  must be green with the new test passing.
+- [ ] [cli] B1 TUI key mapping 2/2 — wire into the run loop: in `run()` of
+  `chip8-cli/src/tui.rs`, map each byte from `rx.try_iter()` through `key_to_chip8` and
+  apply `machine.set_key(k, true)`, auto-releasing a held key after a fixed hold-frame
+  count so the indicator clears (catches stuck keys, per NOTES handoff); Esc stays
+  reserved for exit. Same increment: add the pty integration test
+  `chip8-cli/tests/tui_keys.rs` against `roms/6-keypad.ch8` (baseline run vs single 'z'
+  tap: screen changes, indicator clears after hold-timeout) so the test and its fix land
+  together and `./verify.sh` stays green.
 - [ ] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
   number of `run_cycles` tuned toward GOAL's ~500–700 IPS; document the chosen value.
   Verify: unit test that N frames execute a predictable cycle count.
