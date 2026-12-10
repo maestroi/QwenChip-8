@@ -578,17 +578,23 @@ records both the diagnosis and the working script. Split into i1/i2:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] 2.12c-iii-d-5a Investigate (NOTES.md only, zero source edits): run the body ROM
-  (`target/debug/chip8-cli --frames 5000 --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`)
-  and compare row-by-row against the expected result screen (quirks.png). Record in NOTES.md:
-  (1) the exact timing/v-blank model row 3 ("disp") needs — NOTES-archive.md ALREADY diagnosed
-  it as "NOT a Quirks knob at all; depends on our dt/frames-per-second" (do NOT re-derive that);
-  measure only the concrete delta: what frame/dt behaviour reproduces the expected row 3 under
-  `OPS_PER_FRAME = 10` and `run_frame`'s one dt/st tick per frame; (2) the extra row-4 content
-  (x50-57) the wrap-OFF flip leaves (NOTES d-3 finding) — which sprite columns produce it and why;
-  (3) the exact list of remaining quirk-default flips the result screen needs among
-  logical_vf_reset / jump_offset / shift_vf_reset / shift_vy_into_vx in
-  chip8-core/src/lib.rs `impl Default for Quirks`.
+- [ ] 2.12c-iii-d-5a-i Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
+  dt/frames model — run the body ROM once (`target/debug/chip8-cli --frames 5000 --input
+  roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm`),
+  compare ONLY the row-3 ("disp") region of that screenshot against roms/ref/quirks.png
+  (row-scoped byte cmp, never a full-file read), and record in NOTES.md the exact dt/frames-
+  per-second behaviour that reproduces row 3 under `OPS_PER_FRAME = 10` and `run_frame`'s one
+  dt/st tick per frame. NOTES-archive.md ALREADY diagnosed row 3 as "NOT a Quirks knob at all;
+  depends on our dt/frames-per-second" — grep only that line, do NOT re-derive it. The extra
+  row-4 content (x50-57) is ALREADY recorded as the d-3 finding — do NOT re-investigate it.
+  This is the input d-5b (`run_frame` model) needs.
+- [ ] 2.12c-iii-d-5a-ii Investigate (NOTES.md only, zero source edits): the remaining-flip list —
+  grep ONLY `impl Default for Quirks` in chip8-core/src/lib.rs (one ~12-line function, never
+  read the whole file) and combine it with the quirk signatures already in NOTES.md (d-4a: the
+  3 shift_vy_into_vx quirk-ON tests pass with wiring; M4 row 5 still parked), then record in
+  NOTES.md the exact list of flips the result screen still needs among logical_vf_reset /
+  jump_offset / shift_vf_reset / shift_vy_into_vx. No ROM runs, no source edits. This is the
+  input d-5c (`impl Default for Quirks` flag flips) needs.
 - [ ] 2.12c-iii-d-5b Fix the disp timing model — ONE function: `run_frame` in
   chip8-core/src/lib.rs (or the chip8-cli frame loop only if d-5a's NOTES findings point there),
   implementing exactly the model d-5a recorded; pin it with one focused test (extend
