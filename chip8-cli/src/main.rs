@@ -2,6 +2,7 @@
 //!
 //! No arguments: print the version. `--frames N --screenshot out.ppm ROM`:
 //! run N frames headless (WS5) and write a P3 PPM of the final screen.
+//! `--help` / `-h`: print usage and exit 0.
 //! The TUI (WS6) lands in a later increment.
 
 use std::process::exit;
@@ -21,6 +22,10 @@ fn main() {
     let mut it = args.into_iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
+            "-h" | "--help" => {
+                usage();
+                return;
+            }
             "--frames" => match it.next().and_then(|v| v.parse().ok()) {
                 Some(n) => frames = Some(n),
                 None => die("--frames needs a number"),
@@ -49,6 +54,24 @@ fn main() {
     let mut writer = std::io::BufWriter::new(file);
     headless::write_screenshot(&rom_bytes, frames, &mut writer)
         .unwrap_or_else(|e| die(&format!("write {screenshot}: {e}")));
+}
+
+fn usage() {
+    println!(
+        "chip8-cli {} — CHIP-8 emulator\n\
+         \n\
+         Usage:\n\
+         \x20 chip8-cli --frames N --screenshot out.ppm [--input keys.txt] ROM\n\
+         \x20 chip8-cli --tui ROM\n\
+         \n\
+         Options:\n\
+         \x20 --frames N        run N frames headless and write a P3 PPM\n\
+         \x20 --screenshot PATH write the final frame as a P3 PPM (required)\n\
+         \x20 --input KEYS      scripted key input, lines `<frame> <key> <press|release>`\n\
+         \x20 --tui             interactive terminal UI (Esc exits)\n\
+         \x20 -h, --help        print this usage and exit",
+        env!("CARGO_PKG_VERSION")
+    );
 }
 
 fn die(msg: &str) -> ! {

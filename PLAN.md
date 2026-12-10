@@ -194,11 +194,15 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   No source change; `./verify.sh` must exit 0.
 - [x] (Done 2026-12-10: screenshot rc 0 + P3, 13681 B; 2 colours 1818 black + 230 white;
   f5/f10/f60 byte-identical; 64x32 PNG read shows the IBM logo, no text line; verify.sh rc 0.)
-- [ ] fix: [cli] `--help` shows usage: `chip8-cli --help` (or `-h`) prints usage
+- [x] fix: [cli] `--help` shows usage: `chip8-cli --help` (or `-h`) prints usage
   (`--frames N --screenshot out.ppm [--input keys.txt] ROM`, `--tui`) and exits 0; measured
   2026-12-10 UX run: it prints "chip8-cli: missing --frames N" and exits 1 (UX defect, no
   README yet either). Verify: `cargo run -q -p chip8-cli -- --help; echo rc=$?` -> usage
   text and rc=0.
+  (Done 2026-12-10: `-h | --help` arm in `chip8-cli/src/main.rs` + `usage()`; new
+  `chip8-cli/tests/help.rs` written FIRST, red "0 passed; 2 failed" (old code dies
+  "missing --frames N" exit 1) → green "2 passed; 0 failed"; `cargo run -q -p chip8-cli
+  -- --help; echo rc=$?` → usage text + rc=0; `./verify.sh` exit 0. See NOTES.md.)
 - [ ] [ux] re-check: after the `--help` fix, re-run the UX sequence — `--help` shows usage
   rc=0; the 10-frame `2-ibm-logo.ch8` screenshot is still rc 0 / P3 and the reading is
   unchanged (IBM logo, no text line).
