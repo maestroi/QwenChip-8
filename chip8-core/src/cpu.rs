@@ -112,34 +112,45 @@ impl Machine {
             0xB000..=0xBFFF => {
                 self.pc = u16::from(self.v[0]).wrapping_add(op & 0x0FFF);
             }
-            // DXYN (A4a drawing default): draw an N-row sprite starting at
-            // (Vx, Vy), XOR-ed into video memory. Documented default: the
-            // START coordinates wrap (`& 63` / `& 31`), the sprite BODY clips
-            // at the screen edge (the `wrap_clip` quirk, unwired until A4b,
-            // would wrap the body instead), and VF=1 iff any pixel was
-            // cleared (collision), else VF=0. Clipped-off pixels never
-            // collide. N=0 draws nothing (VF=0).
+            // DXYN (A4a drawing default + A4b `wrap_clip` quirk): draw an
+            // N-row sprite starting at (Vx, Vy), XOR-ed into video memory.
+            // Documented default: the START coordinates wrap (`& 63` /
+            // `& 31`), the sprite BODY clips at the screen edge, and VF=1
+            // iff any pixel was cleared (collision), else VF=0. With the
+            // `wrap_clip` quirk set, the body wraps modulo the screen size
+            // instead of clipping (wrapped pixels collide like any other).
+            // Clipped-off pixels never collide. N=0 draws nothing (VF=0).
             0xD000..=0xDFFF => {
                 let x = ((op >> 8) & 0xF) as usize;
                 let y = ((op >> 4) & 0xF) as usize;
                 let n = (op & 0x000F) as usize;
                 let start_x = u16::from(self.v[x]) & 63;
                 let start_y = u16::from(self.v[y]) & 31;
+                let wrap = self.quirks().wrap_clip;
                 let mut collision = false;
                 for row in 0..n {
                     let byte = self.memory[self.i.wrapping_add(row as u16) as usize];
-                    let sy = start_y + row as u16;
+                    let mut sy = start_y + row as u16;
                     if sy >= 32 {
-                        break; // rows below the screen edge clip away
+                        if wrap {
+                            sy %= 32; // wrapped row reappears at the top
+                        } else {
+                            break; // rows below the screen edge clip away
+                        }
                     }
                     for bit in 0..8 {
                         if byte & (0x80 >> bit) != 0 {
-                            let sx = start_x + bit as u16;
-                            if sx < 64 {
-                                let px = &mut self.screen[sy as usize][sx as usize];
-                                collision |= *px;
-                                *px = !*px; // XOR into video memory
+                            let mut sx = start_x + bit as u16;
+                            if sx >= 64 {
+                                if wrap {
+                                    sx %= 64; // wrapped column reappears left
+                                } else {
+                                    continue; // clipped-off pixels never collide
+                                }
                             }
+                            let px = &mut self.screen[sy as usize][sx as usize];
+                            collision |= *px;
+                            *px = !*px; // XOR into video memory
                         }
                     }
                 }

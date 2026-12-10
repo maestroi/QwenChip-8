@@ -107,6 +107,99 @@ fn op_dxyn_clips_at_the_screen_edge_by_default() {
     assert_eq!(m.v(15), 0, "clipped-off pixels never collide");
 }
 
+// --- A4b: the `wrap_clip` quirk (sprite BODY wraps instead of clipping) ---
+// Documented semantics (Timendus guide in the loop cache documents the
+// default clip; the wrap_clip quirk is the community-documented alternative
+// used by e.g. Octo: sprite pixels past the edge reappear on the opposite
+// side, modulo screen size). Expected pixels are the modulo-mapped sprite
+// bytes of the same draw_rom helper the A4a tests use.
+
+#[test]
+fn op_dxyn_wrap_clip_wraps_sprite_body_horizontally() {
+    // V0=60, 8-pixel sprite: bits 0..3 draw at x=60..63, bits 4..7 wrap to
+    // x=0..3 (64..67 mod 64).
+    let rom = draw_rom(60, 5, &[0xFF]);
+    let mut m = Machine::new(
+        &rom,
+        Quirks {
+            wrap_clip: true,
+            ..Quirks::default()
+        },
+    );
+    m.run_cycles(4);
+    for x in 60..64 {
+        assert!(m.screen()[5][x], "x={x} on-screen part must draw");
+    }
+    for x in 0..4 {
+        assert!(
+            m.screen()[5][x],
+            "wrapped pixel x={x} (64+{x} mod 64) must draw"
+        );
+    }
+    assert!(
+        m.screen()[5][4..10].iter().all(|&p| !p),
+        "x=4..9 is outside the 8-pixel sprite: must stay blank"
+    );
+    assert_eq!(m.v(15), 0, "no collision on a blank screen");
+}
+
+#[test]
+fn op_dxyn_wrap_clip_wraps_sprite_body_vertically() {
+    // V1=31, 2-row sprite: row 0 at y=31, row 1 (y=32) wraps to y=0.
+    // Row bytes 0xFF and 0x3C (0b00111100 -> bits 2..5 -> x=12..15).
+    let rom = draw_rom(10, 31, &[0xFF, 0x3C]);
+    let mut m = Machine::new(
+        &rom,
+        Quirks {
+            wrap_clip: true,
+            ..Quirks::default()
+        },
+    );
+    m.run_cycles(4);
+    for x in 10..18 {
+        assert!(m.screen()[31][x], "row 0 at y=31, x={x} must draw");
+    }
+    for x in 12..16 {
+        assert!(
+            m.screen()[0][x],
+            "wrapped row 1 byte 0x3C bit {x} must draw at y=0"
+        );
+    }
+    assert!(
+        m.screen()[0][10..12].iter().all(|&p| !p) && !m.screen()[0][16],
+        "0x3C bits 0,1,6,7 are clear: x=10..12 and x=16 stay blank"
+    );
+    assert!(
+        m.screen()[1].iter().all(|&p| !p),
+        "only 2 rows: y=1 stays blank"
+    );
+    assert_eq!(m.v(15), 0);
+}
+
+#[test]
+fn op_dxyn_wrap_clip_wrapped_pixels_collide_set_vf1() {
+    // A pixel wrapped to x=0 clears a pre-set pixel: VF=1.
+    let rom = draw_rom(60, 5, &[0xFF]);
+    let mut m = Machine::new(
+        &rom,
+        Quirks {
+            wrap_clip: true,
+            ..Quirks::default()
+        },
+    );
+    m.set_pixel(0, 5, true);
+    m.run_cycles(4);
+    assert!(
+        !m.screen()[5][0],
+        "wrapped sprite clears the pre-set pixel at x=0"
+    );
+    assert_eq!(
+        m.v(15),
+        1,
+        "any cleared pixel sets VF=1 (wrapped pixels collide too)"
+    );
+}
+
 #[test]
 fn op_dxyn_start_coordinates_wrap() {
     // V0=65 wraps to x=1 (&63): the sprite draws at x=1..8.

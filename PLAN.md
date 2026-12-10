@@ -109,11 +109,14 @@ until then verify with the direct headless commands plus a pixel-match against
   vs `tests/refs/ibm-logo.png` (match 94.19% at 10 frames). Evidence stopgap re-paired to
   `2-ibm-logo.ch8` (was blank-contaminated `1-chip8-logo.ch8`); ratchet ROSE 82.96→87.74.
   See NOTES.md.)
-- [ ] [core] A4b drawing quirk: wire the already-declared `wrap_clip` quirk
+- [x] [core] A4b drawing quirk: wire the already-declared `wrap_clip` quirk
   (`chip8-core/src/quirks.rs`) into the `DXYN` arm in `chip8-core/src/cpu.rs` so the body
   wraps instead of clipping when set — one edit there plus `pub(crate)` on the `Machine`
   quirks field in `chip8-core/src/machine.rs`; add the wrap_clip test to
-  `chip8-core/tests/a4.rs`. Verify: unit tests.
+  `chip8-core/tests/a4.rs`. Verify: unit tests. (Done 2026-12-10: `tests/a4.rs` +3 wrap_clip
+  tests, red on old code "FAILED. 6 passed; 3 failed", green "ok. 9 passed; 0 failed". The
+  DXYN arm reads the quirk via the existing public `Machine::quirks()` accessor — no
+  `pub(crate)` field change needed, smaller diff than the plan wording. See NOTES.md.)
 - [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
   Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
   needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run

@@ -19,5 +19,7 @@ pub struct Quirks {
     /// Logic ops reset VF to 0 instead of leaving it untouched.
     pub vf_reset: bool,
     /// Drawing wraps around the screen instead of clipping at the edges.
+    /// Wired in A4b (2026-12-10): the `DXYN` body wraps modulo 64/32; still
+    /// off by default (real defaults are D1).
     pub wrap_clip: bool,
 }
