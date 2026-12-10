@@ -330,8 +330,11 @@ impl Emulator {
         }
     }
 
-    /// Run one frame: OPS_PER_FRAME instructions.
+    /// Run one frame: OPS_PER_FRAME instructions, plus one dt/st tick per
+    /// frame (Cowgod reference: the delay and sound timers count down).
     pub fn run_frame(&mut self) {
+        self.dt = self.dt.saturating_sub(1);
+        self.st = self.st.saturating_sub(1);
         for _ in 0..OPS_PER_FRAME {
             self.step();
         }
