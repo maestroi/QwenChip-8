@@ -106,8 +106,14 @@ until then verify with the direct headless commands plus a pixel-match against
   (x=0, y=4) must match glyph '0' byte 0xF0, left: false right: true", restored via git
   checkout. verify.sh PASS, ratchet 87.74% unchanged. See NOTES.md.)
 - [x] [core] A6a bitwise logic: `8XY1`, `8XY2`, `8XY3` in `cpu.rs`. Verify: unit tests per opcode. (Done 2026-12-10: new arm in `chip8-core/src/cpu.rs` guarded `matches!(op & 0x000F, 1..=3)` — the selector is the LOW nibble of `8XY1/2/3`, first attempt matched literal `0x8001..0x8003` and stayed a nop, caught by the red test. `chip8-core/tests/a6.rs` 5 tests, expected values from the Timendus guide (loop cache): Vx = Vx OR/AND/XOR Vy, Vy unaffected, VF untouched. Red on old code "FAILED. 0 passed; 5 failed" (left: 12 = nop), green "ok. 5 passed; 0 failed". Stale golden re-recorded in the same increment: `tests/a1.rs::op_8xy1_is_still_a_nop_until_a6a` asserted 8XY1 was a nop (our own pre-A6a output) → `op_8xy1_or_after_a6a` with a discriminating case (0x08 OR 0x03 = 0x0B, not nop 0x08, not copy 0x03). verify.sh PASS, ratchet 87.74% unchanged. See NOTES.md.)
-- [ ] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
-  Verify: unit tests per opcode.
+- [x] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
+  Verify: unit tests per opcode. (Done 2026-12-10: new arm in `chip8-core/src/cpu.rs`
+  guarded `matches!(op & 0x000F, 4 | 5 | 7)` — 8XY4 Vx+=Vy with VF=carry, 8XY5 Vx-=Vy and
+  8XY7 Vx=Vy-Vx with VF=1 when no borrow (Timendus guide values, loop cache). New
+  `chip8-core/tests/a6b.rs` 7 tests written FIRST: red on old code "FAILED. 1 passed;
+  6 failed" (left: 12 = untouched nop), green "ok. 7 passed; 0 failed"; workspace 18 suites
+  ok; verify.sh PASS, ratchet 87.74% unchanged (no ROM trace uses 8XY4/5/7 yet). No stale
+  golden referenced these opcodes (grep clean). See NOTES.md.)
 - [ ] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests.
 - [ ] [core] A6d random: `CXNN`. Verify: unit test.
 - [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set

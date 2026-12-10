@@ -2,7 +2,8 @@
 //! have landed so far: `00E0` (clear), `0000` (nop), the A1 register/memory
 //! group `6XNN` (Vx=NN), `7XNN` (Vx+=NN, carry unchanged), `8XY0` (Vx=Vy) and
 //! `ANNN` (I=NNN), the A6a bitwise logic `8XY1`/`8XY2`/`8XY3` (Vx = Vx OR/AND/XOR
-//! Vy), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! Vy) and the A6b arithmetic `8XY4`/`8XY5`/`8XY7` (add/subtract with VF
+//! carry/borrow flags), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
@@ -97,7 +98,7 @@ impl Machine {
                 let x = ((op >> 8) & 0xF) as usize;
                 self.v[x] = self.v[x].wrapping_add(op as u8);
             }
-            // 8XY0: Vx = Vy. Guard keeps 8XY4..8XYE nops until A6b/A6c.
+            // 8XY0: Vx = Vy. Guard keeps 8XY6/8XYC..8XYE nops until A6c.
             0x8000..=0x8FFF if op & 0x000F == 0 => {
                 let x = ((op >> 8) & 0xF) as usize;
                 let y = ((op >> 4) & 0xF) as usize;
@@ -114,6 +115,32 @@ impl Machine {
                     0x2 => self.v[x] & self.v[y],
                     _ => self.v[x] ^ self.v[y],
                 };
+            }
+            // A6b arithmetic: 8XY4 = VX += VY (VF = carry: 1 when the
+            // result overflows 8 bits, else 0); 8XY5 = VX -= VY and
+            // 8XY7 = VX = VY - VX (VF = 1 when there is NO borrow, i.e.
+            // minuend >= subtrahend, 0 when it borrows). Vy is never
+            // affected — documented semantics per the Timendus guide.
+            0x8000..=0x8FFF if matches!(op & 0x000F, 4 | 5 | 7) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                let y = ((op >> 4) & 0xF) as usize;
+                let vx = u16::from(self.v[x]);
+                let vy = u16::from(self.v[y]);
+                match op & 0x000F {
+                    0x4 => {
+                        let sum = vx + vy;
+                        self.v[x] = sum as u8;
+                        self.v[0xF] = (sum > 0xFF) as u8;
+                    }
+                    0x5 => {
+                        self.v[x] = self.v[x].wrapping_sub(self.v[y]);
+                        self.v[0xF] = (vx >= vy) as u8;
+                    }
+                    _ => {
+                        self.v[x] = self.v[y].wrapping_sub(self.v[x]);
+                        self.v[0xF] = (vy >= vx) as u8;
+                    }
+                }
             }
             // ANNN: I = NNN.
             0xA000..=0xAFFF => {
