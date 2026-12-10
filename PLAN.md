@@ -578,12 +578,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input
   roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] 2.12c-iii-d-5a-i Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
-  dt/frames model — run the body ROM once (`target/debug/chip8-cli --frames 5000 --input
-  roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm`),
-  compare ONLY the row-3 ("disp") region of that screenshot against roms/ref/quirks.png
-  (row-scoped byte cmp, never a full-file read), and record in NOTES.md the exact dt/frames-
+- [ ] 2.12c-iii-d-5a-i-1 Capture (NOTES.md only, zero source edits; split from the
+  too-large d-5a-i — NOTES.md records the attempt-1 timeout, "increment likely too big"):
+  run the body ROM once — `target/debug/chip8-cli --frames 5000 --input
+  roms/inputs/quirks-body.txt roms/5-quirks.ch8 --screenshot /tmp/opencode/d5a-iii.ppm` —
+  confirm rc=0 and the PPM is written (non-blank), paste both real outputs into NOTES.md.
+  No comparison, no model claim yet — that is d-5a-i-2's job.
+- [ ] 2.12c-iii-d-5a-i-2 Investigate (NOTES.md only, zero source edits): the row-3 ("disp")
+  dt/frames model — compare ONLY the row-3 ("disp") region of the d-5a-i-1 screenshot
+  (/tmp/opencode/d5a-iii.ppm) against roms/ref/quirks.png (row-scoped byte cmp via a small
+  /tmp/opencode script, never a full-file read), and record in NOTES.md the exact dt/frames-
   per-second behaviour that reproduces row 3 under `OPS_PER_FRAME = 10` and `run_frame`'s one
   dt/st tick per frame. NOTES-archive.md ALREADY diagnosed row 3 as "NOT a Quirks knob at all;
   depends on our dt/frames-per-second" — grep only that line, do NOT re-derive it. The extra
@@ -605,12 +609,16 @@ records both the diagnosis and the working script. Split into i1/i2:
   as d-2/d-3 left them), plus updating only the tests that pin the old defaults
   (chip8-core/tests/initial_state.rs, chip8-core/tests/quirks_shift_vy_field.rs) so
   `cargo test --workspace` is green. Golden stays stale-by-design; no re-record yet.
-- [ ] 2.12c-iii-d-5d Close-out: re-record `roms/ref/5-quirks-result.ppm` with
-  `target/debug/chip8-cli --frames 5000 --screenshot roms/ref/5-quirks-result.ppm --input
-  roms/inputs/quirks-body.txt roms/5-quirks.ch8`, require the body run at 0 sampled-px diff vs
-  quirks.png and `scripts/check-milestones.sh` M4 PASS (the only sanctioned way to clear the
-  parked "4 milestone(s) FAIL" M4 entry), and only then reclaim M4 quirks in ACCEPTANCE.md in
-  the same increment.
+- [ ] 2.12c-iii-d-5d-i Close-out, step i of 2 (split from the too-large d-5d — record vs
+  assert, one file each per the iii-a/iii-b precedent): require the body run at 0 sampled-px
+  diff vs quirks.png (2.12a method) and only then re-record
+  `roms/ref/5-quirks-result.ppm` with `target/debug/chip8-cli --frames 5000 --screenshot
+  roms/ref/5-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`. One
+  golden file; paste both real outputs into NOTES.md.
+- [ ] 2.12c-iii-d-5d-ii Close-out, step ii of 2: run `scripts/check-milestones.sh`, require
+  M4 PASS (the only sanctioned way to clear the parked "4 milestone(s) FAIL" M4 entry), and
+  only then reclaim M4 quirks in ACCEPTANCE.md. One checker run + one doc edit; paste the
+  real output into NOTES.md.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
