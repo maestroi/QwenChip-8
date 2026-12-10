@@ -706,7 +706,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   checker change per the repo's checker-increment pattern (2.12c-iii-b/3.2b-ii/3.3a-ii);
   the pre-edit arm FAIL is the observed red state. 4-flags cmp pin untouched; golden
   re-record stays i-2b's job at diff 0.)
-- [ ] 2.12c-iii-d-5d-i-1a-2a Disassemble the four clip comparisons (bounded disasm ONLY,
+- [x] 2.12c-iii-d-5d-i-1a-2a Disassemble the four clip comparisons (bounded disasm ONLY,
   no run; NOTES.md only, zero source edits, zero ROM runs — split from the too-large
   i-1a-2, which died twice on the ~100k context cap, 107.0k/108.7k; LESSONS "keep
   increments tiny"; the old increment's "traced body run" half is UNREACHABLE —
@@ -719,6 +719,12 @@ records both the diagnosis and the working script. Split into i1/i2:
   (ON @0x9A5 vs ERR1 @0x9C5 vs ERR2 @0x9CA). Record in NOTES.md, for each of the four
   comparisons: the opcode semantics (registers/addresses read, what is compared, the V0
   result it produces). No divergence verdict yet — that is i-1a-2b's job.
+  (Done: NOTES.md record — 54-instr bounded disasm (quirks.dis xxd-verified byte-identical +
+  fresh d5di1a2a-dis.py run), all four clip comparisons + the wrap check decoded with their
+  V5..V9 probe provenance and V0 results {1,6,6,6} + wrap {7}, store A85E/F055 -> mem[0x85E];
+  domain stored here is {0,1,6,7} — 8=ERR3 comes from the hires path, noted; string chain
+  0x6A8-0x6C8 anchors 0x9A5/0x9C5/0x9CA confirmed. Old dis.py 6xkk/8xyF mislabels flagged.
+  No verdict, no source edits, no ROM runs; ./verify.sh OK.)
 - [ ] 2.12c-iii-d-5d-i-1a-2b Identify WHICH clip comparison diverges (split from the
   too-large i-1a-2 — NOTES.md only, zero source edits, zero ROM runs, no new disasm:
   analysis of i-1a-2a's recorded semantics, grep-only on /tmp/opencode/quirks.dis if a

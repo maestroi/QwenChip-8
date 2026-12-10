@@ -69,3 +69,38 @@
   golden re-record stays i-2b's job at diff 0; no test file — bash checker change, the
   pre-edit arm FAIL above is the observed red state (repo pattern: 2.12c-iii-b/3.2b-ii/3.3a-ii).
 - [qa] QA PASS — 2.12c-iii-d-5e-ii (m4 result arm = reference ratchet). All claims true. | - ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK". | - bash scripts/check-milestones.sh -> "PASS M4 5-quirks result screen non-blank; reference diff 24 <= quirks-ratchet.min=24"; "4 milestone(s) FAIL" (4-flags 99%, M7x2, M8 parked); CHECKS.md command grep "^PASS M4 5-quirks result screen" -> rc=0 on real tree, rc=1 in worsened /tmp copy. | - Can-fail reproduced: /tmp/opencode/qa5eii with ref replaced by all-white 768x384 PNG -> "FAIL M4 5-quirks-result reference diff 1540 > quirks-ratchet.min=24" (exact claimed number); ref deleted -> "reference ratchet SKIP (roms/ref/quirks-ref.png absent)". | - git show HEAD: only CHECKS.md/NOTES.md/PLAN.md/scripts/check-milestones.sh; old cmp-vs-self golden call replaced by quirks_ref_diff() vs roms/ref/quirks-ref.png with `-gt` ratchet (fails only ABOVE 24) — goal (golden pin -> reference ratchet that gives partial fixes signal) met by real runs; diff is printed every run as claimed. Frame appearance not viewed: claims are pixel-diff counts, authoritatively reproduced by the runs above.
+- [2.12c-iii-d-5d-i-1a-2a] Bounded disasm of the four clip comparisons (NOTES-only, zero source
+  edits, zero ROM runs). Range: file bytes 0x22E-0x298 = addr 0x42E-0x498 (54 instrs). Method:
+  quirks.dis lines 277-333 (grep-only) cross-checked against raw `xxd -s 0x22E -l 0x6C
+  roms/5-quirks.ch8` (byte-identical words, alignment holds — no garbage) and a fresh bounded
+  run /tmp/opencode/d5di1a2a-dis.py (d5di1a1-dis.py pattern, start/end 0x22E/0x29A; 54 lines).
+  NOTE: the old dis.py mislabels 6xkk as skipNE and 8xy0/4 with y=F as "?8xyf" — quirks.dis
+  decodes those correctly (LD Vn,kk; LD Vn,VF / ADD Vn,VF); quirks.dis is authoritative here.
+  Probe context (what V5..V9 hold, from disasm + quirks-prog.txt source, cursor sprite I=0x9D4):
+  vertical probe 0x430-0x444: draw (28,29,n=6) overflows the bottom edge, then draw (22,2,n=2)
+  -> V5=VF, draw (34,2,n=2) -> V6=VF. Horizontal probe 0x448-0x45C: draw (61,5,n=6) overflows
+  the right edge, then draw (3,4,n=2) -> V7=VF, draw (3,10,n=2) -> V8=VF. Wrap probe
+  0x460-0x47E: draw (110,50,n=6) (wraps to 46,18 in wrap mode; fully off-screen in clip mode),
+  then draws (40,17),(52,17),(52,23),(40,23) each n=2 -> V9 = VF1+VF2+VF3+VF4 (89F0 then three
+  89F4 ADD V9,VF).
+  The comparisons (all read VF-capture regs; V0 preset 0x480 `6000` LD V0,00 = OFF):
+  1. 0x482 `4500` SKIP_NE V5,00 + 0x484 `6001` LD V0,01 — reads V5; if V5==0 (vertical overflow
+     clipped, no collision at the straddling probes) V0:=1 (ON); else skip. Source: "if v5==0
+     then v0:=ON".
+  2. 0x486 `5560` SKIP_EQ V5,V6 + 0x488 `6006` LD V0,06 — reads V5,V6 (the two vertical probes);
+     if V5!=V6 (inconsistent) V0:=6 (ERR1).
+  3. 0x48A `5570` SKIP_EQ V5,V7 + 0x48C `6006` — reads V5,V7 (vertical vs first horizontal probe);
+     if V5!=V7 V0:=6 (ERR1).
+  4. 0x48E `5580` SKIP_EQ V5,V8 + 0x490 `6006` — reads V5,V8 (vertical vs second horizontal);
+     if V5!=V8 V0:=6 (ERR1).
+  5. (wrap check, not clip) 0x492 `3904` SKIP_EQ V9,04 + 0x494 `6007` LD V0,07 — reads V9; if
+     V9!=4 V0:=7 (ERR2). Store: 0x496 `A85E` LD I,85E + 0x498 `F055` STORE V0 -> mem[0x85E]=V0.
+  Later comparisons overwrite earlier ones (last match wins): a run with V5==0 AND V5!=V6 ends
+  with V0=6, not 1. Domain stored by THIS lo-res range: {0,1,6,7} — the PLAN's "1/6/7/8" is the
+  string-chain domain (i-1a-1); 8=ERR3 is NOT produced here (it comes from the hires re-compare
+  path outside this range). Constants per quirks-prog.txt: OFF=0 ON=1 NONE=3 ERR1=6 ERR2=7 ERR3=8.
+  String-selection branch (grep-only quirks.dis 0x6A8-0x6C8, keyed on V2 = mem[0x85E] via the
+  i-1a-1-resolved F265@0x67E load from I=0x85C): default I=0x9A8; V2==1 -> I=0x9A5 (ON); V2==4
+  -> 0x9B1; V2==5 -> 0x9B6; V2==2 -> 0x9BB; V2==3 -> 0x9C0; V2==6 -> 0x9C5 (ERR1); V2==7 ->
+  0x9CA (ERR2); V2==8 -> 0x9CF (ERR3) — the PLAN's three anchor addresses confirmed.
+  No divergence verdict (i-1a-2b's job). Next: i-1a-2b.
