@@ -725,7 +725,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   domain stored here is {0,1,6,7} — 8=ERR3 comes from the hires path, noted; string chain
   0x6A8-0x6C8 anchors 0x9A5/0x9C5/0x9CA confirmed. Old dis.py 6xkk/8xyF mislabels flagged.
   No verdict, no source edits, no ROM runs; ./verify.sh OK.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-a Bounded API recon for the clip-probe replay test (grep-only
+- [x] 2.12c-iii-d-5d-i-1a-2b-a Bounded API recon for the clip-probe replay test (grep-only
   with `head -40` caps, zero source edits, zero ROM runs, NOTES.md append ONLY — do NOT
   re-disassemble: NOTES 2.12c-iii-d-5d-i-1a-2a already records all four comparisons and the
   probe draws; the 2b/2b-alt deaths were context overflow, not missing facts). Record in
