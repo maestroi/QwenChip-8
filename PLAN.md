@@ -179,9 +179,16 @@ moved below the MVP path — it only unblocks D3, which is conformance work behi
   (~60 Hz), last two frames identical, final frame = stable logo (351 half-block
   chars = 520 lit px). Transcript .git/openloop-evidence/tui-fix.txt.
   `./verify.sh` rc 0, 32 ok suites. See NOTES.md.)
-- [ ] [ux] re-check: after the TUI redraw fix, repeat the WS9 walkthrough — start, wait, press a
+- [x] [ux] re-check: after the TUI redraw fix, repeat the WS9 walkthrough — start, wait, press a
   key, wait, Esc; the pty transcript must show the clear/home sequence per frame (no scrolling),
   Esc rc 0, and stty before/after RESTORED-IDENTICAL; paste the real outputs into NOTES.md.
+  (Done 2026-12-10: pty run with 'a' + 'd' presses → rc 0, 2496 lines = 156 frames,
+  `grep -c $'\033\[2J'` = 156 = clear+home on every frame (no scrolling); frames from
+  index 3 on identical incl. after both presses (keys inert — B1 pending, expected);
+  final frame 351 lit chars = 520-px logo, ~60 Hz. Esc run: prog-rc=0, stty before/after
+  RESTORED-IDENTICAL. Milestones: M1/M2/M3/M7 met (verify.sh PASS, screenshot 520 white px,
+  m2.sh exact 520/520, ratchet 93.55 holds); M4 cannot tell; M5/M6 not met. No new defect.
+  Evidence .git/openloop-evidence/ws9re-*.txt. See NOTES.md.)
 
 ## Phase 2 — Milestone checks early (progress measured, not claimed)
 
