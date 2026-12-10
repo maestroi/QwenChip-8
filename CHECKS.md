@@ -29,6 +29,15 @@
   frame: `cls-frame.ppm`. Seen red on purpose: corrupting one pixel byte and swapping the header to
   P5 both fail `cmp` (exit 1).
 
+- **evidence-ratchet**: `sh scripts/evidence.sh` — exit 0 = pass. Runs `chip8-cli` headless on a
+  2-byte CLS ROM (`00 E0`), byte-compares the saved 64x32 P6 against the documented all-black
+  reference (Netpbm header + 6144 zero bytes — constructed, not our output), and ratchets
+  `evidence.min` in `.git/openloop-evidence/` (raise, never lower; a regression exits 1). Saves
+  `cls-frame.ppm`/`cls-frame.ref.ppm`/`cls-frame.txt` + aggregate `frame.ppm`/`evidence.txt`.
+  TDD test: `scripts/test_evidence.sh` (exact values: evidence.min == 6157, byte-identical
+  frame). Seen red on purpose: mutating `headless.rs` blank-pixel 0→1 → "matched 13 bytes,
+  evidence.min=6157" → exit 1, ratchet unchanged; restored → exit 0.
+
 No ROM/reference check passes yet: no emulator binary exists, so `chip8-cli --frames N
 --screenshot` cannot run any ROM in `roms/` (checked 2026-12-10, bootstrap state). The
 `scripts/checks/m*.sh` runner and per-milestone checks are Phase 0 increments; each must report

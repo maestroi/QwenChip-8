@@ -61,7 +61,7 @@ are not repeated in Phase 1; the per-module unit tests still follow there.
   `sh verify.sh` exits 0. Paste the real output into NOTES.md. (First end-to-end: input → what the
   user sees.)
 
-- [ ] [wire] `scripts/evidence.sh` v0 — headless run saves the per-check files `<check>.ppm` /
+- [x] [wire] `scripts/evidence.sh` v0 — headless run saves the per-check files `<check>.ppm` /
   `<check>.ref.ppm` / `<check>.txt` plus the aggregate `frame.ppm`/`evidence.txt` GOAL.md names into
   `$(git rev-parse --git-dir)/openloop-evidence/`, compares against the recorded reference when one
   exists, and ratchets `evidence.min` (raise, never lower); verify.sh already invokes it when

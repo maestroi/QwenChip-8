@@ -113,3 +113,34 @@ Learnings / dead ends:
   the 60-frame × 500-instruction frame budget exposed it; budget constants (INSTRUCTIONS_PER_FRAME
   = 500, DEFAULT_FRAMES = 60) are design choices, documented as such in headless.rs.
 - [qa] QA-PASS 2026-12-10 (increment: chip8-cli headless + PPM, commit 4af52c6) | ./verify.sh -> "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0; cargo test --workspace -> 3+1+5+9 passed, 0 failed, matches NOTES verbatim. | Quoted end-to-end run reproduced exactly: chip8-cli --frames 60 --screenshot /tmp/opencode/cls.ppm on a 2-byte CLS ROM -> exit 0, 6157 bytes = 13-byte "P6\n64 32\n255\n" header + 6144 bytes, cmp vs /dev/zero identical; PNG view is a fully black frame. | PC-wrap fix proven behaviour-changing on a /tmp copy (project untouched): removing the mask in fetch -> step_wraps_pc_at_ram_end FAILED with "index out of bounds: the len is 4096 but the index is 4096", the exact panic NOTES.md quotes. | ACCEPTANCE.md: M1 met (binary exists); M2-M9 not claimed by this increment and correctly open — no real-ROM frames or evidence.sh ratchet yet. Boundary change (chip8-cli lib target) and CHECKS.md cls-frame bullet both present. No misquotes found.
+---
+[qwenchip-8] [wire] scripts/evidence.sh v0: headless run -> per-check + aggregate evidence files, evidence.min ratchet
+
+- TDD: wrote `scripts/test_evidence.sh` FIRST; ran it against the old code ->
+  "test_evidence.sh: FAIL: scripts/evidence.sh exited non-zero" (`sh scripts/evidence.sh` then:
+  "sh: 0: cannot open scripts/evidence.sh: No such file", EXIT=2). After implementing:
+  "test_evidence.sh: PASS — evidence.sh v0 wrote cls-frame/frame/evidence artifacts, evidence.min=6157".
+  The test asserts exact values (evidence.min == 6157, byte-identical frame vs the constructed
+  documented stream), not just exit 0. A POSIX test script is the standalone-test analog here:
+  the increment adds a shell script, and no Rust/Go/Python file can exercise it.
+- Evidence run (real output): `sh scripts/evidence.sh` ->
+  "evidence.sh: cls-frame: PASS (matched 6157 bytes, evidence.min=6157)" /
+  "evidence.sh: OK — evidence ratchet at 6157", EXIT=0. The 2-byte CLS ROM verified with
+  `printf '\000\340' > ... && od -An -tx1` -> " 00 e0". Artifacts written to
+  .git/openloop-evidence/: cls-frame.ppm, cls-frame.ref.ppm, cls-frame.txt, frame.ppm,
+  evidence.txt, evidence.min. Reference stream is constructed from the documented Netpbm P6 +
+  CLS semantics (header + 6144 zeros), never copied from our own output.
+- Proved the check can fail (deliberately wrong output): mutated `headless.rs` blank-pixel
+  `else { 0 }` -> `else { 1 }`, rebuilt -> "evidence.sh: cls-frame: FAIL (matched 13 bytes,
+  evidence.min=6157)" / "evidence.sh: FAIL — cls-frame regression", EXIT=1, and evidence.min
+  stayed 6157 (ratchet never lowers). Restored with `git checkout --` (verified: `git status
+  --short | grep -c headless.rs` -> 0; line 49 back to `else { 0 }`), rerun -> PASS, EXIT=0.
+- `./verify.sh` (real output, tail): "== scripts/evidence.sh ==" / "evidence.sh: cls-frame:
+  PASS (matched 6157 bytes, evidence.min=6157)" / "evidence.sh: OK — evidence ratchet at 6157" /
+  "verify.sh: OK — build, tests, fmt and clippy all passed", EXIT=0. CHECKS.md bullet
+  **evidence-ratchet** added; LESSONS.md line about evidence.sh not existing updated.
+- Learnings/dead ends: no ARCHITECTURE.md boundary change needed — evidence.sh only invokes the
+  CLI binary and writes under .git/, matching the documented interface. v0 metric is matched
+  bytes over the whole 6157-byte file (header included), so a corrupted header also trips the
+  ratchet; test-ROM checks will join later with recorded .ref.ppm comparisons (ratchet-only
+  until a reference exists, per LESSONS).
