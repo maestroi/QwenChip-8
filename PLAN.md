@@ -183,10 +183,17 @@ is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisit
   running). TDD: `chip8-core/tests/b2.rs` FIRST → red (`no method named cycles`,
   E0599) → green 3 passed. `./verify.sh` rc 0, "== PASS: format, build, tests, clippy,
   evidence ratchet" + "OK: pixel-match 93.55%"; 37 ok suites. Evidence in NOTES.md.)
-- [ ] [core] B3 scripted paddle input + m5 check: commit `tests/keys/br8kout.txt` (A/D
-  press/release frames, WS7 syntax) and create `scripts/checks/m5.sh` — two headless
-  `br8kout.ch8` runs with the keys file pressing A or D between frames; the paddle region
-  must differ (alive-check per GOAL.md); plus a printed prompt for the human `--tui`
+- [ ] [core] B3a fix paddle direction in `key_to_chip8`: in `chip8-cli/src/tui.rs` swap the
+  two arms so 'a'→9 and 'd'→7 (NOTES diagnosis: cpu.rs is standard, br8kout ROM maps
+  7=right/9=left, so the current 'a'→7/'d'→9 plays inverted); in the same increment update
+  the hardcoded 'a'=7/'d'=9 assertions in tui.rs's inline test and in
+  `chip8-cli/tests/key_map.rs`. Verify: `./verify.sh` rc=0, 0 FAILED.
+- [ ] [core] B3b scripted paddle input + m5 check: create `tests/keys/br8kout.txt` (WS7
+  syntax, pressing 'a'/'d' between frames, matching the fixed mapping) and
+  `scripts/checks/m5.sh` — two headless `roms/br8kout.ch8` runs with the keys file plus a
+  no-keys baseline; assert the paddle region differs from baseline (alive-check per
+  GOAL.md) and that the 'a' vs 'd' runs diverge in the correct direction; add the CHECKS.md
+  bullet for the evidence ratchet; plus a printed prompt for the human `--tui`
   confirmation. Verify: `sh scripts/checks/m5.sh` prints PASS; paste output.
 - [ ] [ux] UX after Group B: a tester plays Br8kout with `cargo run -p chip8-cli -- --tui
   roms/br8kout.ch8` over SSH: title screen, a key starts play, paddle slides with A/D, ball
