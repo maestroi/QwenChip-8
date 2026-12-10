@@ -67,6 +67,31 @@ were the root cause; gameplay unproven — no `tests/keys/`, no `m5.sh`).
 m2–m7 failures are the missing scripts, not new emulator faults. Passing right now:
 verify-gate, evidence-logo (see "Checks to come" bullets below for commands).
 
+## Lead run 2026-12-10 (fifth pass) — measured once, each command run once
+
+Group A is COMPLETE: ibm-logo and corax+ both match their upstream references EXACTLY with
+the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 binarized).
+- **evidence-logo** (M7): PASS — `sh scripts/evidence.sh` exit 0, "OK: pixel-match
+  93.55% >= evidence.min 87.74%". Ratchet holds; raising 87.74 → 93.55 is the top wiring
+  increment's last step.
+- **m3-ibm-logo** (M3): measured EXACT — `2-ibm-logo.ch8` 10 frames vs
+  `tests/refs/ibm-logo.png`: ours 230 / ref 230, overlap 230, extra 0, missed 0. The loop
+  check fails only because `scripts/checks/m3.sh` does not exist yet (top wiring increment).
+- **m4-corax-flags** (M4): corax+ measured EXACT — `3-corax+.ch8` 60 frames vs
+  `tests/refs/corax+.png`: ours 563 / ref 563, overlap 563, extra 0, missed 0. The old
+  "ref 732 / missed 169 / partial" was the interpolating-reduce artifact A10a fixed for
+  ibm-logo. flags compare cannot run (`tests/refs/flags.png` not committed). `m4.sh` missing
+  (top wiring increment).
+- **m2-headless-logo** (M2): `1-chip8-logo.ch8` exit 0, P3, 520 lit px — WEAK (count only,
+  no reference committed for this ROM); strengthened m2.sh item at the top of PLAN.md.
+- **m5-br8kout** (M5): `br8kout.ch8` 30 frames = 205 lit px — no reference, gameplay
+  unproven; needs WS7 input + `tests/keys/` + `m5.sh` (MVP path).
+- **m6-danm8ku** (M6): `danm8ku.ch8` 30 frames = 152 lit px — IMPROVED from 0 (the
+  "fully blank" note is stale); partial render, no reference; C1 re-diagnosis + `m6.sh`.
+- The loop's m2–m7 failures are MECHANICAL: `scripts/checks/*.sh` and `tests/keys/` do not
+  exist. Passing right now: verify-gate, evidence-logo, plus the m3/m4 compares as direct
+  commands (scripted forms pending).
+
 ## Checks to come (command, milestone, strength judgement)
 
 - **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence

@@ -15,27 +15,27 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — Group A opcodes A9a→A10a: the remaining root cause (lead run 2026-12-10, fourth pass)
+## Top priority — wire the checks that already pass, then the MVP path (lead run 2026-12-10, fifth pass)
 
-Wiring is DONE — do NOT re-wire: WS-WIRE2 (`Machine::frame()` → `cpu::run_cycles`,
-`chip8-core/src/machine.rs`) is finished and archived (PLAN-archive.md). A6a–A8b are
-[x]; A9a/A9b/A9c remain nops in `cpu.rs`. Ground truth measured once today, each
-command run once (outputs in CHECKS.md): `sh scripts/evidence.sh` exits 0 ("OK:
-pixel-match 87.74% >= evidence.min 87.74%" — the M7 ratchet holds). `1-chip8-logo.ch8`
-renders (exit 0, P3, 520 lit px at 10 frames — M2 criterion met, WEAK: pixel count
-only, no reference for this ROM). `2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png`:
-ours 230 lit / ref 349, overlap 230, extra 0, MISSED 119 — unchanged: the text line
-is still missing (needs FX29/A9a + whatever A1–A9 missed → A10a). `3-corax+.ch8` vs
-`tests/refs/corax+.png` at 60 frames: ours 563 / ref 711, overlap 558, extra 5,
-missed 153 — improved from 541/527 as A6+ landed, still partial (D2 territory, after
-MVP). Games: `br8kout.ch8` 30 frames = 205 lit px (was 13 at the third pass — the
-A6+ opcodes were the root cause; title/gameplay still unproven: no `tests/keys/`,
-no `m5.sh`), `danm8ku.ch8` = 0 lit px (still fully blank; C1 diagnoses). flags
-compare cannot run (`tests/refs/flags.png` not committed); m5/m6/m7 check scripts do
-not exist (Phase 2 items) — the loop's m2–m7 failures are these missing scripts, not
-new emulator faults. Order of attack: A9a→A9b→A9c→A10a; TUI (WS6a/b), scripted
-input (WS7), check scripts and conformance queue behind the first fully rendered GAME
-frame (proven by an alive-check, not a pixel count).
+Group A is DONE — do NOT reopen CPU opcode work: A6a–A9c, A10a all landed and archived
+(PLAN-archive.md). Wiring is DONE — do NOT re-wire `frame()`→`run_cycles` (WS-WIRE2
+archived). Ground truth measured once today (each command run once, outputs in
+CHECKS.md): `sh scripts/evidence.sh` exit 0 ("OK: pixel-match 93.55% >= evidence.min
+87.74%" — M7 ratchet holds). `2-ibm-logo.ch8` 10 frames vs `tests/refs/ibm-logo.png`
+(point-sampled): ours 230 / ref 230, overlap 230, extra 0, missed 0 — EXACT (M3 met by
+measurement). `3-corax+.ch8` 60 frames vs `tests/refs/corax+.png`: ours 563 / ref 563,
+overlap 563, extra 0, missed 0 — EXACT (the old "ref 732 / missed 169 / partial" was
+the same interpolating-reduce artifact A10a fixed for ibm-logo; with `-filter point`
+corax+ matches too — D2's opcode work is done, only the m4.sh script is missing).
+`br8kout.ch8` 30 frames = 205 lit px; `danm8ku.ch8` 30 frames = 152 lit px (was 0 —
+C1's "fully blank" observation is stale, it renders partially now); `1-chip8-logo.ch8`
+exit 0, P3, 520 lit px (WEAK criterion — no reference committed for this ROM). flags
+compare cannot run (`tests/refs/flags.png` not committed). The loop's m2–m7 check
+failures are MECHANICAL: `scripts/checks/*.sh` and `tests/keys/` do not exist — not
+emulator faults. Order of attack: (1) wire `scripts/checks/m3.sh`/`m4.sh` (both encode
+compares that pass TODAY) + `m7.sh`/`m2.sh`; (2) MVP path: WS7 scripted input → WS6a/WS6b
+TUI → B1 keys → B3/m5.sh → a human plays br8kout → C1 danm8ku → m6.sh → a human plays
+danm8ku; (3) conformance (D1/D3/D4–D6) and polish last.
 
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
@@ -48,19 +48,19 @@ existed.)
 ## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
 
 Goal: `chip8-cli --frames N --screenshot out.ppm ROM` and `chip8-cli --tui ROM` run end to
-end through Cargo.toml → core (lib/cpu/quirks/machine) → cli (main/tui/headless) → screen,
-even though the ROM does not fully render yet. One module per increment.
+end through Cargo.toml → core (lib/cpu/quirks/machine) → cli (main/tui/headless) → screen.
+Headless is done and renders real ROMs; what remains here is the TUI frontend (WS6a/WS6b),
+scripted input (WS7) and the check scripts — the MVP path. One module per increment.
 
 (The WS1 bootstrap duplicate is removed — covered by WS1a [x] + WS1b; the old "ignore build
 output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commit 8c10d0d.)
 
 
-(Group A — the opcodes the test ROMs need — moved here from Phase 3 by the lead
-2026-12-10: unimplemented opcodes are the root cause of every blank frame and of all six
-failing checks m2–m7, so CPU work precedes TUI, check-script and conformance items. Note:
-A5/A10a/A10b cite `scripts/checks/m2.sh`/`m3.sh`, which the Phase 2 items below create —
-until then verify with the direct headless commands plus a pixel-match against
-`tests/refs/`, never a colour/pixel count alone.)
+(Group A is COMPLETE — lead 2026-12-10 fifth pass: A6a–A9c and A10a all landed and are
+[x]/archived; ibm-logo and corax+ now match their upstream references EXACTLY under
+point-sampled reduction. The old note "unimplemented opcodes are the root cause of all
+six failing checks" is stale: the m2–m7 loop checks now fail only because
+`scripts/checks/*.sh` do not exist — see the top wiring increment.)
 
 ### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
 
@@ -115,13 +115,34 @@ until then verify with the direct headless commands plus a pixel-match against
   README documents no text line for this ROM (only 00E0/6XNN/ANNN/7XNN/DXYN + 1NNN).
   `./verify.sh` exit 0, ratchet now measures 93.55% (was 87.74% on the interpolated
   reference). See NOTES.md.)
-- [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
-  `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
-  raise `evidence.min` to the measured pixel-match. Verify:
-  `sh scripts/checks/m3.sh && sh scripts/evidence.sh && echo OK`.
-- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (logo + text
-  line) in a terminal or viewer and confirms it matches the upstream-documented output;
-  report pasted into NOTES.md.
+- [ ] [check] WIRE THE GROUND-TRUTH CHECKS THAT ALREADY PASS (lead 2026-12-10, fifth
+  pass — top unchecked item; the loop's m3/m4 checks fail only because these scripts do
+  not exist, while the compares underneath pass today): create `scripts/checks/m3.sh`
+  (headless 10 frames of `roms/2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png` reduced with
+  `-filter point -resize 64x32!`, luminance>=128 binarized; assert overlap==230, extra==0,
+  missed==0; write `.git/openloop-evidence/m3.ppm` + `m3.txt`) and `scripts/checks/m4.sh`
+  (headless 60 frames of `roms/3-corax+.ch8` vs `tests/refs/corax+.png`, same reduction;
+  assert overlap==563, extra==0, missed==0; `m4.ppm` + `m4.txt`; the flags half of M4
+  stays out until `tests/refs/flags.png` is committed below). References are upstream-only
+  — never capture a golden from our own output (LESSONS.md). Then raise `evidence.min`
+  87.74 → 93.55, the measured value (ratchet up only). Verify:
+  `sh scripts/checks/m3.sh && sh scripts/checks/m4.sh && sh scripts/evidence.sh && echo OK`
+  — all exit 0; paste real output into NOTES.md.
+- [ ] [check] M7 check script: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo
+  OK` prints OK; then temporarily lower `evidence.min` and confirm the script FAILS (the
+  ratchet is real), restore the value. Verify: `sh scripts/checks/m7.sh`; paste output.
+- [ ] [check] M2 check script, strengthened (was exit-0 + pixel count — weak, GOAL.md: a
+  count alone is never proof): `scripts/checks/m2.sh` — headless run of
+  `roms/1-chip8-logo.ch8` exits 0 with PPM magic AND a pixel-match ratchet: commit the
+  upstream `1-chip8-logo` picture from the Timendus suite (GPL-3.0, licence note per
+  `tests/refs/README.md`, downloaded verbatim — check the suite README/pictures listing
+  for the exact file; if upstream has no such picture, fall back to a committed lit-px
+  floor ratchet at the measured 520 plus an alive-check: frame 10 differs from frame 1)
+  — never a bare count. Verify: `sh scripts/checks/m2.sh` exits 0; paste output.
+- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (the logo — the
+  upstream ROM has NO text line, A10a proved this from the reference's own pixels) in a
+  terminal or viewer and confirms it matches the upstream-documented output; report pasted
+  into NOTES.md.
 
 - [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
@@ -151,30 +172,14 @@ until then verify with the direct headless commands plus a pixel-match against
 
 ## Phase 2 — Milestone checks early (progress measured, not claimed)
 
-One small check script per ACCEPTANCE.md milestone, built now; each fails until its
-milestone lands. Each is `scripts/checks/mN.sh`: runs the acceptance command, asserts the
-criterion, prints PASS/FAIL.
+One small check script per ACCEPTANCE.md milestone. Each is `scripts/checks/mN.sh`: runs the
+acceptance command, asserts the criterion, prints PASS/FAIL. (Lead 2026-12-10, fifth pass:
+m2/m3/m4/m7 moved to the top unchecked list — their compares pass today, so they are wired
+before anything else; m5/m6 merged into B3/C2 below because they need scripted input and a
+working TUI first.)
 
 - [ ] [check] M1 check: `scripts/checks/m1.sh` — `cargo build --workspace` and
   `./verify.sh` both exit 0 ("PASS: format, build, tests, clippy"). Verify: `sh scripts/checks/m1.sh`.
-- [ ] [check] M2 check: `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8`
-  exits 0, PPM magic present, pixel count above a committed threshold (ratchet). Verify: run it.
-- [ ] [check] M3 check: `scripts/checks/m3.sh` — headless screenshot of `roms/2-ibm-logo.ch8`
-  compared against the committed upstream reference `tests/refs/ibm-logo.png` (Timendus
-  suite, GPL-3.0; committed in Phase 1 ahead of WS8) or the upstream-documented pass text;
-  prints a match percentage. Verify: run it (fails until M3).
-- [ ] [check] M4 check: `scripts/checks/m4.sh` — headless screenshots of `roms/3-corax+.ch8`
-  and `roms/4-flags.ch8` compared against the documented pass output from
-  github.com/Timendus/chip8-test-suite. Verify: run it (fails until M4).
-- [ ] [check] M5 check: `scripts/checks/m5.sh` — two headless `br8kout.ch8` runs with
-  `tests/keys/br8kout.txt` pressing A or D between frames; the paddle region must differ
-  (alive-check per GOAL.md); plus a printed prompt for the human `--tui` confirmation.
-  Verify: run it (fails until M5).
-- [ ] [check] M6 check: `scripts/checks/m6.sh` — same pattern for `danm8ku.ch8`: title
-  frame non-blank, frame after a scripted key differs from the frame before it. Verify: run it.
-- [ ] [check] M7 check: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo OK` prints
-  OK; then temporarily lower `evidence.min` and confirm the script FAILS (the ratchet is
-  real), restore the value. Verify: run it; paste output.
 - [ ] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
   `.git/openloop-evidence/mN.ppm` (+ `mN.ref.ppm` when a reference exists, `mN.txt` for the
   text report) per LESSONS.md; `scripts/evidence.sh` keeps GOAL.md's `frame.ppm` /
@@ -183,8 +188,8 @@ criterion, prints PASS/FAIL.
 
 ## Phase 3 — MVP: real programs run; the user can actually play both games
 
-(Group A moved to the top of the plan by the lead 2026-12-10 — see the wiring increment and
-Group A above Phase 1; opcodes are the root cause of every blank frame.)
+(Group A is DONE — measured exact matches on ibm-logo and corax+ today; the MVP path below
+is now the critical route. WS7/WS6a/WS6b sit above in Phase 1 as its prerequisites.)
 
 ### Group B — Br8kout plays (M5)
 
@@ -194,22 +199,26 @@ Group A above Phase 1; opcodes are the root cause of every blank frame.)
 - [ ] [core] B2 deterministic frame loop: one frame = one `tick()` (60 Hz timers) + a fixed
   number of `run_cycles` tuned toward GOAL's ~500–700 IPS; document the chosen value.
   Verify: unit test that N frames execute a predictable cycle count.
-- [ ] [core] B3 scripted paddle input: commit `tests/keys/br8kout.txt` (A/D press/release
-  frames); headless frames before/after input differ in the paddle region. Verify:
-  `sh scripts/checks/m5.sh` prints PASS; paste output.
+- [ ] [core] B3 scripted paddle input + m5 check: commit `tests/keys/br8kout.txt` (A/D
+  press/release frames, WS7 syntax) and create `scripts/checks/m5.sh` — two headless
+  `br8kout.ch8` runs with the keys file pressing A or D between frames; the paddle region
+  must differ (alive-check per GOAL.md); plus a printed prompt for the human `--tui`
+  confirmation. Verify: `sh scripts/checks/m5.sh` prints PASS; paste output.
 - [ ] [ux] UX after Group B: a tester plays Br8kout with `cargo run -p chip8-cli -- --tui
   roms/br8kout.ch8` over SSH: title screen, a key starts play, paddle slides with A/D, ball
   bounces, bricks disappear, score changes, Esc restores the terminal; report pasted in.
 
 ### Group C — Danm8ku plays (M6)
 
-- [ ] [core] C1 opcode gaps Danm8ku hits: run it headless, find the one failing opcode or
-  behaviour, fix it (one opcode per increment; repeat this item only if more than one gap).
-  Observed 2026-12-10: `--frames 30` renders 0 lit px (fully blank — title never drawn;
-  br8kout renders 13, so it is not a blank-frame wiring fault). Verify: unit test for the
-  fixed behaviour + headless run showing title pixels.
-- [ ] [core] C2 scripted input for Danm8ku: commit `tests/keys/danm8ku.txt` (start key +
-  movement); title frame non-blank, frame after input differs. Verify:
+- [ ] [core] C1 diagnose Danm8ku's partial render: run it headless, find what still stops
+  the title/gameplay, fix it (one opcode or behaviour per increment; repeat only if more
+  than one gap). Observed 2026-12-10 (fifth pass): `--frames 30` renders 152 lit px — the
+  old "0 lit px, fully blank" note is STALE (Group A landed since); the screen is partial,
+  not blank, so diagnose from the rendered frame, not from a blank-frame assumption.
+  Verify: unit test for the fixed behaviour + headless run showing more of the title.
+- [ ] [core] C2 scripted input for Danm8ku + m6 check: commit `tests/keys/danm8ku.txt`
+  (start key + movement) and create `scripts/checks/m6.sh` — title frame non-blank, frame
+  after a scripted key differs from the frame before it. Verify:
   `sh scripts/checks/m6.sh` prints PASS; paste output.
 - [ ] [ux] UX after Group C: a tester plays Danm8ku with `--tui roms/danm8ku.ch8`: title,
   starts on a key press, ship moves and shoots, bullets appear; Esc restores the terminal;
@@ -228,12 +237,13 @@ pasted output.
 - [ ] [docs] D1b README section for the quirks defaults: state the settled defaults and
   their rationale (P1 expands this into the full README). Verify: the section matches the
   `quirks.rs` doc comments; paste the section.
-- [ ] [core] D2 corax+ (3) passes: run `sh scripts/checks/m4.sh`, diff against the
-  upstream-documented result, fix each opcode edge case it finds as its own increment
-  (e.g. shift VF behaviour, `BNNN`, `FX55`/`FX65`). Verify: `m4.sh` reports corax+ PASS.
 - [ ] [core] D3 flags (4) passes: with the D1 defaults, `4-flags.ch8` shows its documented
   pass screen; adjust defaults only if the games in `roms/` break (they win over the flags
-  ROM's preference). Verify: `m4.sh` reports flags PASS.
+  ROM's preference). BLOCKED until `tests/refs/flags.png` is committed (top unchecked list) —
+  then extend `m4.sh` with the flags compare. Verify: `m4.sh` reports flags PASS.
+  (D2 corax+ is deleted as a duplicate, lead 2026-12-10 fifth pass: measured EXACT today —
+  ours 563 / ref 563, extra 0, missed 0 vs the point-sampled upstream reference; its only
+  remaining work is the top wiring increment `scripts/checks/m4.sh`.)
 - [ ] [core] D4 beep tracking: `7-beep.ch8` sets and clears the beep flag via `FX18`;
   flag only, no sound (GOAL non-goal). Verify: one unit test + headless run of `7-beep.ch8`.
 - [ ] [core] D5 keypad ROM sanity (`6-keypad.ch8`, not required): key matrix polling works
@@ -242,14 +252,11 @@ pasted output.
 - [ ] [core] D6 timing measured: count executed instructions per wall-second in headless
   mode and tune the cycles-per-frame value into GOAL's ~500–700 IPS with ~60 Hz timers.
   Verify: paste the measured IPS numbers into NOTES.md.
-- [ ] [check] Strengthen the weak checks — m2/m3/m4 pixel-match ratchet (moved below the MVP,
-  lead 2026-12-10: exact conformance comes after a playable product): make each script assert
-  a pixel-match percentage against its committed reference as a ratchet (mismatch may not
-  grow; lower it as fixes land). Verify: `sh scripts/checks/m3.sh` prints a match percentage;
-  paste output.
 - [ ] [check] Strengthen the weak checks — m5/m6 regions (moved below the MVP, lead
   2026-12-10): m5/m6 keep the alive-check but assert the documented screen regions. Verify:
   `sh scripts/checks/m5.sh` runs the region assertion (fails until M5); paste output.
+  (The m2/m3/m4 strengthening item is deleted as a duplicate, fifth pass: m3/m4 assert exact
+  reference matches in the top wiring increment, m2's strengthened ratchet is its own top item.)
 - [ ] [ux] UX after Phase 4: a tester runs `--tui` on every required ROM (`1`–`4`,
   `br8kout`, `danm8ku`), reads the pass screens, plays both games again, and reports any
   visual or input anomaly; report pasted into NOTES.md.
@@ -258,10 +265,10 @@ pasted output.
 
 - [ ] [docs] P1 README: usage (`--tui`, `--frames N`, `--screenshot`, `--input`), the
   `keys.txt` syntax `<frame> <key> <press|release>` with an example, the quirks defaults
-  and rationale, and a pointer to `roms/LICENSES.md`. Verify: README commands actually run.
-- [ ] [docs] P2 committed key scripts: `tests/keys/br8kout.txt` and `tests/keys/danm8ku.txt`
-  exist, are referenced by the README and by `m5.sh`/`m6.sh`. Verify: `m5.sh` and `m6.sh`
-  run from a clean state.
+  and rationale, a pointer to `roms/LICENSES.md`, and references to the committed
+  `tests/keys/br8kout.txt` / `tests/keys/danm8ku.txt` (P2 deleted as a duplicate of B3/C2,
+  fifth pass — those items commit the key scripts and m5/m6 use them). Verify: README
+  commands actually run.
 - [ ] [devops] CI workflow (moved behind the WS-WIRE gate and the MVP path, lead 2026-12-10 —
   it failed twice before the workspace existed): add `.github/workflows/ci.yml` (checkout →
   `./verify.sh`: fmt, build, test, clippy, evidence ratchet). `./verify.sh` has been green
