@@ -101,10 +101,11 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
   `0000` (nop) executed via `run_cycles`. Verify: one unit test with hand-computed bytes
   (a pixel is set, then cleared by `00E0`). (Done as Gate prereq 2, 2026-12-10 — duplicate
   item; `chip8-core/tests/cpu.rs` covers both opcodes + PC advance, verified in NOTES.md.)
-- [ ] [core] WS4 quirks stub: `chip8-core/src/quirks.rs` — `Quirks` struct with `Default`
+- [x] [core] WS4 quirks stub: `chip8-core/src/quirks.rs` — `Quirks` struct with `Default`
   (placeholder: all flags off) wired into `Machine::new`; doc comment says the real
   defaults are chosen in Phase 4. Verify: one unit test that `Quirks::default()` compiles
-  and is accepted by `Machine::new`.
+  and is accepted by `Machine::new`. (Done as Gate prereq 2, 2026-12-10 — duplicate item;
+  `chip8-core/tests/quirks.rs` covers both, verified in NOTES.md.)
 - [x] [cli] WS5 headless path: `chip8-cli/src/headless.rs` + arg parsing in `main.rs` for
   `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
   Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
