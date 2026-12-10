@@ -3,6 +3,10 @@
 NOTE (lead run 2026-12-10, third pass): the status paragraph below and the "second pass"
 section are stale — wiring is done (WS-WIRE2 archived) and frames render. See the
 "third pass" section for today's measured state.
+CORRECTION (A10a, 2026-12-10): the third/fourth-pass claim of a "missing text line" in
+`2-ibm-logo.ch8` (119 ref px, rows 9–21) is WRONG — those pixels were invented by the
+interpolating reference reduction, not by a missing opcode. The frame matches the
+upstream reference exactly (see the evidence-logo bullet).
 
 Status 2026-12-10 (WS-WIRE gate closed; real outputs in NOTES.md): **verify-gate and
 evidence-logo pass.** `./verify.sh` exits 0 ("== PASS: format, build, tests, clippy,
@@ -81,7 +85,13 @@ verify-gate, evidence-logo (see "Checks to come" bullets below for commands).
   at 10 frames matches 94.19% with overlap=230/extra=0). Proven able to fail (A4a):
   `evidence.min` raised to 88.00 → "FAIL: pixel-match 87.74% < evidence.min 88.00%"
   exit 1; wrong reference `sh scripts/evidence.sh tests/refs/corax+.png` → "FAIL:
-  pixel-match 64.99%" exit 1; restored → exit 0.
+  pixel-match 64.99%" exit 1; restored → exit 0. A10a (2026-12-10) fixed the reference
+  reduction to `-filter point`: the default resize interpolates and invents 119 "on" px
+  (`ibm-logo.png` is a crisp 12x scale — every 12x12 block uniform, 2 colours, 33120
+  bright px / 144 = 230 true lit px, not the interpolated 349). The check now measures
+  93.55% at 1 frame (was 87.74% interpolated), and the A10a compare at 10 frames is an
+  EXACT match: ours 230 / ref 230, overlap 230, extra 0, missed 0. Re-proven able to
+  fail: `sh scripts/evidence.sh tests/refs/corax+.png` → "FAIL: pixel-match 71.04%" exit 1.
 - **m2-headless-logo** (M2): `sh scripts/checks/m2.sh` — headless run of
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream

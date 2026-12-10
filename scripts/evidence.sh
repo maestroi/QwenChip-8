@@ -28,7 +28,14 @@ command -v convert >/dev/null 2>&1 || { echo "FAIL: ImageMagick convert needed f
 cargo run -q -p chip8-cli -- --frames "$FRAMES" --screenshot "$EV/frame.ppm" "$ROM" || exit 1
 
 # Reference -> 64x32 grayscale luminance, one value per pixel (2048 lines).
-convert "$REF" -resize 64x32! -colorspace Gray -depth 8 txt:- \
+# A10a (2026-12-10): -filter point is REQUIRED. The committed references are crisp
+# 12x scales of a 64x32 screen (verified: every 12x12 block uniform, 2 colours),
+# so the default resize filter interpolates and smears bright pixels into dark
+# neighbours: ibm-logo.png reduced interpolated reports 349 "on" px vs the true
+# 230 (33120 bright px / 144), inventing 119 phantom pixels — the "missing text
+# line" that was never in the reference. Point sampling reproduces the exact
+# 64x32 screen the upstream picture encodes.
+convert "$REF" -filter point -resize 64x32! -colorspace Gray -depth 8 txt:- \
     | sed -nE 's/.*gray[ab]?\(([0-9]+).*/\1/p' > "$EV/evidence.ref.txt"
 [ "$(wc -l < "$EV/evidence.ref.txt")" -eq 2048 ] || { echo "FAIL: reference did not reduce to 2048 pixels" >&2; exit 1; }
 

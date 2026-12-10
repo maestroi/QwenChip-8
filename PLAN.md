@@ -196,13 +196,22 @@ until then verify with the direct headless commands plus a pixel-match against
    red "FAILED. 9 passed; 2 failed" (I 1025 vs 1024) → green
    "ok. 11 passed; 0 failed"; `./verify.sh` exit 0, ratchet unchanged 87.74%;
    all 9 ROMs exit 0. See NOTES.md.)
-- [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
+- [x] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
   and its documented text line (fix whatever A1–A9 missed). Observed 2026-12-10: logo
   glyphs render (ours 230 / ref 349, overlap 230, extra 0) but the text line is missing
   (119 ref px, rows 9–21) — likely FX29 (A9a). Verify:
   `cargo run -q -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/m3.ppm roms/2-ibm-logo.ch8`
   + binarized overlap compare vs `tests/refs/ibm-logo.png` (missed→0, extra stays 0);
   direct command until `scripts/checks/m3.sh` exists (Group A note).
+  (Done 2026-12-10: NOTHING was missed by A1–A9 — the logo already renders EXACTLY.
+  The "missing text line / 119 missed px" was a measurement artifact: `convert -resize
+  64x32!` interpolates, smearing the crisp 12x reference (verified: every 12x12 block
+  uniform, 2 colours, 33120 bright px / 144 = 230 true lit px) into 349 "on" px. Fixed
+  `scripts/evidence.sh` to reduce with `-filter point`; the A10a compare now reports
+  ours 230 / ref 230, overlap 230, extra 0, missed 0 — an exact match, and the upstream
+  README documents no text line for this ROM (only 00E0/6XNN/ANNN/7XNN/DXYN + 1NNN).
+  `./verify.sh` exit 0, ratchet now measures 93.55% (was 87.74% on the interpolated
+  reference). See NOTES.md.)
 - [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
   `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
   raise `evidence.min` to the measured pixel-match. Verify:
