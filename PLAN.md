@@ -127,7 +127,7 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   (Done 2026-12-10: `scripts/checks/m3.sh` created; `sh scripts/checks/m3.sh && echo OK` →
   "OK: m3 exact match — overlap 230, extra 0, missed 0 (ours 230 / ref 230)" exit 0;
   fail-proof with `tests/refs/corax+.png` → exit 1. See NOTES.md.)
-- [ ] [check] Wire the m4 ground-truth check that already passes (split from the wiring
+- [x] [check] Wire the m4 ground-truth check that already passes (split from the wiring
   increment — same rule: the corax+ compare passes today, the script is missing): create
   `scripts/checks/m4.sh` — headless 60 frames of `roms/3-corax+.ch8` vs
   `tests/refs/corax+.png`, same point-sampled reduction; assert overlap==563, extra==0,
@@ -135,6 +135,12 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   `tests/refs/flags.png` is committed below. Reference is upstream-only — never capture a
   golden from our own output (LESSONS.md). Verify: `sh scripts/checks/m4.sh && echo OK` —
   exits 0; paste real output into NOTES.md.
+  (Done 2026-12-10: `scripts/checks/m4.sh` created (m3.sh pattern, FRAMES=60,
+  WANT_OVERLAP=563); `sh scripts/checks/m4.sh && echo OK` → "OK: m4 corax+ exact
+  match — overlap 563, extra 0, missed 0 (ours 563 / ref 563)" + "OK", exit 0;
+  fail-proof `sh scripts/checks/m4.sh tests/refs/ibm-logo.png` → exit 1 "FAIL:
+  overlap 70 (want 563), extra 493 (want 0), missed 160 (want 0)"; re-ran correct
+  check so evidence holds the passing state. `./verify.sh` exit 0. See NOTES.md.)
 - [ ] [check] Raise the evidence ratchet to the measured value (split from the wiring
   increment — one line, ratchet up only): raise `evidence.min` 87.74 → 93.55, the value
   A10a measured (`sh scripts/evidence.sh` reports 93.55% and compares the rounded

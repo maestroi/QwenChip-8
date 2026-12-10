@@ -80,8 +80,8 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
 - **m4-corax-flags** (M4): corax+ measured EXACT — `3-corax+.ch8` 60 frames vs
   `tests/refs/corax+.png`: ours 563 / ref 563, overlap 563, extra 0, missed 0. The old
   "ref 732 / missed 169 / partial" was the interpolating-reduce artifact A10a fixed for
-  ibm-logo. flags compare cannot run (`tests/refs/flags.png` not committed). `m4.sh` missing
-  (top wiring increment).
+  ibm-logo. flags compare cannot run (`tests/refs/flags.png` not committed). `m4.sh` now
+  exists and passes (corax+ half, 2026-12-10 — see the m4 bullet below).
 - **m2-headless-logo** (M2): `1-chip8-logo.ch8` exit 0, P3, 520 lit px — WEAK (count only,
   no reference committed for this ROM); strengthened m2.sh item at the top of PLAN.md.
 - **m5-br8kout** (M5): `br8kout.ch8` 30 frames = 205 lit px — no reference, gameplay
@@ -128,9 +128,15 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   binarized; asserts the EXACT match (overlap==230, extra==0, missed==0) — never re-recorded
   from our own output. Proven able to fail: `sh scripts/checks/m3.sh tests/refs/corax+.png`
   → "FAIL: overlap 70 (want 230), extra 160 (want 0), missed 493 (want 0)" exit 1.
-- **m4-corax-flags** (M4): `sh scripts/checks/m4.sh` — corax+ and flags pass screens vs the
-  upstream-documented output. Strong against the reference; ANY cross/ERR on the screen is a
-  FAIL, never a golden (run 2 burned ~17h here — keep it behind the MVP).
+- **m4-corax-flags** (M4): PASS (corax+ half) — `sh scripts/checks/m4.sh` exit 0, "OK: m4
+  corax+ exact match — overlap 563, extra 0, missed 0 (ours 563 / ref 563)" (2026-12-10).
+  Headless 60 frames of `roms/3-corax+.ch8` vs the committed upstream reference
+  `tests/refs/corax+.png` (Timendus suite, GPL-3.0), reduced with `-filter point
+  -resize 64x32!`, luminance>=128 binarized; asserts the EXACT match (overlap==563,
+  extra==0, missed==0) — never re-recorded from our own output. Proven able to fail:
+  `sh scripts/checks/m4.sh tests/refs/ibm-logo.png` → "FAIL: overlap 70 (want 563),
+  extra 493 (want 0), missed 160 (want 0)" exit 1. flags half still cannot run
+  (`tests/refs/flags.png` not committed — PLAN.md).
 - **m5-br8kout** (M5): `sh scripts/checks/m5.sh` — br8kout frames before/after scripted A/D
   input differ in the paddle region (alive-check per GOAL.md) + human TUI confirmation.
   Moderate: proves motion and input wiring, not game correctness.
