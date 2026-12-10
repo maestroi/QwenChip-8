@@ -462,6 +462,36 @@ records both the diagnosis and the working script. Split into i1/i2:
   ROM drew different marks on the same rows (quirk-behaviour difference); fix increment
   to identify which behaviour, next session. No fetch (quirks.png reused), no re-diff,
   NOTES.md + PLAN.md only; ./verify.sh OK.)
+- [ ] 2.12c-iii-c re-verify: 2.12b/2.12c-iii-b M4 quirks result screen — identify the mark
+  flip (root cause of GOAL criterion 1 staying unmet; the blocked `- [!] 2.12c-ii-c` entry is
+  superseded by this increment — do not wait on it). The result golden PASSes 100% against our
+  OWN recording only; the real compare against the suite's documented quirks.png FAILS
+  (70/656 sampled px, NOTES 2.12c-ii-c-s2b authoritative record: all 70 px are the end-of-row
+  mark glyphs x42-62 of check rows 1-5, the two mark sprites swapped between the first-four-rows
+  and fifth-row groups, text cols x1-41 identical everywhere) — so 2.12b's "the ROM demands no
+  flips: defaults stand" no longer holds; its menu-only probe never saw the body. Diagnosis
+  increment: NOTES.md + /tmp/opencode scratch only, NO source edit, do NOT re-run the 70/656
+  diff count, do NOT re-fetch quirks.png if /tmp/opencode/quirks.png exists (else ONE curl).
+  Two capped probes, one capped output each, paste both into NOTES.md: (a) frame-budget/
+  animation hypothesis — run the body script at 1000, 5000 and 20000 frames
+  (`cargo run -q --bin chip8-cli -- --frames N --screenshot /tmp/opencode/quirks-fN.ppm
+  --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`) and ASCII-dump ONLY the mark columns
+  (x40-63, full-res P6 read via a small /tmp/opencode script) of ours and of quirks.png — do the
+  marks change with frame count (the result screen animates; the upstream capture may be a
+  different moment than our 5000-frame budget)? (b) quirk-config hypothesis — grep already
+  confirmed chip8-cli exposes no runtime quirk knob (defaults are hardcoded in chip8-core), so a
+  16-mask sweep needs a code change: record the minimal knob (`--quirks <mask>` plumbed to
+  `Quirks`) as iii-d's edit and which quirk tests the result rows map to. Name in NOTES.md which
+  hypothesis the data supports. The command that must then pass: the result-screen run at 0
+  sampled-px diff vs quirks.png (2.12a method) — M4 quirks is NOT re-claimed before that.
+- [ ] 2.12c-iii-d Apply the identified fix and re-assert M4 quirks (queued AFTER iii-c's record;
+  do NOT start before it, and split further from that record if the edit spans two files). One
+  source edit in chip8-core for the behaviour iii-c identified (the quirk knob + the ROM-decided
+  defaults if config held, or the timing/state fix if animation held) + one red-first unit test;
+  re-record `roms/ref/5-quirks-result.ppm` ONLY after the diff is 0. Commands that must pass, in
+  order: scripted body run vs quirks.png at 0 sampled-px diff (2.12a method, output pasted in
+  NOTES.md), then `scripts/check-milestones.sh` M4 PASS, then reclaim M4 quirks in ACCEPTANCE.md.
+  Placed above 3.4-ii/3.4-iii/4.x/5.x: GOAL criterion 1 (suite screens) precedes games and TUI.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key
