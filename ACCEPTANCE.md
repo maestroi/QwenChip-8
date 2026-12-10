@@ -2,9 +2,12 @@
 
 Goal: Rust CHIP-8 emulator (chip8-core + chip8-cli) passing Timendus test ROMs, running games
 headlessly, playable in a terminal. Repo is built: cargo workspace chip8-core + chip8-cli,
-headless runner wired; M1-M4/M9 green, M5/M6/M7/M8 pending (M6: exit-0 criterion only until
-PLAN 3.3/3.3a lands the flag/decrement assertion; M5/M7: no input files; M8: no TUI)
-[2026-12-09 lead re-check: all 5 golden cmps PASS byte-identical, evidence 1560>=1560, quirks-exit-menu 936 bytes].
+headless runner wired; M1-M6/M9 green (M5 via 3.2b-ii input-vs-no-input liveness + golden;
+M6 strengthened in 3.3/3.3a — m6 now requires the real-ROM beep_rom st+sound assertion),
+M4 quirks NOT fully met (result-screen golden differs from the suite's documented quirks.png
+by 70/656 sampled px; diagnosis = PLAN 2.12c-ii-c-s2), M7/M8 pending (no input files / no TUI)
+[2026-12-10 lead re-check: evidence 1560>=1560 rc=0; check-milestones M1/M2/M3/M4(x4, goldens
+100%)/M5/M6/M9 PASS, exactly M7x2/M8 FAIL — parked 4.x/5.x work].
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].
@@ -27,8 +30,9 @@ M4: 3-corax+, 4-flags, 5-quirks each render the suite's documented pass screen, 
 M5: 6-keypad.ch8 shows a 4x4 grid of the 16 keys, waits for each press, finishes only after all 16
    [from memory]. Check: scripted --input; frame must change between presses [known GOAL].
 M6: 7-beep.ch8 runs N frames without error; beep flag tracked, no audio [known GOAL].
-   Not green yet: check-milestones m6 passes on exit 0 only — flag/decrement assertion
-   lands in PLAN 3.3/3.3a; do not claim M6 met until then [ruling 2026-12-09].
+   Green as of 2026-12-10: 3.3 (sound flag driven by FX15/FX18) and 3.3a (m6 requires the
+   beep_rom real-ROM st+sound assertion, seen FAILing when the sound lines are removed)
+   landed; the 2026-12-09 "exit-0 only" ruling is discharged [ruling 2026-12-10 lead].
 M7: game title-screen frame, then a frame after scripted input differs, non-blank, matches golden
    [known GOAL rule]. Br8kout: brick rows up top, paddle at bottom, move with A/D [from memory].
 M8: `chip8-cli --tui roms/danm8ku.ch8` draws 64x32 with half-blocks, 1234/QWER/ASDF/ZXCV layout,
@@ -39,7 +43,9 @@ M9: scripts/evidence.sh writes frame.ppm + evidence.txt under .git/openloop-evid
 ## 3. Ground truth outside the code
 - roms/LICENSES.md records sources and licences [known]. Upstream: github.com/Timendus/
   chip8-test-suite (documented pass screens), github.com/JohnEarnest/chip8Archive (CC0 games) [known].
-- Goldens recorded in roms/ref/ for 1-chip8-logo, 2-ibm-logo, 3-corax+, 4-flags and 5-quirks
-  (all byte-match fresh runs, lead re-check 2026-12-09); the 5-quirks golden is MENU-only — the
-  result screen is pending 2.12c-ii/iii; game goldens pending 4.x [known: ls roms/ref/ + cmp].
+- Goldens recorded in roms/ref/ for 1-chip8-logo, 2-ibm-logo, 3-corax+, 4-flags, 5-quirks and
+  5-quirks-result (all byte-match fresh runs); the 5-quirks-result golden is SELF-CONSISTENT
+  only (our frame vs our own recording) — it differs from the suite's documented quirks.png by
+  70/656 sampled px, bg (153,102,1)=#996601, so M4 quirks is not met; diagnosis = PLAN
+  2.12c-ii-c-s2; game goldens pending 4.x [known: ls roms/ref/ + cmp + NOTES 2.12c-ii-c-s1a].
 - Discrepancy: GOAL says roms/ is git-ignored, but .gitignore has no roms entry [known].
