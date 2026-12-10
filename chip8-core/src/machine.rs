@@ -3,8 +3,8 @@
 //!
 //! WS2: `Machine::new` loads the ROM at the documented base 0x200 (CHIP-8
 //! convention: 0x000-0x1FF is reserved), the screen starts blank, counters
-//! start at zero. Timers/keypad/beep land with the increments that need them
-//! (A7/A8). WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
+//! start at zero. Timer state landed with A7a (delay/sound timers + `beep()`);
+//! decay is A7b, keypad with A8. WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
 //! `CYCLES_PER_FRAME` budget (placeholder until B2/D6 tune it).
 
 use crate::quirks::Quirks;
@@ -45,6 +45,12 @@ pub struct Machine {
     /// is deterministic per process so headless runs/tests are
     /// reproducible; games only need variety, not entropy.
     rand_state: u32,
+    /// Delay timer (A7a): written by `FX15`, read by `FX07`, decays in
+    /// `tick()` once A7b lands.
+    pub(crate) delay_timer: u8,
+    /// Sound timer (A7a): written by `FX18`; `beep()` reports "above 0"
+    /// (flag only, no sound — GOAL non-goal).
+    pub(crate) sound_timer: u8,
 }
 
 impl Machine {
@@ -94,6 +100,8 @@ impl Machine {
             frames: 0,
             quirks,
             rand_state: 0x2545_F491, // classic non-zero xorshift32 seed
+            delay_timer: 0,
+            sound_timer: 0,
         }
     }
 
@@ -158,6 +166,13 @@ impl Machine {
         if x < SCREEN_WIDTH && y < SCREEN_HEIGHT {
             self.screen[y][x] = on;
         }
+    }
+
+    /// Beep flag (A7a): true while the sound timer set by `FX18` is
+    /// above 0 (Timendus guide: the sound timer "makes a beeping sound
+    /// as long as it's above 0"). Flag only — no sound output.
+    pub fn beep(&self) -> bool {
+        self.sound_timer > 0
     }
 
     /// Advance the timer clock by one (~60 Hz once A7b adds decay).

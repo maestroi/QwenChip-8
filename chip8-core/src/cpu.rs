@@ -5,7 +5,8 @@
 //! Vy) and the A6b arithmetic `8XY4`/`8XY5`/`8XY7` (add/subtract with VF
 //! carry/borrow flags), the A6c shifts `8XY6`/`8XYE` (Vx >>= 1 / <<= 1,
 //! VF = bit shifted out, Y ignored — modern default), the A6d random `CXNN`
-//! (Vx = random byte AND NN, deterministic xorshift32 source), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
+//! (Vx = random byte AND NN, deterministic xorshift32 source), the A7a timers
+//! `FX07`/`FX15`/`FX18` (delay/sound timer + beep flag), and the A2 flow-control group `1NNN` (jump), `2NNN` (call,
 //! pushes the return address), `00EE` (return, pops) and `BNNN` (jump to
 //! V0+NNN — COSMAC VIP default, documented in `quirks.rs`), and the A3
 //! conditionals `3XNN` / `4XNN` / `5XY0` / `9XY0` (skip one instruction),
@@ -229,7 +230,21 @@ impl Machine {
                 }
                 self.v[0xF] = u8::from(collision);
             }
-            _ => {} // unimplemented (0nnn, EXNN, FXNN groups); stays a nop
+            // A7a timers: FX15 sets the delay timer to Vx, FX18 sets the
+            // sound timer to Vx (`beep()` = sound timer above 0, flag only,
+            // no sound), FX07 reads the delay timer into Vx. Per the
+            // Timendus guide there is no instruction to read the sound
+            // timer; the other FXNN opcodes (FX0A, FX1E, FX29, FX33,
+            // FX55/FX65) stay nops until A8/A9.
+            0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07 | 0x15 | 0x18) => {
+                let x = ((op >> 8) & 0xF) as usize;
+                match op & 0x00FF {
+                    0x07 => self.v[x] = self.delay_timer,
+                    0x15 => self.delay_timer = self.v[x],
+                    _ => self.sound_timer = self.v[x],
+                }
+            }
+            _ => {} // unimplemented (0nnn, EXNN, remaining FXNN); stays a nop
         }
     }
 }

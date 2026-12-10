@@ -136,9 +136,19 @@ until then verify with the direct headless commands plus a pixel-match against
   tests, clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%"
   (ratchet unchanged). No stale golden outside the new a6d.rs (grep clean per the
   LESSONS scoping rule). No CHECKS.md bullet (unit tests only). See NOTES.md.)
-- [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
+- [x] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
   sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
-  `beep()` reflects FX18).
+  `beep()` reflects FX18). (Done 2026-12-10: `delay_timer`/`sound_timer` fields + the
+  ARCHITECTURE-declared `beep()` accessor (`sound_timer > 0`, flag only) in
+  `chip8-core/src/machine.rs`; new `0xF000..=0xFFFF if matches!(op & 0x00FF, 0x07|0x15|0x18)`
+  arm in `cpu.rs` (Timendus guide: FX07 reads delay into VX, FX15/FX18 store VX; no
+  instruction reads the sound timer). New `chip8-core/tests/a7a.rs` 7 tests written FIRST:
+  red on old code + state stub "FAILED. 2 passed; 5 failed" (e.g. "left: 0 right: 42",
+  beep "left: false right: true"; the 2 passing are guards), green "ok. 7 passed; 0 failed";
+  workspace 21 suites ok, 0 FAILED; `./verify.sh` exit 0 → "== PASS: format, build, tests,
+  clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%" (ratchet
+  unchanged; no committed ROM trace exercises the timers yet). No stale golden (grep clean).
+  See NOTES.md.)
 - [ ] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
   test (frames tick the delay timer down).
 - [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
