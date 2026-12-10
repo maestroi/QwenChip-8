@@ -85,3 +85,67 @@ fn vertical_probe_first_comparison_pins_current_values() {
     assert_eq!(emu.v[0], 1, "comparison 1: V5==0 -> LD V0,01 (ON) executes");
     assert_eq!(emu.pc, 0x200 + 22, "no skip taken; pc advanced linearly");
 }
+
+// 2b-c-1: the wrap:ON dimension — same probe, ONE flip (quirks.wrap = true),
+// green pins of the observed values. Computed from the draw arm (wrap via
+// %32/%64, no clip) + the real sprite bytes.
+#[test]
+fn vertical_probe_first_comparison_under_wrap_on_pins_observed_values() {
+    let mut emu = Emulator::new();
+    emu.quirks.wrap = true; // the ONLY config flip
+    emu.memory[0x9D4..0x9DA].copy_from_slice(&[0xFE, 0xFE, 0xFE, 0xFE, 0x0A, 0x1F]);
+    let prog: [u16; 11] = [
+        0xA9D4, 0x601C, 0x611D, 0xD016, 0x6016, 0x6102, 0xD012, 0x85F0, 0x6000, 0x4500, 0x6001,
+    ];
+    let bytes: Vec<u8> = prog.iter().flat_map(|w| w.to_be_bytes()).collect();
+    emu.load_rom(&bytes).unwrap();
+
+    // Draw (28,29,n=6): rows 29-31 px 28-34; rows 32-34 wrap to rows 0-2:
+    // 0xFE -> row 0 px 28-34; 0x0A -> row 1 px 32,34; 0x1F -> row 2 px 31-35.
+    // 7*3 + 7 + 2 + 5 = 35 lit; blank display -> VF=0.
+    for _ in 0..4 {
+        emu.step();
+    }
+    assert_eq!(count_lit(&emu), 35, "wrap must light rows 0-2, not clip");
+    assert!(
+        lit(&emu, 28, 0) && lit(&emu, 34, 0),
+        "sprite row 0xFE wraps to row 0 (px 28-34)"
+    );
+    assert!(
+        lit(&emu, 32, 1) && lit(&emu, 34, 1) && !lit(&emu, 28, 1),
+        "sprite row 0x0A wraps to row 1 (px 32,34 only)"
+    );
+    assert!(
+        lit(&emu, 31, 2) && lit(&emu, 35, 2) && !lit(&emu, 28, 2),
+        "sprite row 0x1F wraps to row 2 (px 31-35)"
+    );
+    assert_eq!(
+        emu.v[0xF], 0,
+        "blank display -> no collision on the wrap draw"
+    );
+
+    // Draw (22,2,n=2): rows 2-3 px 22-28; row 2's wrapped px 31-35 do NOT
+    // overlap -> VF stays 0. +14 = 49.
+    for _ in 0..3 {
+        emu.step();
+    }
+    assert_eq!(
+        count_lit(&emu),
+        49,
+        "second draw adds rows 2-3 px 22-28 without collision"
+    );
+    assert_eq!(emu.v[0xF], 0, "no collision with the wrapped pixels");
+
+    emu.step(); // 85F0 LD V5,VF
+    assert_eq!(emu.v[5], 0, "V5 captures VF=0 (same as clip mode)");
+
+    // Comparison 1 under wrap:ON is IDENTICAL to the default: V5==0 -> ON.
+    for _ in 0..3 {
+        emu.step();
+    }
+    assert_eq!(
+        emu.v[0], 1,
+        "comparison 1: wrap:ON does NOT change V0=1 (ON)"
+    );
+    assert_eq!(emu.pc, 0x200 + 22, "no skip taken; pc advanced linearly");
+}

@@ -759,12 +759,19 @@ records both the diagnosis and the working script. Split into i1/i2:
   wrap check (default wrap:OFF -> wrap probe fully off-screen -> V9=0 != 4 -> V0=7 ERR2,
   analysis only, unverified). Red proven: first run RED on wrong col math (0xFE = cols 0-6,
   px 28-34); scratch-copy clip-break removal -> RED. ./verify.sh OK, 45 suites.)
-- [ ] 2.12c-iii-d-5d-i-1a-2b-c-1 Split from 2b-c (three config tests + a verdict exceeded
+- [x] 2.12c-iii-d-5d-i-1a-2b-c-1 Split from 2b-c (three config tests + a verdict exceeded
   one focused change): extend chip8-core/tests/clip_probe_replay.rs (same file, one edit)
   with the wrap-ON dimension — add ONE test replaying the first vertical clip probe from
   NOTES i-1a-2a under wrap:ON with green assertions pinning observed values (passing as
   written, pinning our values, not the ref's). `cargo test -p chip8-core --test
   clip_probe_replay` exits 0; ./verify.sh -> OK.
+  (Done: ONE test vertical_probe_first_comparison_under_wrap_on_pins_observed_values,
+  emu.quirks.wrap=true is the only flip. PINS: 35 lit after the wrap draw (rows
+  29-31 px 28-34 + wrapped rows 0-2: 0xFE->row0 px 28-34, 0x0A->row1 px 32,34,
+  0x1F->row2 px 31-35), VF=0 both draws (row-2 px 22-28 vs 31-35 no overlap),
+  49 lit after draw 2, V5=0, V0=1 (ON), pc=0x216. FINDING for 2b-c-4: wrap:ON does
+  NOT change comparison 1 — V5=0 -> V0=1 identical to clip/default; wrap only moves
+  overflow pixels to rows 0-2, VF unaffected. ./verify.sh OK.)
 - [ ] 2.12c-iii-d-5d-i-1a-2b-c-2 Extend chip8-core/tests/clip_probe_replay.rs (same file,
   one edit) with the logical_vf_reset-OFF dimension: ONE test replaying the same probe
   under logical_vf_reset:OFF with green assertions pinning observed values. `cargo test -p
