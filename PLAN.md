@@ -15,18 +15,33 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — wire the real ROM end to end (lead ruling, 2026-12-10)
+## Top priority — wire the real ROM end to end (lead ruling 2026-12-10, re-run same day)
 
-The headless path must work end to end BEFORE any other increment (no code exists yet, so
-no ROM can run at all). This is not one increment — it is the sequence of the existing
-one-change increments below: WS1–WS4 (root `Cargo.toml`, `chip8-core/src/lib.rs`,
-`machine.rs`, `cpu.rs`), WS5 (`chip8-cli/src/main.rs` + `headless.rs`), then WS8
-(`scripts/evidence.sh` + `evidence.min`). When all of them are done, run
-`cargo build --workspace && cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8`
-and `sh scripts/evidence.sh`; paste both real outputs into NOTES.md. Until this passes,
-TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
+Ground truth from the lead run (2026-12-10; real outputs in NOTES.md): `./verify.sh` exits 0
+("== PASS: format, build, tests, clippy") on the lib-only workspace (WS1a), but no ROM can
+run: `cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/m2.ppm
+roms/1-chip8-logo.ch8` exits 101 with "package(s) `chip8-cli` not found in workspace", and
+`sh scripts/evidence.sh` exits 2 ("cannot open scripts/evidence.sh: No such file"). All six
+ground-truth checks (m2–m7) fail for this one root cause. The headless path must work end to
+end BEFORE any other increment.
+
+- [ ] [core] WS-WIRE gate (lead 2026-12-10): the real ROM cannot run end to end — the
+  components are unbuilt/unwired (no `chip8-cli` package, no emulation code, no evidence
+  script). Wire them with the one-change increments below, in this order: WS1b
+  (`chip8-cli/Cargo.toml`, `chip8-cli/src/main.rs`) → WS2 (`chip8-core/src/machine.rs`) →
+  WS3 (`chip8-core/src/cpu.rs`) → WS4 (`chip8-core/src/quirks.rs`) → WS5
+  (`chip8-cli/src/headless.rs` + arg parsing in `main.rs`) → commit `tests/refs/ibm-logo.png`
+  (the references item placed just before WS8) → WS8 (`scripts/evidence.sh` +
+  `evidence.min`). Then run `cargo build --workspace && cargo run -p chip8-cli -- --frames 10
+  --screenshot /tmp/opencode/wire.ppm roms/1-chip8-logo.ch8` (exit 0, PPM magic) and
+  `sh scripts/evidence.sh && echo OK`; paste both real outputs into NOTES.md. Until this
+  passes, TUI (WS6/WS9), scripted input (WS7), CI, fresh-clone and all conformance work wait.
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
+
+(CI workflow + fresh-clone moved to Phase 5 by the lead ruling 2026-12-10: devops waits
+behind the WS-WIRE gate and the MVP path — both had already failed before the workspace
+existed.)
 
 - [x] [core] WS1a (first half of the failed WS1, pulled up because NOTES.md attempt 1
   failed with "no Cargo.toml"): create root `Cargo.toml` — `[workspace]` with
@@ -41,14 +56,6 @@ TUI (WS6), scripted input (WS7), CI (Phase 0) and all UX items wait behind it.
   0.1.0, zero dependencies) and `chip8-cli/src/main.rs` whose `main` prints the version
   via `env!("CARGO_PKG_VERSION")`. Verify: `cargo build --workspace && ./verify.sh`
   exits 0 with both crates built.
-- [ ] [devops] CI workflow: add `.github/workflows/ci.yml` (checkout → `./verify.sh`:
-  fmt, build, test, clippy, evidence ratchet). Workspace version 0.1.0 goes into the first
-  `Cargo.toml` (WS1). Until M1 its step reports the honest failure "no Cargo.toml" — record
-  the real `./verify.sh` output in NOTES.md.
-- [ ] [devops] fresh-clone script: add `scripts/fresh-clone.sh` (clone the repo into a temp
-  dir, run `./verify.sh` there, propagate its exit code). Until M1 it reports the honest
-  failure "no Cargo.toml" — record the real output in NOTES.md. Verify: run
-  `sh scripts/fresh-clone.sh`; its output is pasted in NOTES.md.
 
 ## Phase 1 — Walking skeleton: thinnest path through every module, input → what the user sees
 
@@ -56,13 +63,9 @@ Goal: `chip8-cli --frames N --screenshot out.ppm ROM` and `chip8-cli --tui ROM` 
 end through Cargo.toml → core (lib/cpu/quirks/machine) → cli (main/tui/headless) → screen,
 even though the ROM does not fully render yet. One module per increment.
 
-- [ ] [core] WS1 workspace bootstrap: root `Cargo.toml` (members `chip8-core`, `chip8-cli`,
-  version 0.1.0, zero dependencies), `chip8-core/src/lib.rs` with `#![deny(unsafe_code)]`
-  and re-exports, `chip8-cli/src/main.rs` printing the version — the thinnest buildable
-  workspace (these three files do not build apart). Verify: `cargo build --workspace` exits 0.
-- [ ] [devops] WS1b ignore build output: add `target/`, `*.ppm`, `out.ppm` to `.gitignore`
-  (TOOLS.md gotcha; GOAL.md forbids committing build output). Verify: `cargo build
-  --workspace` then `git status --porcelain` shows nothing under `target/`; paste output.
+(The WS1 bootstrap duplicate is removed — covered by WS1a [x] + WS1b; the old "ignore build
+output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commit 8c10d0d.)
+
 - [ ] [core] WS2 machine state: `chip8-core/src/machine.rs` — `Machine::new(rom, quirks)`
   loads the ROM into memory (base address documented; confirm against the Timendus suite
   upstream docs and adjust if the ROMs expect another base), blank 64x32 `screen()`,
@@ -79,6 +82,12 @@ even though the ROM does not fully render yet. One module per increment.
   `--frames N --screenshot out.ppm` — run N frames, write a P3 PPM from `Machine::screen()`.
   Verify: `cargo run -p chip8-cli -- --frames 1 --screenshot /tmp/opencode/skel.ppm
   roms/1-chip8-logo.ch8` exits 0 and `head -c 2 /tmp/opencode/skel.ppm` shows the PPM magic.
+- [ ] [check] Commit the upstream reference screens (moved ahead of WS8, lead 2026-12-10, so
+  the evidence ratchet compares against a reference from the first frames — GOAL.md: a pixel
+  count alone is never proof): Timendus suite `pictures/` — ibm-logo, corax+, flags; GPL-3.0,
+  licence note per GOAL.md — as `tests/refs/*.png`. References come from upstream ONLY —
+  never record a golden from this project's own output (LESSONS.md). Verify:
+  `ls tests/refs/`; paste output.
 - [ ] [devops] WS8 evidence v0 (GOAL.md: create before any feature work, and BEFORE the TUI
   so the ratchet exists from the first frames): `scripts/evidence.sh` runs the WS5 command on
   `roms/1-chip8-logo.ch8`, writes `.git/openloop-evidence/{frame.ppm,evidence.txt}`, and
@@ -111,8 +120,9 @@ criterion, prints PASS/FAIL.
 - [ ] [check] M2 check: `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8`
   exits 0, PPM magic present, pixel count above a committed threshold (ratchet). Verify: run it.
 - [ ] [check] M3 check: `scripts/checks/m3.sh` — headless screenshot of `roms/2-ibm-logo.ch8`
-  compared against a committed reference capture (created in Phase 3, licensed) or the
-  upstream-documented pass text; prints a match percentage. Verify: run it (fails until M3).
+  compared against the committed upstream reference `tests/refs/ibm-logo.png` (Timendus
+  suite, GPL-3.0; committed in Phase 1 ahead of WS8) or the upstream-documented pass text;
+  prints a match percentage. Verify: run it (fails until M3).
 - [ ] [check] M4 check: `scripts/checks/m4.sh` — headless screenshots of `roms/3-corax+.ch8`
   and `roms/4-flags.ch8` compared against the documented pass output from
   github.com/Timendus/chip8-test-suite. Verify: run it (fails until M4).
@@ -125,19 +135,6 @@ criterion, prints PASS/FAIL.
 - [ ] [check] M7 check: `scripts/checks/m7.sh` — `sh scripts/evidence.sh && echo OK` prints
   OK; then temporarily lower `evidence.min` and confirm the script FAILS (the ratchet is
   real), restore the value. Verify: run it; paste output.
-- [ ] [check] Strengthen the weak checks (lead 2026-12-10) — references: m2 and the evidence
-  ratchet as planned gate on a pixel count only — a lit-but-wrong screen passes. Commit the
-  upstream reference screens (Timendus suite `pictures/` — ibm-logo, corax+, flags; GPL-3.0,
-  licence note per GOAL.md) as `tests/refs/*.png`. References come from upstream ONLY —
-  never record a golden from this project's own output (LESSONS.md). Verify:
-  `ls tests/refs/`; paste output.
-- [ ] [check] Strengthen the weak checks — m2/m3/m4 pixel-match ratchet: make each script
-  assert a pixel-match percentage against its committed reference as a ratchet (mismatch may
-  not grow; lower it as fixes land). Verify: `sh scripts/checks/m3.sh` prints a match
-  percentage; paste output.
-- [ ] [check] Strengthen the weak checks — m5/m6 regions: m5/m6 keep the alive-check but
-  assert the documented screen regions. Verify: `sh scripts/checks/m5.sh` runs the region
-  assertion (fails until M5); paste output.
 - [ ] [check] Evidence naming (lead ruling 2026-12-10): every `scripts/checks/mN.sh` writes
   `.git/openloop-evidence/mN.ppm` (+ `mN.ref.ppm` when a reference exists, `mN.txt` for the
   text report) per LESSONS.md; `scripts/evidence.sh` keeps GOAL.md's `frame.ppm` /
@@ -176,8 +173,9 @@ criterion, prints PASS/FAIL.
 - [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
   and its documented text line (fix whatever A1–A9 missed). Verify:
   `sh scripts/checks/m2.sh && sh scripts/checks/m3.sh`.
-- [ ] [core] A10b IBM-logo evidence: capture the reference for `m3.sh` (create + license it
-  per GOAL.md) and raise `evidence.min` to the measured value. Verify:
+- [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
+  `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
+  raise `evidence.min` to the measured pixel-match. Verify:
   `sh scripts/checks/m3.sh && sh scripts/evidence.sh && echo OK`.
 - [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (logo + text
   line) in a terminal or viewer and confirms it matches the upstream-documented output;
@@ -234,6 +232,14 @@ pasted output.
 - [ ] [core] D6 timing measured: count executed instructions per wall-second in headless
   mode and tune the cycles-per-frame value into GOAL's ~500–700 IPS with ~60 Hz timers.
   Verify: paste the measured IPS numbers into NOTES.md.
+- [ ] [check] Strengthen the weak checks — m2/m3/m4 pixel-match ratchet (moved below the MVP,
+  lead 2026-12-10: exact conformance comes after a playable product): make each script assert
+  a pixel-match percentage against its committed reference as a ratchet (mismatch may not
+  grow; lower it as fixes land). Verify: `sh scripts/checks/m3.sh` prints a match percentage;
+  paste output.
+- [ ] [check] Strengthen the weak checks — m5/m6 regions (moved below the MVP, lead
+  2026-12-10): m5/m6 keep the alive-check but assert the documented screen regions. Verify:
+  `sh scripts/checks/m5.sh` runs the region assertion (fails until M5); paste output.
 - [ ] [ux] UX after Phase 4: a tester runs `--tui` on every required ROM (`1`–`4`,
   `br8kout`, `danm8ku`), reads the pass screens, plays both games again, and reports any
   visual or input anomaly; report pasted into NOTES.md.
@@ -246,6 +252,14 @@ pasted output.
 - [ ] [docs] P2 committed key scripts: `tests/keys/br8kout.txt` and `tests/keys/danm8ku.txt`
   exist, are referenced by the README and by `m5.sh`/`m6.sh`. Verify: `m5.sh` and `m6.sh`
   run from a clean state.
+- [ ] [devops] CI workflow (moved behind the WS-WIRE gate and the MVP path, lead 2026-12-10 —
+  it failed twice before the workspace existed): add `.github/workflows/ci.yml` (checkout →
+  `./verify.sh`: fmt, build, test, clippy, evidence ratchet). `./verify.sh` has been green
+  since WS1a; record the real run in NOTES.md.
+- [ ] [devops] fresh-clone script (moved with CI; P4 below needs it): add
+  `scripts/fresh-clone.sh` (clone the repo into a temp dir, run `./verify.sh` there,
+  propagate its exit code). Verify: run `sh scripts/fresh-clone.sh`; its output is pasted in
+  NOTES.md.
 - [ ] [devops] P3 final ratchet and clean gate: raise `evidence.min` to the final measured
   value; `./verify.sh` fully green including the evidence ratchet. Verify: paste the full
   `./verify.sh` output.

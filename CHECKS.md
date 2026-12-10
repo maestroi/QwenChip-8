@@ -1,16 +1,19 @@
 # CHECKS.md — ground-truth checks (exit 0 = pass; tagged with the milestone each proves)
 
-Status 2026-12-10 (lead pass): **no ground-truth check passes yet.** The repo has no code:
-`./verify.sh` prints `FAIL: no Cargo.toml — the workspace ... has not been bootstrapped yet`;
-`scripts/evidence.sh` does not exist (`sh scripts/evidence.sh` → "cannot open"); no
-`scripts/checks/m*.sh` exist. Nothing below is proven — each bullet becomes a real pass only
-when its command exits 0 and the output is pasted into NOTES.md.
+Status 2026-12-10 (lead run; real outputs in NOTES.md): **only verify-gate passes.**
+`./verify.sh` exits 0 ("== PASS: format, build, tests, clippy") on the lib-only workspace
+(WS1a). No ROM can run yet: `cargo run -p chip8-cli -- --frames 10 --screenshot
+/tmp/opencode/m2.ppm roms/1-chip8-logo.ch8` exits 101 ("package(s) `chip8-cli` not found in
+workspace") — the same root cause blocks m3–m6. `sh scripts/evidence.sh` exits 2 ("cannot
+open scripts/evidence.sh: No such file"); no `scripts/checks/m*.sh` exist. Each bullet below
+becomes a real pass only when its command exits 0 and the output is pasted into NOTES.md.
 
 ## Checks to come (command, milestone, strength judgement)
 
-- **verify-gate** (M1): `./verify.sh` — fmt + build + test + clippy (+ evidence ratchet once
-  present). Strong only because it includes `cargo test` and the evidence step; by itself it
-  proves nothing about emulation. Currently FAILS: no Cargo.toml.
+- **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence
+  ratchet once present). PASSES since WS1a (lead run 2026-12-10: exit 0, "== PASS: format,
+  build, tests, clippy"). Proves format/build/test/clippy on the lib-only workspace — nothing
+  about emulation; chip8-cli is not a member yet (WS1b).
 - **m2-headless-logo** (M2): `sh scripts/checks/m2.sh` — headless run of
   `roms/1-chip8-logo.ch8`, PPM magic + pixel count above threshold. WEAK as planned: pixel
   count alone never proves rendering (GOAL.md) — must become pixel-match vs the upstream

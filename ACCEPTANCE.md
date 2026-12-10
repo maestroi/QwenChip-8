@@ -9,7 +9,7 @@
 - Reference images — none exist in `roms/` [known: find lists only .ch8 + LICENSES.md]. GOAL.md's "reference image gives a pixel-match percentage" only applies if one is added (and licensed).
 
 ## (2) Milestones, in order
-M1: Workspace builds. A person runs `cargo build --workspace` and sees `chip8-core` (lib) + `chip8-cli` (bin) compile with no errors, then `./verify.sh` prints "PASS: format, build, tests, clippy". Today verify.sh fails with "no Cargo.toml". [known: verify.sh]
+M1: Workspace builds. A person runs `cargo build --workspace` and sees `chip8-core` (lib) + `chip8-cli` (bin) compile with no errors, then `./verify.sh` prints "PASS: format, build, tests, clippy". Lead run 2026-12-10: `./verify.sh` exits 0 on the lib-only workspace (WS1a); chip8-cli is not a member yet (WS1b), so M1 is half met. [known: verify.sh]
 M2: Headless frame written. `chip8-cli --frames 10 --screenshot out.ppm roms/1-chip8-logo.ch8` exits 0 and writes a 64x32 PPM showing the CHIP-8 block logo [from memory]. Check: `echo $?` is 0; `head -c 2 out.ppm` shows a PPM magic (P3 or P6).
 M3: IBM logo ROM passes. Screen shows the pixel-font "IBM" logo, then its documented text line [from memory: exact pass wording not verified from ROM bytes — ground truth is github.com/Timendus/chip8-test-suite, listed in LICENSES.md]. Check: headless screenshot of `roms/2-ibm-logo.ch8`, a person reads the logo/text, or compares with a reference captured from a known-good emulator.
 M4: corax+ (3) and flags (4) show their documented pass screens [from memory: opcode/flag test output; exact wording unsure]. Check: as M3 for both ROMs.
