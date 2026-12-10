@@ -542,12 +542,20 @@ records both the diagnosis and the working script. Split into i1/i2:
   then "2 passed"; quirks_config.rs quirks_of() literal got the new field (bit 0x20);
   cargo test --workspace 41 suites ok, ./verify.sh -> "verify: OK"; CHECKS.md +=
   shift-vy-into-vx-field.)
-- [ ] 2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs
+- [x] 2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs
   (pattern: d-1's tests/logical_vf_reset.rs) pinning the not-yet-existing `shift_vy_into_vx` flag
   (NOTES iii-c: our `shift_vf_reset` is the wrong dimension): default OFF; with it ON, 8xy6/8xyE
   shift Vy into Vx (Vx = Vy>>1 / Vy<<1, VF untouched). Run
   `cargo test -p chip8-core --test shift_vy_into_vx` ONCE, log the RED (expect error[E0609]: no
   field `shift_vy_into_vx` on type `Quirks`) in NOTES.md. No src edits, no default flip (d-5).
+  (Done AS MERGED with d-4b's wiring, per HINTS.md: the harness gate fails a red-ending
+  session (attempt 2 died exactly that way), and the E0609 expectation is stale — the field
+  landed in d-4pre-1, so the red is a runtime assert. New chip8-core/tests/shift_vy_into_vx.rs
+  (4 tests) red first "FAILED. 1 passed; 3 failed" (quirk-ON arms ignored the flag), then the
+  lib.rs 0x8 arms 6=>/0xE=> wired for shift_vy_into_vx (Vy source, VF untouched; else-branch
+  shift_vf_reset untouched) -> "ok. 4 passed"; workspace 42 suites ok 0 FAILED; ./verify.sh OK;
+  checker unchanged 4 parked FAILs; 4-flags golden byte-identical (default stays false, d-5
+  flips it). d-4b left unticked for the lead to re-scope; CHECKS.md bullet stays d-4c's job.)
 - [ ] 2.12c-iii-d-4b Row 5 (shift) implementation: chip8-core/src/lib.rs ONLY, one cohesive edit —
   add `pub shift_vy_into_vx: bool` to the `Quirks` struct (~line 16) + `shift_vy_into_vx: false` in
   `Quirks::default()` (~line 30); in `Emulator::step()`'s 0x8 match, arms `6 =>` (~lines 190-196)

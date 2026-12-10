@@ -194,17 +194,28 @@ impl Emulator {
                         }
                         6 => {
                             // 8xy6 (Cowgod): Vx >>= 1; VF = old LSB, or 0 with
-                            // the shift_vf_reset quirk.
-                            let lsb = self.v[x] & 1;
-                            self.v[x] >>= 1;
-                            self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { lsb };
+                            // the shift_vf_reset quirk. With shift_vy_into_vx
+                            // (5-quirks row 5) the source is Vy: Vx = Vy >> 1,
+                            // VF untouched.
+                            if self.quirks.shift_vy_into_vx {
+                                self.v[x] = self.v[y] >> 1;
+                            } else {
+                                let lsb = self.v[x] & 1;
+                                self.v[x] >>= 1;
+                                self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { lsb };
+                            }
                         }
                         0xE => {
                             // 8xyE (Cowgod): Vx <<= 1; VF = old MSB, or 0 with
-                            // the shift_vf_reset quirk.
-                            let msb = self.v[x] >> 7;
-                            self.v[x] <<= 1;
-                            self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { msb };
+                            // the shift_vf_reset quirk. With shift_vy_into_vx
+                            // the source is Vy: Vx = Vy << 1, VF untouched.
+                            if self.quirks.shift_vy_into_vx {
+                                self.v[x] = self.v[y] << 1;
+                            } else {
+                                let msb = self.v[x] >> 7;
+                                self.v[x] <<= 1;
+                                self.v[0xF] = if self.quirks.shift_vf_reset { 0 } else { msb };
+                            }
                         }
                         _ => {} // nibbles 8-D do not exist in CHIP-8
                     }

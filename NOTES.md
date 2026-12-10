@@ -34,3 +34,19 @@
   red-first test is d-4a's shift_vy_into_vx.rs, whose E0609 now becomes a runtime red).
 - [qa] QA-PASS 2.12c-iii-d-4pre-1: all claims re-verified independently. | ./verify.sh -> "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo test --workspace -> 41 "test result: ok", 0 FAILED; --test quirks_shift_vy_field -> "2 passed; 0 failed" as claimed. | git show HEAD: diff touches only lib.rs Quirks struct+Default (+pub shift_vy_into_vx: bool, default false), tests/quirks_config.rs (+shift_vy_into_vx: mask & 0x20 != 0, consistent 4/8/0x10/0x20 pattern), new test file, docs — 0x8 arms untouched as claimed; CHECKS.md bullet present. | Red-first reproduced in /tmp/opencode/qa-core (field+default removed): "error[E0609]: no field `shift_vy_into_vx`" x3, "could not compile ... due to 3 previous errors" — matches the 3-error E0609 claim. | bash scripts/check-milestones.sh -> "4 milestone(s) FAIL" (M7x2 + M8 + M4 stale result golden = documented parked baseline; M5/M6/M9 PASS by real output); git status clean at 91396b2. | Goal met: prereq only — field pins existence/default, behaviour wiring correctly deferred to d-4b; no behaviour change expected or claimed at this step.
 - [openloop] attempt 2 on "2.12c-iii-d-4a Row 5 (shift) red-first test: NEW file chip8-core/tests/shift_vy_into_vx.rs" failed: test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s |  | error: test failed, to rerun pass `-p chip8-core --test shift_vy_into_vx`
+
+## 2.12c-iii-d-4a — shift Vy-into-Vx behaviour test + d-4b arm wiring (merged, per HINTS.md)
+- TDD red first on old src: `cargo test -p chip8-core --test shift_vy_into_vx` ->
+  "test result: FAILED. 1 passed; 3 failed" — the 3 quirk-ON tests fail for the INTENDED reason
+  (arms ignored the flag: shr ON gave left (2, 138, 1) = old Vx>>1+LSB-in-VF, right (69, 138, 119));
+  the quirk-OFF pin passed. NOT E0609 (field landed in d-4pre-1; PLAN d-4a's E0609 expectation stale).
+- Then lib.rs 0x8 arms 6=>/0xE=> wired (`if self.quirks.shift_vy_into_vx { v[x] = v[y] >>/<< 1 }`,
+  VF untouched; else-branch shift_vf_reset untouched) -> same command "test result: ok. 4 passed;
+  0 failed"; `cargo test --workspace` -> 42 "test result: ok", 0 FAILED; ./verify.sh ->
+  "evidence: OK nonblank=1560 >= evidence.min=1560 / verify: OK"; cargo fmt --all clean.
+- Golden impact none (default stays false, d-5 flips): `bash scripts/check-milestones.sh` ->
+  "4 milestone(s) FAIL" (M7x2+M8 parked + M4 stale result golden — unchanged baseline);
+  4-flags 5000-frame run `cmp -s roms/ref/4-flags.ppm` -> SAME.
+- Lesson: a red-only increment cannot pass the harness gate (attempt 2 died ending red); d-4a's
+  test + d-4b's wiring must land together red->green in one session. d-4b left unticked for the
+  lead; CHECKS.md bullet deferred to d-4c as planned. M4 quirks NOT re-claimed (row 5 needs d-5).
