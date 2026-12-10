@@ -83,15 +83,20 @@ the point-sampled reduction (`-filter point -resize 64x32!`, luminance >= 128 bi
   "ref 732 / missed 169 / partial" was the interpolating-reduce artifact A10a fixed for
   ibm-logo. flags compare cannot run (`tests/refs/flags.png` not committed). `m4.sh` now
   exists and passes (corax+ half, 2026-12-10 — see the m4 bullet below).
-- **m2-headless-logo** (M2): `1-chip8-logo.ch8` exit 0, P3, 520 lit px — WEAK (count only,
-  no reference committed for this ROM); strengthened m2.sh item at the top of PLAN.md.
+- **m2-headless-logo** (M2): PASS — `sh scripts/checks/m2.sh && echo OK` exit 0,
+  "OK: m2 chip8-logo exact match — overlap 520, extra 0, missed 0 (ours 520 / ref 520)".
+  Strengthened from the old WEAK count-only criterion: headless 10 frames of
+  `1-chip8-logo.ch8` (exit 0 + P3) pixel-matched against the committed UPSTREAM
+  `tests/refs/chip-8-logo.png` (point-sampled, luminance>=128 binarized) — exact match.
+  Fail-proof: `sh scripts/checks/m2.sh tests/refs/corax+.png` →
+  "FAIL: overlap 147 (want 520), extra 373 (want 0), missed 416 (want 0)" exit 1.
 - **m5-br8kout** (M5): `br8kout.ch8` 30 frames = 205 lit px — no reference, gameplay
   unproven; needs WS7 input + `tests/keys/` + `m5.sh` (MVP path).
 - **m6-danm8ku** (M6): `danm8ku.ch8` 30 frames = 152 lit px — IMPROVED from 0 (the
   "fully blank" note is stale); partial render, no reference; C1 re-diagnosis + `m6.sh`.
-- The loop's m2–m7 failures are MECHANICAL: `scripts/checks/*.sh` and `tests/keys/` do not
-  exist. Passing right now: verify-gate, evidence-logo, plus the m3/m4 compares as direct
-  commands (scripted forms pending).
+- The loop's m2–m7 failures were MECHANICAL: `scripts/checks/*.sh` and `tests/keys/` did
+  not exist. Now scripted and passing: verify-gate, evidence-logo, m2/m3/m4/m7. Remaining:
+  m1/m5/m6 (m5/m6 need WS7 input + `tests/keys/` — MVP path).
 
 ## Checks to come (command, milestone, strength judgement)
 

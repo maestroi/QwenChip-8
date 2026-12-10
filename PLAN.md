@@ -171,13 +171,18 @@ six failing checks" is stale: the m2–m7 loop checks now fail only because
   50ada4a8…d1f18d, 768x384 = 12x scale), README entry added. Sanity compare: our frame 10
   point-sampled vs it = AE 0 — EXACT match, so m2.sh gets a real pixel-match ratchet, no
   lit-px-floor fallback needed. `ls tests/refs/` output in NOTES.md.)
-- [ ] [check] M2 check script, strengthened (split from the original M2 item — was
+- [x] [check] M2 check script, strengthened (split from the original M2 item — was
   exit-0 + pixel count, weak, GOAL.md: a count alone is never proof):
   `scripts/checks/m2.sh` — headless run of `roms/1-chip8-logo.ch8` exits 0 with PPM
   magic AND a pixel-match ratchet against the reference committed by the increment
   above; if that increment recorded no upstream picture, fall back to a committed
   lit-px floor ratchet at the measured 520 plus an alive-check: frame 10 differs from
   frame 1 — never a bare count. Verify: `sh scripts/checks/m2.sh` exits 0; paste output.
+  (Done 2026-12-10: upstream picture existed (prior increment), so the ratchet path —
+  no lit-px fallback. `sh scripts/checks/m2.sh` exit 0: "OK: m2 chip8-logo exact match —
+  overlap 520, extra 0, missed 0 (ours 520 / ref 520)". Fail-proof with
+  `tests/refs/corax+.png`: "FAIL: overlap 147 (want 520), extra 373 (want 0),
+  missed 416 (want 0)" exit 1. Output in NOTES.md.)
 - [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (the logo — the
   upstream ROM has NO text line, A10a proved this from the reference's own pixels) in a
   terminal or viewer and confirms it matches the upstream-documented output; report pasted
