@@ -25,6 +25,7 @@ fn quirks_of(mask: u8) -> Quirks {
         shift_vf_reset: mask & 2 != 0,
         load_store_inc_i: mask & 4 != 0,
         jump_offset: mask & 8 != 0,
+        logical_vf_reset: mask & 0x10 != 0,
     }
 }
 

@@ -494,7 +494,7 @@ records both the diagnosis and the working script. Split into i1/i2:
   flags: logical-VF-reset, shift Vy-into-Vx dimension — our shift_vf_reset is the wrong dimension —
   and disp has no knob, it is the timing model). Dumps + vectors pasted in NOTES.md; no source
   edit; ./verify.sh OK.)
-- [ ] 2.12c-iii-d Apply the identified fix and re-assert M4 quirks (queued AFTER iii-c's record;
+- [x] 2.12c-iii-d Apply the identified fix and re-assert M4 quirks (queued AFTER iii-c's record;
   do NOT start before it, and split further from that record if the edit spans two files). One
   source edit in chip8-core for the behaviour iii-c identified (the quirk knob + the ROM-decided
   defaults if config held, or the timing/state fix if animation held) + one red-first unit test;
@@ -502,6 +502,30 @@ records both the diagnosis and the working script. Split into i1/i2:
   order: scripted body run vs quirks.png at 0 sampled-px diff (2.12a method, output pasted in
   NOTES.md), then `scripts/check-milestones.sh` M4 PASS, then reclaim M4 quirks in ACCEPTANCE.md.
   Placed above 3.4-ii/3.4-iii/4.x/5.x: GOAL criterion 1 (suite screens) precedes games and TUI.
+  (Done AS SPLIT, M4 quirks NOT re-claimed: the record spans 5 distinct behaviours, so this ran as
+  iii-d-1 = row 1 only — `logical_vf_reset` flag + the 8xy1/2/3 arms in chip8-core/src/lib.rs,
+  chip8-core/tests/logical_vf_reset.rs red-first (compile-red: unknown field), 5 tests green,
+  CHECKS.md += logical-vf-reset-8xy123 (seen FAILED 3 with the default flipped true)). Experiment
+  recorded in NOTES.md: with the default ON, corax+ and 4-flags goldens stay byte-identical and the
+  quirks.png sampled diff drops 70 -> 56 (row 1 y1-4 becomes exactly the ref's narrow "ON"), but the
+  default stays OFF here because PLAN forbids re-recording the result golden before diff 0 — rows
+  2/3/4/5 still differ, so M4 stays un-reclaimed and check-milestones is unchanged (3 parked FAILs).
+- [ ] 2.12c-iii-d-2 Row 2 (mem): flip `load_store_inc_i` default to ON in
+  `chip8-core/src/lib.rs` (`Quirks::default`) + one red-first test in a new
+  `chip8-core/tests/` file (FX55/FX65 with I advancing). Verify with the /tmp/opencode/d1-diff.py
+  pattern: the result run's row-2 mark (y6-9) must become the ref's narrow "ON"; do NOT re-record
+  the golden (diff is not 0 yet).
+- [ ] 2.12c-iii-d-3 Row 4 (clip): flip `wrap` default to OFF in `Quirks::default` + one red-first
+  test asserting a clipped draw at the screen edge with the default config. NOTE: this flips the
+  existing wrap default, so 1-chip8-logo/2-ibm-logo/3-corax+/4-flags goldens must be re-checked —
+  if any of them changes, record it and re-scope (a per-ROM config, not a global default).
+- [ ] 2.12c-iii-d-4 Row 5 (shift): the real shift quirk — `8xy6`/`8xyE` shifting Vy into Vx
+  (NOTES iii-c: our `shift_vf_reset` is the wrong dimension) as a NEW `Quirks` flag + a red-first
+  test file; do not touch the existing shift_vf_reset semantics (4-flags pins it off).
+- [ ] 2.12c-iii-d-5 Rows 3 + close-out: the disp row is a timing/v-blank model question with no
+  quirk knob (NOTES iii-c) — diagnose and fix it, then in ONE increment flip the remaining defaults
+  together, re-record `roms/ref/5-quirks-result.ppm`, require the body run at 0 sampled-px diff vs
+  quirks.png, `scripts/check-milestones.sh` M4 PASS, and only then reclaim M4 quirks in ACCEPTANCE.md.
 - [ ] 3.4-ii-a [ux] Tester measurement re-run — NOTES.md's failure note already records
   the diagnosis (goal IS met, no source defect; do NOT re-investigate): `head -2
   roms/inputs/keypad.txt > /tmp/opencode/keypad-first.txt` (first press/release pair, key

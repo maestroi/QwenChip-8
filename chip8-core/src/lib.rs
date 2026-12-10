@@ -18,6 +18,9 @@ pub struct Quirks {
     pub load_store_inc_i: bool,
     /// Bnnn jumps to PC+V0 instead of PC+kk.
     pub jump_offset: bool,
+    /// Logical ops (8xy1/8xy2/8xy3) reset VF to 0 instead of leaving it
+    /// untouched — the 5-quirks result screen's row 1 ("vf") state.
+    pub logical_vf_reset: bool,
 }
 
 impl Default for Quirks {
@@ -27,6 +30,7 @@ impl Default for Quirks {
             shift_vf_reset: false,
             load_store_inc_i: false,
             jump_offset: false,
+            logical_vf_reset: false,
         }
     }
 }
@@ -159,9 +163,9 @@ impl Emulator {
                     let y = ((op >> 4) & 0xF) as usize;
                     match op & 0xF {
                         0 => self.v[x] = self.v[y],  // 8xy0: Vx = Vy
-                        1 => self.v[x] |= self.v[y], // 8xy1: Vx |= Vy
-                        2 => self.v[x] &= self.v[y], // 8xy2: Vx &= Vy
-                        3 => self.v[x] ^= self.v[y], // 8xy3: Vx ^= Vy
+                        1 => self.logic_op(x, y, 1), // 8xy1: Vx |= Vy
+                        2 => self.logic_op(x, y, 2), // 8xy2: Vx &= Vy
+                        3 => self.logic_op(x, y, 3), // 8xy3: Vx ^= Vy
                         5 => {
                             // 8xy5 (Cowgod): Vx -= Vy; VF = 1 if no borrow
                             // (Vx >= Vy). Flag read before Vx is overwritten
@@ -355,6 +359,19 @@ impl Emulator {
         self.memory[0x200..0x200 + bytes.len()].copy_from_slice(bytes);
         self.pc = 0x200;
         Ok(())
+    }
+
+    /// 8xy1/8xy2/8xy3 (Cowgod): Vx |= / &= / ^= Vy, VF untouched by default;
+    /// with the logical_vf_reset quirk VF is cleared afterwards (5-quirks row 1).
+    fn logic_op(&mut self, x: usize, y: usize, nibble: u8) {
+        match nibble {
+            1 => self.v[x] |= self.v[y],
+            2 => self.v[x] &= self.v[y],
+            _ => self.v[x] ^= self.v[y],
+        }
+        if self.quirks.logical_vf_reset && x != 0xF {
+            self.v[0xF] = 0;
+        }
     }
 }
 
