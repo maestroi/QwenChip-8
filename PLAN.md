@@ -15,15 +15,23 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — wire the real ROM end to end (lead ruling 2026-12-10, re-run same day)
+## Top priority — wire the CPU into the frame loop, then Group A opcodes (lead run 2026-12-10, second pass)
 
-Ground truth from the lead run (2026-12-10; real outputs in NOTES.md): `./verify.sh` exits 0
-("== PASS: format, build, tests, clippy") on the lib-only workspace (WS1a), but no ROM can
-run: `cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/m2.ppm
-roms/1-chip8-logo.ch8` exits 101 with "package(s) `chip8-cli` not found in workspace", and
-`sh scripts/evidence.sh` exits 2 ("cannot open scripts/evidence.sh: No such file"). All six
-ground-truth checks (m2–m7) fail for this one root cause. The headless path must work end to
-end BEFORE any other increment.
+Ground truth from the lead run (2026-12-10; real outputs pasted below and in CHECKS.md): the
+WS-WIRE gate is CLOSED — `sh scripts/evidence.sh` exits 0 ("OK: pixel-match 82.96% >=
+evidence.min 82.96%") and `cargo run -p chip8-cli -- --frames 10 --screenshot
+/tmp/opencode/m2.ppm roms/1-chip8-logo.ch8` exits 0 with P3 magic — but every ROM frame is
+BLANK: M2's logo is not shown (lit px = 0 via
+`convert ... -colorspace Gray -threshold 50% -format "%[fx:int(mean*w*h)]" info:`),
+`2-ibm-logo.ch8` vs the upstream reference `tests/refs/ibm-logo.png` gives ours 0 lit vs
+ref 349 lit (FAIL), `3-corax+.ch8` vs `tests/refs/corax+.png` gives ours 0 lit vs a non-blank
+pass screen (FAIL, ref side recorded in NOTES: 732 lit px). flags/br8kout/danm8ku compares
+cannot run today (no committed flags reference, no `scripts/checks/m*.sh`, no
+`tests/keys/*.txt`). ONE root cause: `Machine::frame()` in `chip8-core/src/machine.rs` runs
+NO opcodes (`tick()` only increments a counter; `cpu.rs`'s stub nops every game opcode). All
+six checks m2–m7 fail for this one cause. Order of attack: wire `frame()` → `run_cycles`
+(new top increment), then the Group A opcode increments in dependency order; TUI,
+check-script, conformance and devops work queues behind the first rendered ROM.
 
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
@@ -60,6 +68,64 @@ output" item is done: `.gitignore` already carries `/target/` and `*.ppm`, commi
 - [x] [check] Commit the upstream reference screen corax+ (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/corax+`, GPL-3.0, licence note per GOAL.md — as
   `tests/refs/corax+.png`. Verify: `ls tests/refs/`; paste output.
+- [ ] [core] WS-WIRE2 wire the CPU into the frame loop: `chip8-core/src/machine.rs`
+  `frame()` runs NO opcodes (`tick()` only increments a counter) — make it call
+  `cpu::run_cycles` with a provisional cycles-per-frame budget (document as a placeholder
+  until B2/D6 tune it) so a loaded ROM actually executes. Verify:
+  `cargo run -p chip8-cli -- --frames 10 --screenshot /tmp/opencode/wire2.ppm
+  roms/1-chip8-logo.ch8` exits 0 and `sh scripts/evidence.sh && echo OK` still prints OK;
+  paste both outputs. (Frames stay blank until the Group A opcodes below land — this
+  increment only makes the ROM execute; it is the wiring gap behind all six failing checks.)
+
+(Group A — the opcodes the test ROMs need — moved here from Phase 3 by the lead
+2026-12-10: unimplemented opcodes are the root cause of every blank frame and of all six
+failing checks m2–m7, so CPU work precedes TUI, check-script and conformance items. Note:
+A5/A10a/A10b cite `scripts/checks/m2.sh`/`m3.sh`, which the Phase 2 items below create —
+until then verify with the direct headless commands plus a pixel-match against
+`tests/refs/`, never a colour/pixel count alone.)
+
+### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
+
+- [ ] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
+  Verify: unit tests with hand-computed cases.
+- [ ] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
+  in `quirks.rs`). Verify: unit tests incl. call/return nesting.
+- [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
+- [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
+  and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).
+- [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
+  Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
+  needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run
+  `sh scripts/checks/m2.sh`, paste output.
+- [ ] [core] A6a bitwise logic: `8XY1`, `8XY2`, `8XY3` in `cpu.rs`. Verify: unit tests per opcode.
+- [ ] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
+  Verify: unit tests per opcode.
+- [ ] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests.
+- [ ] [core] A6d random: `CXNN`. Verify: unit test.
+- [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
+  sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
+  `beep()` reflects FX18).
+- [ ] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
+  test (frames tick the delay timer down).
+- [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
+  Verify: unit test driving `set_key`.
+- [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
+  `set_key`.
+- [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
+- [ ] [core] A9b BCD: `FX33`. Verify: unit test.
+- [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
+  Verify: unit tests.
+- [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
+  and its documented text line (fix whatever A1–A9 missed). Verify:
+  `sh scripts/checks/m2.sh && sh scripts/checks/m3.sh`.
+- [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
+  `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
+  raise `evidence.min` to the measured pixel-match. Verify:
+  `sh scripts/checks/m3.sh && sh scripts/evidence.sh && echo OK`.
+- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (logo + text
+  line) in a terminal or viewer and confirms it matches the upstream-documented output;
+  report pasted into NOTES.md.
+
 - [ ] [check] Commit the upstream reference screen flags (same upstream-only rule as the
   ibm-logo item): Timendus suite `pictures/flags`, GPL-3.0, licence note per GOAL.md — as
   `tests/refs/flags.png`. Verify: `ls tests/refs/`; paste output.
@@ -120,47 +186,8 @@ criterion, prints PASS/FAIL.
 
 ## Phase 3 — MVP: real programs run; the user can actually play both games
 
-### Group A — the opcodes the test ROMs need (IBM logo is the first real program)
-
-- [ ] [core] A1 registers and memory: `6XNN`, `7XNN`, `8XY0`, `ANNN` in `cpu.rs`.
-  Verify: unit tests with hand-computed cases.
-- [ ] [core] A2 flow control: `1NNN`, `2NNN`, `00EE`, `BNNN` (default: V0-based, documented
-  in `quirks.rs`). Verify: unit tests incl. call/return nesting.
-- [ ] [core] A3 conditionals: `3XNN`, `4XNN`, `5XY0`, `9XY0`. Verify: unit tests.
-- [ ] [core] A4 drawing: `DXYN` sprite draw with the chosen wrap/clip default (documented)
-  and the VF collision flag. Verify: unit tests (draw at edges, collision sets VF).
-- [ ] [core] A5 fontset: build the 80-char 4x5 font at the documented base address so the
-  Timendus ROMs in `roms/` run (confirm base against upstream docs; adjust the ROM base if
-  needed). Verify: `1-chip8-logo.ch8` headless screenshot shows the logo — run
-  `sh scripts/checks/m2.sh`, paste output.
-- [ ] [core] A6a bitwise logic: `8XY1`, `8XY2`, `8XY3` in `cpu.rs`. Verify: unit tests per opcode.
-- [ ] [core] A6b add/sub arithmetic: `8XY4`, `8XY5`, `8XY7` with the VF carry/borrow flags.
-  Verify: unit tests per opcode.
-- [ ] [core] A6c shifts: `8XY6`, `8XYE` with VF flags. Verify: unit tests.
-- [ ] [core] A6d random: `CXNN`. Verify: unit test.
-- [ ] [core] A7a timers and beep flag registers: `FX15` (set delay), `FX18` (set
-  sound/beep flag), `FX07` (read delay) in `cpu.rs`. Verify: unit test (delay set/read,
-  `beep()` reflects FX18).
-- [ ] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
-  test (frames tick the delay timer down).
-- [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
-  Verify: unit test driving `set_key`.
-- [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving
-  `set_key`.
-- [ ] [core] A9a I-register I/O: `FX1E` (I += VX), `FX29` (sprite point). Verify: unit tests.
-- [ ] [core] A9b BCD: `FX33`. Verify: unit test.
-- [ ] [core] A9c load/store: `FX55`/`FX65` with the documented increment default.
-  Verify: unit tests.
-- [ ] [core] A10a IBM logo and pass text: with A1–A9 in, `2-ibm-logo.ch8` shows the logo
-  and its documented text line (fix whatever A1–A9 missed). Verify:
-  `sh scripts/checks/m2.sh && sh scripts/checks/m3.sh`.
-- [ ] [core] A10b IBM-logo evidence: wire `m3.sh` to the committed upstream reference
-  `tests/refs/ibm-logo.png` (never capture a golden from our own output — LESSONS.md) and
-  raise `evidence.min` to the measured pixel-match. Verify:
-  `sh scripts/checks/m3.sh && sh scripts/evidence.sh && echo OK`.
-- [ ] [ux] UX after Group A: a tester reads the `2-ibm-logo.ch8` screenshot (logo + text
-  line) in a terminal or viewer and confirms it matches the upstream-documented output;
-  report pasted into NOTES.md.
+(Group A moved to the top of the plan by the lead 2026-12-10 — see the wiring increment and
+Group A above Phase 1; opcodes are the root cause of every blank frame.)
 
 ### Group B — Br8kout plays (M5)
 

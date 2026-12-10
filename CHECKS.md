@@ -9,6 +9,26 @@ opcodes until Group A) — M2–M7 remain unmet; no `scripts/checks/m*.sh` exist
 bullet below becomes a real pass only when its command exits 0 and the output is pasted
 into NOTES.md.
 
+## Lead run 2026-12-10 (second pass) — real ROM/reference compare results
+
+- **evidence-logo** (M7, part of M2/M3): PASS — `sh scripts/evidence.sh && echo OK` exit 0,
+  "OK: pixel-match 82.96% >= evidence.min 82.96%". WEAK while frames are blank: the
+  binarized reference is mostly dark background, so a blank stub frame scores 82.96% —
+  the ratchet is real but only becomes meaningful once opcodes render (A1+).
+- **m2-headless-logo** (M2): mechanical PASS — `cargo run -p chip8-cli -- --frames 10
+  --screenshot /tmp/opencode/m2.ppm roms/1-chip8-logo.ch8` exit 0, P3 magic — but the frame
+  is BLANK (lit px = 0): the logo is NOT shown. WEAK (exit-code/magic criterion).
+- **m3-ibm-logo** (M3): FAIL — `2-ibm-logo.ch8` frame has 0 lit px vs the upstream reference
+  `tests/refs/ibm-logo.png` with 349 lit px (64x32, luminance >= 128 binarized).
+- **m4-corax-flags** (M4): FAIL — `3-corax+.ch8` frame has 0 lit px vs the non-blank
+  `tests/refs/corax+.png` pass screen (NOTES QA: 732 lit px). flags compare cannot run yet
+  (`tests/refs/flags.png` not committed — open PLAN item).
+- **m5-br8kout / m6-danm8ku / m7-evidence-ratchet script**: cannot run today — no
+  `scripts/checks/m*.sh` and no `tests/keys/*.txt` exist yet (open PLAN items).
+- Root cause of every ROM failure: `Machine::frame()` runs no opcodes
+  (`chip8-core/src/machine.rs`; `cpu.rs` stub nops all game opcodes) — PLAN.md WS-WIRE2 +
+  Group A. All six checks fail for this ONE cause.
+
 ## Checks to come (command, milestone, strength judgement)
 
 - **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence
