@@ -733,8 +733,23 @@ records both the diagnosis and the working script. Split into i1/i2:
   whether our semantics can yield the ERR-domain {6,7,8} while the ref yields 1
   (V2=1 => "ON"). Append the verdict to NOTES.md; if the disasm alone cannot decide, record
   the candidate dimensions and hand off — do NOT instrument the CLI.
-- [ ] regression [golden-quirks-result]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` passed at 96d8192 but fails since 5e66a2b "openloop: lead". Read `git show 5e66a2b`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm /tmp/golden-quirks-result.ppm` exits 0)
-- [ ] regression [golden-flags]: check `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` passed at 21f9244 but fails since eaf1c97 "openloop: regression queued". Read `git show eaf1c97`, find why that change broke it and fix it without losing what that change added. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0)
+- [ ] 2.12c-iii-d-5d-i-1a-2b-alt Replace the blocked `- [!] ...2.12c-iii-d-5d-i-1a-2b`
+  (root cause of the still-failing M4 quirks reference diff 24) with a SMALLER,
+  DIFFERENT approach — do NOT retry the open-ended disasm analysis: both prior attempts
+  died (NOTES "increment likely too big" 6m timeout; openloop.log 11:40 split failure),
+  and the disasm facts are already recorded. Bounded experiment, ONE new file, no
+  disasm, no ROM runs, no CLI instrumentation: chip8-core/tests/clip_probe_replay.rs
+  replays the ROM's four clip comparisons as unit tests against the default-config
+  `step()`, using ONLY the recorded i-1a-2a semantics (NOTES 2.12c-iii-d-5d-i-1a-2a:
+  probe draws (28,29,6)/(22,2,2)->V5, (34,2,2)->V6, (61,5,6)/(3,4,2)->V7, (3,10,2)->V8;
+  comparisons 0x482-0x494; constants OFF=0 ON=1 ERR1=6 ERR2=7). Pin the V0 result each
+  comparison produces in OUR emulator (green: the current diverging value), then flip
+  one candidate dimension at a time in the test config (wrap ON / logical_vf_reset OFF /
+  d-5b throttle timing) and record in NOTES.md which comparison diverges and which
+  config yields the ref's V0=1 (ON). Verify: `cargo test -p chip8-core --test
+  clip_probe_replay` exits 0; paste the verdict into NOTES.md. This verdict is i-1a-3's
+  input; M4 quirks is NOT re-claimed until the body run's reference diff is 0 (lower
+  quirks-ratchet.min as fixes land, never raise it).
 - [ ] 2.12c-iii-d-5d-i-1a-3 Explain WHY it diverges and name the exact fix site: from
   i-1a-2's diverging opcode, decide among (a) unflipped quirk dimension, (b) VF
   logical_vf_reset interaction, (c) d-5b throttle timing; record the verdict plus the one

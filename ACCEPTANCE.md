@@ -8,9 +8,12 @@ M4 NOT fully met: the 5-quirks result screen differs from the suite's quirks.png
 sampled px (rows y16-19 only, extra content x50-57; rows 1/2/3/5/6 == ref after the d-5c
 flips; diagnosis = PLAN 2.12c-iii-d-5d-i-1) and the 4-flags golden is stale at 99% since the
 d-5c shift_vy_into_vx flip (verification vs the suite's flags screen = PLAN re-verify 2.12a);
-M7/M8 pending (no input files / no TUI) [2026-12-10 lead re-check: evidence 1560>=1560 rc=0;
-check-milestones "5 milestone(s) FAIL" = M4 4-flags 99% + M4 5-quirks-result 96% + M7x2 + M8;
-M1/M2/M3/M4-corax/M4-quirks-menu/M5/M6/M9 PASS].
+M7/M8 pending (no input files / no TUI) [2026-12-10 lead re-check, second run post-5e-ii —
+authoritative: evidence 1560>=1560 verify: OK; check-milestones "4 milestone(s) FAIL" = M4
+4-flags 99% (stale since d-5c; re-verify 2.12a-1/2 pending) + M7x2 + M8; the 5-quirks-result
+arm now PASSES its reference ratchet at diff 24 <= quirks-ratchet.min=24 (converted from the
+self-recorded cmp pin in 5e-ii) so M4 quirks stays unmet until diff 0; M1/M2/M3/M4-corax/
+M4-quirks-menu/M5/M6/M9 PASS].
 
 ## 1. What the target is
 - roms/1-chip8-logo.ch8 … 7-beep.ch8: Timendus chip8-test-suite tests 1–7, GPL-3.0 [known: LICENSES.md].
