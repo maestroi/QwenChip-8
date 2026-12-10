@@ -149,8 +149,19 @@ until then verify with the direct headless commands plus a pixel-match against
   clippy, evidence ratchet" + "OK: pixel-match 87.74% >= evidence.min 87.74%" (ratchet
   unchanged; no committed ROM trace exercises the timers yet). No stale golden (grep clean).
   See NOTES.md.)
-- [ ] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
-  test (frames tick the delay timer down).
+- [x] [core] A7b timer decay: timer decay in `Machine::tick()` at ~60 Hz. Verify: unit
+  test (frames tick the delay timer down). (Done 2026-12-10: `tick()` in
+  `chip8-core/src/machine.rs` now does `delay_timer`/`sound_timer` =
+  `saturating_sub(1)` (clamp at 0, never wrap — Timendus guide in the loop cache);
+  `frame()` already calls `tick()` once, so one frame = one ~60 Hz decay step. New
+  `chip8-core/tests/a7b.rs` 5 tests written FIRST: red on old code "FAILED. 0 passed;
+  5 failed" (e.g. "decay must clamp at 0 ... left: 2 right: 0" — no decay), green "ok.
+  5 passed; 0 failed"; workspace 22 suites "test result: ok", 0 FAILED; `./verify.sh`
+  exit 0 → "== PASS: format, build, tests, clippy, evidence ratchet" + "OK: pixel-match
+  87.74% >= evidence.min 87.74%" (ratchet unchanged; no committed ROM trace exercises
+  decay yet). No stale golden: machine.rs/wire.rs only assert tick/frame counters, a7a
+  uses run_cycles (no tick) — grep clean. No CHECKS.md bullet (unit tests only). See
+  NOTES.md.)
 - [ ] [core] A8a keypad polling: `EX9E`/`EXA1` polling the machine keypad in `cpu.rs`.
   Verify: unit test driving `set_key`.
 - [ ] [core] A8b wait-for-key: `FX0A` blocking wait-for-key. Verify: unit test driving

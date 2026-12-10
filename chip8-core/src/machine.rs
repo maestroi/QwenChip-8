@@ -3,8 +3,8 @@
 //!
 //! WS2: `Machine::new` loads the ROM at the documented base 0x200 (CHIP-8
 //! convention: 0x000-0x1FF is reserved), the screen starts blank, counters
-//! start at zero. Timer state landed with A7a (delay/sound timers + `beep()`);
-//! decay is A7b, keypad with A8. WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
+//! start at zero. Timer state landed with A7a (delay/sound timers + `beep()`),
+//! decay with A7b (`tick()` counts both down at ~60 Hz), keypad with A8. WS-WIRE2: `frame()` now runs `cpu::run_cycles` with the provisional
 //! `CYCLES_PER_FRAME` budget (placeholder until B2/D6 tune it).
 
 use crate::quirks::Quirks;
@@ -46,10 +46,10 @@ pub struct Machine {
     /// reproducible; games only need variety, not entropy.
     rand_state: u32,
     /// Delay timer (A7a): written by `FX15`, read by `FX07`, decays in
-    /// `tick()` once A7b lands.
+    /// `tick()` (A7b).
     pub(crate) delay_timer: u8,
     /// Sound timer (A7a): written by `FX18`; `beep()` reports "above 0"
-    /// (flag only, no sound — GOAL non-goal).
+    /// (flag only, no sound — GOAL non-goal); decays in `tick()` (A7b).
     pub(crate) sound_timer: u8,
 }
 
@@ -145,7 +145,7 @@ impl Machine {
         self.i
     }
 
-    /// Number of `tick()` calls (timer clock, ~60 Hz once A7b lands).
+    /// Number of `tick()` calls (timer clock, ~60 Hz — one per frame).
     pub fn ticks(&self) -> u64 {
         self.ticks
     }
@@ -175,9 +175,14 @@ impl Machine {
         self.sound_timer > 0
     }
 
-    /// Advance the timer clock by one (~60 Hz once A7b adds decay).
+    /// Advance the timer clock by one (~60 Hz: the CLI drives one frame per
+    /// 1/60 s and `frame()` calls `tick()` once). A7b decay: both timers
+    /// count down by 1 per tick and clamp at 0 (Timendus guide: they run at
+    /// 60 Hz and never wrap).
     pub fn tick(&mut self) {
         self.ticks += 1;
+        self.delay_timer = self.delay_timer.saturating_sub(1);
+        self.sound_timer = self.sound_timer.saturating_sub(1);
     }
 
     /// One frame: tick (~60 Hz clock) plus the provisional cycles-per-frame
