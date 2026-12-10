@@ -34,7 +34,7 @@ It is split into the five increments below, which together are the thinnest path
 module. They subsume the Phase 1 scaffold + headless-CLI + evidence-v0 increments, so those items
 are not repeated in Phase 1; the per-module unit tests still follow there.
 
-- [ ] [wire] Workspace scaffold — today no ROM can run because nothing is built. Create root
+- [x] [wire] Workspace scaffold — today no ROM can run because nothing is built. Create root
   `Cargo.toml` (workspace members `chip8-core` + `chip8-cli`, version 0.1.0),
   `chip8-core/src/lib.rs` (module declarations only) and `chip8-cli/src/main.rs` (placeholder).
   Command that must pass: `cargo build --workspace && ls target/debug/chip8-cli` exits 0, and
