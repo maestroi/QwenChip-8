@@ -653,40 +653,49 @@ records both the diagnosis and the working script. Split into i1/i2:
   test's draws, (b) a VF/logical_vf_reset interaction in the row's sprite draws, (c)
   draw-throttle (d-5b) timing changing what the row captures. Paste both capped dumps +
   the verdict into NOTES.md.
-- [ ] 2.12c-iii-d-5d-i-2 Apply the row-4 fix i-1 identified and close the
-  golden-quirks-result regression — absorbs the auto-queued regression line (deleted here as
-  a misattributed duplicate): its blamed commit 5e66a2b is docs-only (`git show --stat`
-  verified: ACCEPTANCE/CHECKS/DIRECTION/PLAN only), so do NOT read it and do NOT revert the
-  intentional d-2/d-3/d-5c flips — the checked ruling above ("regression [golden-quirks-result]
-  — lead ruling 2026-12-10") records this. If i-1 found an emulator behaviour fix: ONE source
-  edit in chip8-core + one red-first test (d-5c pattern, red->green same session). If i-1
-  found no fix (the ref row unreachable), record that verdict in NOTES.md and re-scope —
-  never re-record early. Re-record `roms/ref/5-quirks-result.ppm` ONLY at 0 sampled-px diff
-  vs quirks.png: `target/debug/chip8-cli --frames 5000 --screenshot roms/ref/5-quirks-result.ppm
-  --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`, then `python3 /tmp/opencode/quirksdiff.py
-  roms/ref/5-quirks-result.ppm` must print 0. One golden file; paste both real outputs into
-  NOTES.md. (verify: `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm
+- [ ] 2.12c-iii-d-5d-i-2a Apply the row-4 fix i-1 identified (split from the too-large
+  i-2 — fix vs golden re-record, one focused change each; i-2 absorbs the auto-queued
+  regression line, deleted here as a misattributed duplicate: its blamed commit 5e66a2b
+  is docs-only (`git show --stat` verified: ACCEPTANCE/CHECKS/DIRECTION/PLAN only), so
+  do NOT read it and do NOT revert the intentional d-2/d-3/d-5c flips — the checked
+  ruling above ("regression [golden-quirks-result] — lead ruling 2026-12-10") records
+  this). If i-1 found an emulator behaviour fix: ONE source edit in chip8-core + one
+  red-first test (d-5c pattern, red->green same session). If i-1 found no fix (the ref
+  row unreachable), record that verdict in NOTES.md and re-scope — never re-record
+  early; i-2b is then unreachable.
+- [ ] 2.12c-iii-d-5d-i-2b Close the golden-quirks-result regression — re-record
+  `roms/ref/5-quirks-result.ppm` ONLY at 0 sampled-px diff vs quirks.png (only after
+  i-2a landed a fix): `target/debug/chip8-cli --frames 5000 --screenshot
+  roms/ref/5-quirks-result.ppm --input roms/inputs/quirks-body.txt roms/5-quirks.ch8`,
+  then `python3 /tmp/opencode/quirksdiff.py roms/ref/5-quirks-result.ppm` must print 0.
+  One golden file; paste both real outputs into NOTES.md. (verify:
+  `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-quirks-result.ppm
   --input roms/inputs/quirks-body.txt roms/5-quirks.ch8 && cmp -s roms/ref/5-quirks-result.ppm
   /tmp/golden-quirks-result.ppm` exits 0 AND `python3 /tmp/opencode/quirksdiff.py
   /tmp/golden-quirks-result.ppm` prints 0)
-- [ ] re-verify: 2.12a (4-flags golden + "byte-match the suite's pass screens" claim) —
-  regression [golden-flags] is misattributed (auto-queued line deleted here): blamed commit
-  eaf1c97 is docs-only (PLAN.md +1 line, `git show --stat` verified); the real cause is the
+- [ ] re-verify: 2.12a-1 measure the 4-flags screen vs the suite's documented pass screen
+  (split from the too-large "re-verify: 2.12a (4-flags golden + 'byte-match the suite's
+  pass screens' claim)" — measure vs act, one focused change each; regression
+  [golden-flags] is misattributed, auto-queued line deleted here: blamed commit eaf1c97
+  is docs-only (PLAN.md +1 line, `git show --stat` verified); the real cause is the
   intentional d-5c flip (shift_vy_into_vx default ON, a7621ba) that changed the 4-flags
-  screen by 16 px (rows y12-13/y23-24, cols 9-15/53-59; NOTES d-5c probe: logical-off still
-  differs => shift_vy_into_vx is the cause). The golden was recorded under the old config,
-  so it is STALE (checker match 99% < 100, measured 2026-12-10) — do NOT revert the flip,
-  do NOT re-record blind (DIRECTION watch). Steps: (1) fetch the suite's documented 4-flags
-  pass screen ONCE into /tmp/opencode/flags.png (Timendus chip8-test-suite per-test
-  screenshot — same source as /tmp/opencode/quirks.png; never commit); (2) fresh run
+  screen by 16 px (rows y12-13/y23-24, cols 9-15/53-59; NOTES d-5c probe: logical-off
+  still differs => shift_vy_into_vx is the cause). The golden was recorded under the old
+  config, so it is STALE (checker match 99% < 100, measured 2026-12-10) — do NOT revert
+  the flip, do NOT re-record blind (DIRECTION watch). Steps, NOTES.md + /tmp/opencode
+  scratch only, ZERO source/golden edits: (1) fetch the suite's documented 4-flags pass
+  screen ONCE into /tmp/opencode/flags.png (Timendus chip8-test-suite per-test screenshot
+  — same source as /tmp/opencode/quirks.png; never commit); (2) fresh run
   `target/debug/chip8-cli --frames 5000 --screenshot /tmp/opencode/flags-now.ppm
   roms/4-flags.ch8` and diff it vs flags.png with the 2.12a method (12x block-centre
   sampling, bright-channel threshold; pattern /tmp/opencode/quirksdiff.py, capped output);
-  (3a) 0 diff -> re-record `roms/ref/4-flags.ppm` from that run; (3b) nonzero diff -> record
-  the differing rows/cols + root-cause hypothesis in NOTES.md and file the fix increment —
-  never re-record. Verify: `target/debug/chip8-cli --frames 5000 --screenshot
-  /tmp/golden-flags.ppm roms/4-flags.ch8 && cmp -s roms/ref/4-flags.ppm
-  /tmp/golden-flags.ppm` exits 0 (after 3a).
+  paste the real diff count into NOTES.md.
+- [ ] re-verify: 2.12a-2 act on 2.12a-1's measured diff — the 4-flags golden decision.
+  (3a) 0 diff -> re-record `roms/ref/4-flags.ppm` from the 2.12a-1 run (one golden file);
+  (3b) nonzero diff -> record the differing rows/cols + root-cause hypothesis in NOTES.md
+  and file the fix increment — never re-record. Verify:
+  `target/debug/chip8-cli --frames 5000 --screenshot /tmp/golden-flags.ppm roms/4-flags.ch8
+  && cmp -s roms/ref/4-flags.ppm /tmp/golden-flags.ppm` exits 0 (only after a 3a re-record).
 - [ ] 2.12c-iii-d-5d-ii Close-out, step ii of 2: run `scripts/check-milestones.sh`, require
   NO M4 FAIL line — both arms green: the 5-quirks-result golden (d-5d-i-2) AND the 4-flags
   golden (the re-verify 2.12a increment above re-recorded it or filed its fix); M7x2/M8 stay
