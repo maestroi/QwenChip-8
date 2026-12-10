@@ -1,0 +1,1 @@
+- [openloop] attempt 1 on "[devops] CI workflow: add `.github/workflows/ci.yml` (checkout → `./verify.sh`:" failed: cargo 1.100.1 (3acc79c0c 2026-11-05) | rustc 1.100.1 (20ddd0171 2026-11-25) | FAIL: no Cargo.toml — the workspace (chip8-core + chip8-cli per GOAL.md) has not been bootstrapped yet
