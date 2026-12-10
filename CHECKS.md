@@ -48,6 +48,21 @@ cannot run (no `scripts/checks/*.sh`, no `tests/keys/*.txt`); loop checks m2–m
 because the check scripts do not exist yet (PLAN.md Phase 2 items). Root cause of the game
 failures: Group A opcodes A6a–A9c are nops in `cpu.rs`.
 
+## Lead run 2026-12-10 (fourth pass) — measured once, each command run once
+
+`sh scripts/evidence.sh` → exit 0, "OK: pixel-match 87.74% >= evidence.min 87.74%"
+(M7 ratchet holds). `1-chip8-logo.ch8` 10 frames → exit 0, P3, 520 lit px — WEAK
+criterion (pixel count, no reference for this ROM). `2-ibm-logo.ch8` vs
+`tests/refs/ibm-logo.png` → ours 230 / ref 349, overlap 230, extra 0, missed 119 —
+text line still missing (A10a). `3-corax+.ch8` 60 frames vs `tests/refs/corax+.png`
+→ ours 563 / ref 711, overlap 558, extra 5, missed 153 — improved from 541/527, still
+partial (D2, after MVP). `br8kout.ch8` 30 frames → 205 lit px (was 13: A6+ opcodes
+were the root cause; gameplay unproven — no `tests/keys/`, no `m5.sh`).
+`danm8ku.ch8` 30 frames → 0 lit px, still blank (C1). flags compare cannot run
+(`tests/refs/flags.png` not committed); m5/m6/m7 scripts do not exist — the loop's
+m2–m7 failures are the missing scripts, not new emulator faults. Passing right now:
+verify-gate, evidence-logo (see "Checks to come" bullets below for commands).
+
 ## Checks to come (command, milestone, strength judgement)
 
 - **verify-gate** (M1, half met): `./verify.sh` — fmt + build + test + clippy (+ evidence

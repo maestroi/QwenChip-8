@@ -15,24 +15,27 @@ Rules for every increment below:
   flag only), no quirks-ROM chase, no SUPER-CHIP, no GUI, no debugger UI.
 - `evidence.min` is a ratchet: raise it, never lower it.
 
-## Top priority — Group A opcodes A6a→A9c: the games' root cause (lead run 2026-12-10, third pass)
+## Top priority — Group A opcodes A9a→A10a: the remaining root cause (lead run 2026-12-10, fourth pass)
 
 Wiring is DONE — do NOT re-wire: WS-WIRE2 (`Machine::frame()` → `cpu::run_cycles`,
-`chip8-core/src/machine.rs`) is finished and archived (PLAN-archive.md). Ground truth
-measured once today (outputs in CHECKS.md): `sh scripts/evidence.sh` exits 0 ("OK:
-pixel-match 87.74% >= evidence.min 87.74%"). `1-chip8-logo.ch8` RENDERS (exit 0, P3,
-520 lit px at 10 frames — M2's frame criterion met, weakly: pixel count only).
-`2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png`: ours 230 lit / ref 349, overlap 230,
-extra 0 — the logo glyphs render, the text line is MISSING (119 ref px, rows 9–21;
-needs FX29/A9a + whatever A1–A9 missed → A10a). `3-corax+.ch8` vs
-`tests/refs/corax+.png` at 60 frames: ours 541 / ref 711, overlap 527 — partial
-(D2 territory, after MVP). Games: `br8kout.ch8` 30 frames = 13 lit px (title not
-drawn), `danm8ku.ch8` = 0 lit px (blank; C1 diagnoses). flags compare cannot run
-(`tests/refs/flags.png` not committed); m5/m6 cannot run (no `scripts/checks/*.sh`,
-no `tests/keys/*.txt`); loop checks m2–m7 fail only because the check scripts do not
-exist yet (Phase 2 items). Root cause of the game failures: Group A opcodes A6a–A9c
-are nops in `cpu.rs`. Order of attack: A6a→A9c, then A10a; TUI (WS6a/b), scripted
-input (WS7), check scripts and conformance queue behind the first rendered GAME frame.
+`chip8-core/src/machine.rs`) is finished and archived (PLAN-archive.md). A6a–A8b are
+[x]; A9a/A9b/A9c remain nops in `cpu.rs`. Ground truth measured once today, each
+command run once (outputs in CHECKS.md): `sh scripts/evidence.sh` exits 0 ("OK:
+pixel-match 87.74% >= evidence.min 87.74%" — the M7 ratchet holds). `1-chip8-logo.ch8`
+renders (exit 0, P3, 520 lit px at 10 frames — M2 criterion met, WEAK: pixel count
+only, no reference for this ROM). `2-ibm-logo.ch8` vs `tests/refs/ibm-logo.png`:
+ours 230 lit / ref 349, overlap 230, extra 0, MISSED 119 — unchanged: the text line
+is still missing (needs FX29/A9a + whatever A1–A9 missed → A10a). `3-corax+.ch8` vs
+`tests/refs/corax+.png` at 60 frames: ours 563 / ref 711, overlap 558, extra 5,
+missed 153 — improved from 541/527 as A6+ landed, still partial (D2 territory, after
+MVP). Games: `br8kout.ch8` 30 frames = 205 lit px (was 13 at the third pass — the
+A6+ opcodes were the root cause; title/gameplay still unproven: no `tests/keys/`,
+no `m5.sh`), `danm8ku.ch8` = 0 lit px (still fully blank; C1 diagnoses). flags
+compare cannot run (`tests/refs/flags.png` not committed); m5/m6/m7 check scripts do
+not exist (Phase 2 items) — the loop's m2–m7 failures are these missing scripts, not
+new emulator faults. Order of attack: A9a→A9b→A9c→A10a; TUI (WS6a/b), scripted
+input (WS7), check scripts and conformance queue behind the first fully rendered GAME
+frame (proven by an alive-check, not a pixel count).
 
 
 ## Phase 0 — Devops near the start (so every later increment is measured)
