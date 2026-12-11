@@ -218,3 +218,12 @@
   removed, run it there and see it RED (the negative-control red attempt 1
   never produced), restore, then run it green on the repo. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP) — CLOSED 2026-12-11 (M6 [ux]
+
+- [x] fix: TUI paddle key '9' visibly moves the paddle the other way — extend
+  tests/test_tui_paddle_keys.py with a '9'-burst assertion (row-30 span moves
+  off the '7'-shifted position; headless ground truth: hold 9 -> paddle
+  x2-7), seen RED on the previous increment's code ('9' still unmapped), then
+  map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
+  `python3 tests/test_tui_paddle_keys.py` exits 0)
