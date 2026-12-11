@@ -131,6 +131,25 @@ post-MVP polish, not an MVP blocker
   the red and the fix land in this one increment so verify.sh passes
   afterwards. (check: `cargo build -p chip8-cli && python3
   tests/test_paddle_docs.py` exits 0)
+- [ ] prerequisite: rebuild the stale working-tree binary so it tells the
+  truth about --help — target/debug/chip8-cli is stale (measured
+  2026-12-11: binary mtime 06:44:01 predates the chip8-cli/src/main.rs
+  revert at 06:45:16, and the binary's --help still prints "paddle moves
+  with keys" while the USAGE constant in chip8-cli/src/main.rs says only
+  "interactive half-block TUI (Esc exits)"); that stale binary is the
+  recorded trap that made every prior attempt's --help test pass on
+  pre-change code, so force a real relink from the current source (`touch
+  chip8-cli/src/main.rs && cargo build -p chip8-cli`, or rm -f
+  target/debug/chip8-cli first — cargo must not skip the relink) and paste
+  the resulting `./target/debug/chip8-cli --help` in NOTES.md: its --tui
+  line must say "interactive half-block TUI (Esc exits)" and "paddle" must
+  appear nowhere in the output. target/ is gitignored, so this repairs the
+  working-tree artifact the probe reads without changing any tracked file;
+  user-visible: the binary now matches the source, so the --help assertion
+  below can be honestly red-first. (check: `cargo build -p chip8-cli &&
+  ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q 'Esc exits'
+  && ! ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q paddle`
+  exits 0)
 - [ ] fix: the --help paddle assertion exists, red-first, and is wired into
   tests/test_paddle_docs.py (prerequisite for the durability item below —
   the `- [!]` part 1a item above never landed, so the durability item has no
