@@ -1,7 +1,0 @@
-fix: --screenshot writes a real Netpbm P6 (T2) — commit b435530.
-$ ./target/debug/chip8-cli --headless --frames 60 --screenshot /tmp/opencode/x.ppm roms/br8kout.ch8 && identify /tmp/opencode/x.ppm
-/tmp/opencode/x.ppm PPM 64x32 64x32+0+0 8-bit sRGB 6157B 0.000u 0:00.000   (rc=0)
-$ ./check.sh m6
-m6 ok: headless contract holds (valid run, bogus path, empty ROM)          (rc=0)
-Old-format control fails the new reader assertion: identify -> "unable to read image data" rc=1.
-./verify.sh -> "== PASS: fmt, build, tests, clippy" rc=0; m2-m7 all ok.
