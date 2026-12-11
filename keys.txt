@@ -1,0 +1,7 @@
+# M5 paddle script for roms/br8kout.ch8 — hex paddle keys 7 and 9
+# (only 7/9 move the paddle; a/d are byte-identical to no input, ux probe
+# 2026-12-11). Press AND release per event, all inside the 60-frame m5.sh run.
+10 7 press
+30 7 release
+40 9 press
+55 9 release
