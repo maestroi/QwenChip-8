@@ -111,18 +111,30 @@ evidence pasted) comes last, in M8.
   x2-7), seen RED on the previous increment's code ('9' still unmapped), then
   map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
-- [ ] fix: TUI held-key handling is jerky and contradicts headless — each
-  stdin byte schedules its own release 8 frames later and a re-press never
-  cancels the pending release, so a held/repeated key toggles off every 8
-  frames (measured: single 'r' tap = two 4px steps then nothing; 'r' at 30Hz
-  = 4 jerky steps in 1.5s with stalls; TUI key-7 moves the paddle LEFT while
-  headless key-7 held moves it RIGHT x58-63). One focused change: in
-  chip8-cli/src/tui.rs track per-key held state so re-pressing a key
-  cancels/reschedules its pending release (a key stays down until its own
-  release fires), then confirm the TUI paddle direction for key 7 matches
-  the headless keys.txt direction. (check: `python3 tests/test_tui_hold_key.py`
-  exits 0 — pty test sending key repeats at ~30Hz asserts the paddle moves
-  monotonically >=8px within 1s in the same direction as `--input` key-7 held)
+- [ ] fix: TUI held-key release scheduling is deterministic — diagnosis is
+  already recorded (NOTES 2026-12-11 [ux]): each stdin byte in chip8-cli/src/tui.rs
+  schedules its own release 8 frames later and a re-press never cancels the
+  pending release, so a held/repeated key toggles off every 8 frames. Extract
+  the pending-release bookkeeping into a pub/testable unit in chip8-cli/src/tui.rs
+  (no behaviour change, like the key_from_byte pub step), then write
+  chip8-cli/tests/tui_hold_key.rs FIRST and see it RED on the current code with a
+  real wrong value (press a key, re-press 4 frames later, assert the key is still
+  down at frame 8 — old scheduling releases it), then fix so a re-press
+  cancels/reschedules that key's pending release. (check:
+  `cargo test -p chip8-cli --test tui_hold_key && ./verify.sh` both exit 0)
+- [ ] fix: TUI held key '7' visibly moves the paddle the right way, smoothly —
+  write tests/test_tui_hold_key.py (pty harness like tests/test_tui_paddle_keys.py:
+  TERM=xterm 80x24, absolute-deadline drains, half-block frames decoded to the
+  64x32 grid): (a) stability control — no-key row-30 span unchanged; (b) ~30Hz key
+  repeats of '7' for 1s move row 30 >=8px in the same direction as headless key-7
+  held (`--input` ground truth: x30-35 -> x58-63, RIGHT) with no stalls (every
+  successive 250ms window moves the same way — the old code's jerky LEFT steps
+  with stalls fail this). Land it with the proven negative control (PLAN's
+  durability-item pattern): /tmp clone with the release-scheduling fix reverted ->
+  the test RED on a real wrong value, restore, then green on the repo; if after the
+  scheduling fix the e2e direction still disagrees with headless, fix
+  chip8-cli/src/tui.rs until it does. (check:
+  `python3 tests/test_tui_hold_key.py && ./verify.sh` both exit 0)
 - [ ] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
   never been observed — the 2026-12-11 [ux] M6 report measured rows 0-1
   lit=0 for the whole TUI session and ruled "score rises CANNOT TELL"
