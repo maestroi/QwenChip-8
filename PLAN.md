@@ -123,6 +123,41 @@ evidence pasted) comes last, in M8.
   2026-12-11 run 11. Content strength comes from QA reviewing the pasted
   output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
   grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
+- [ ] fix: TUI ignores the documented paddle keys — typing '7' or '9' does
+  nothing in `chip8-cli --tui` (2026-12-11 ux probe: '7'x15 and '9'x15 bursts
+  leave the paddle at row 30 x30-35 unchanged, evidence
+  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt; tui.rs
+  key_from_byte has no '7'/'9' arms and no stdin byte maps to key 0x9, while
+  headless --input holding keys 7/9 moves the paddle x58-63/x2-7 — a player
+  following roms/LICENSES.md cannot move the paddle at all). One focused
+  change: in chip8-cli/src/tui.rs key_from_byte, map the typed characters '7'
+  and '9' to CHIP-8 keys 0x7/0x9 (keep the existing matrix aliases) and fix
+  the module doc comment + USAGE to name the keys the TUI actually accepts.
+  (check: `python3 tests/test_tui_paddle_keys.py` exits 0 — the test drives
+  the built `--tui` under a python3 pty, sends '7' then '9' bursts, decodes
+  the half-block frames and asserts the row-30 paddle span moves and comes
+  back; seen failing on the pre-fix tui.rs first)
+- [ ] fix: TUI held-key handling is jerky and contradicts headless — each
+  stdin byte schedules its own release 8 frames later and a re-press never
+  cancels the pending release, so a held/repeated key toggles off every 8
+  frames (measured: single 'r' tap = two 4px steps then nothing; 'r' at 30Hz
+  = 4 jerky steps in 1.5s with stalls; TUI key-7 moves the paddle LEFT while
+  headless key-7 held moves it RIGHT x58-63). One focused change: in
+  chip8-cli/src/tui.rs track per-key held state so re-pressing a key
+  cancels/reschedules its pending release (a key stays down until its own
+  release fires), then confirm the TUI paddle direction for key 7 matches
+  the headless keys.txt direction. (check: `python3 tests/test_tui_hold_key.py`
+  exits 0 — pty test sending key repeats at ~30Hz asserts the paddle moves
+  monotonically >=8px within 1s in the same direction as `--input` key-7 held)
+- [ ] [ux] re-check: after both key fixes land, re-run the M6 TUI play
+  session over SSH (pty, harness like
+  .git/openloop-evidence/ux-m6-tui/ux-m6-harness.py): documented '7'/'9' move
+  the paddle (direction matching the headless ground truth), a held key moves
+  it smoothly, ball/bricks still animate, Esc restores the terminal; append
+  the real output to NOTES.md as a bullet starting "- [ux] M6 TUI re-check".
+  (check: `python3 tests/test_tui_paddle_keys.py && python3
+  tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
+  NOTES.md`)
 - [ ] fix: M6 closed but the ux report found a real defect (rendering, keys,
   terminal restore, game behaviour) — fix that one defect and re-run the
   report. Only after M6 closes.
