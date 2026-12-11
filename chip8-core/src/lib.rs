@@ -285,10 +285,15 @@ impl Chip8 {
                 self.v[x] = diff;
                 self.v[15] = u8::from(!borrow);
             }
-            // Quirks off: shift VX only; VF = the bit shifted out of VX.
+            // Quirks off: shift VX only. The bit shifted out is read BEFORE
+            // the shift and VF is written AFTER it: when X aliases VF (8FF6/
+            // 8FFE) the flag write lands on VX last, which is what the
+            // reference emulator does (the flags test's own checks — see
+            // tests/shift_alias.rs and .git/openloop-ref/flags.png).
             0x6 => {
-                self.v[15] = self.v[x] & 1;
+                let lsb = self.v[x] & 1;
                 self.v[x] >>= 1;
+                self.v[15] = lsb;
             }
             0x7 => {
                 let (diff, borrow) = self.v[y].overflowing_sub(self.v[x]);
@@ -296,8 +301,9 @@ impl Chip8 {
                 self.v[15] = u8::from(!borrow);
             }
             0xE => {
-                self.v[15] = self.v[x] >> 7;
+                let msb = self.v[x] >> 7;
                 self.v[x] <<= 1;
+                self.v[15] = msb;
             }
             _ => return Err(RomError::Invalid),
         }
