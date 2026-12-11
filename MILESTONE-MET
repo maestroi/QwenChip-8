@@ -1,6 +1,9 @@
-M2 — Logo test ROMs render, pixel-exact vs the upstream references.
-Command: `sh scripts/checks/m2.sh` -> exit 0, real output:
-  m2: 1-chip8-logo frame matches scripts/checks/refs/chip-8-logo.png (0 mismatch px <= 0)
-  m2: 2-ibm-logo frame matches scripts/checks/refs/ibm-logo.png (0 mismatch px <= 0)
-  m2: PASS
-Refs downloaded 2026-12-11 from REFERENCES.md URLs into scripts/checks/refs/ (never a golden from our own output).
+M3 — Opcode tests pass (3-corax+ / 4-flags documented pass screens, 6-keypad key light, 7-beep flag).
+Command: `sh scripts/checks/m3.sh` -> exit 0, real output:
+  m3: 3-corax+ pass screen matches scripts/checks/refs/corax+.png (2 px <= 2)
+  m3: 4-flags pass screen matches scripts/checks/refs/flags.png (0 px <= 0)
+  m3: 6-keypad lights key 4 at its documented cursor block (16,9)-(22,14)
+  m3: 7-beep exposes the beep flag
+  m3: quirks defaults documented
+  m3: PASS
+Corax+ keeps a measured 2-px ceiling ((47,23)/(49,24), stable across all 64 quirk combinations and 60..5000 frames); no failure marks on screen. `./verify.sh` -> "== PASS: format, build, tests, clippy, evidence ratchet".

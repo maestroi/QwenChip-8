@@ -29,6 +29,28 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   Evidence:
   .git/openloop-evidence/m2-chip-8-logo.ppm + m2-ibm-logo.ppm)
 
+- **m3-opcode-tests** (M3): `sh scripts/checks/m3.sh` (2026-12-11; four legs,
+  exit 0 = pass: (1) `roms/3-corax+.ch8` + `roms/4-flags.ch8` at 300 headless
+  frames pixel-match the upstream suite's own reference PNGs in
+  `scripts/checks/refs/{corax+,flags}.png` (luminance-binarised, NEAREST 12x
+  downscale, as m2) — flags 0 mismatch px (ratchet 0), corax+ 2 px against a
+  measured ceiling of 2 (stable at (47,23)/(49,24) across all 64 quirk
+  combinations and 60..5000 frames, so the pass screen has no failure marks;
+  not a golden of our own output); (2) 6-keypad: scripted `10 1 press` /
+  `50 1 release` selects the Ex9E test and `100 4 press` must toggle exactly
+  the 42 px of key 4's documented cursor block (16,9)-(22,14, from the ROM's
+  own `16 9 # 4` + 6-row 0b11111110 cursor data) and light strictly more
+  pixels there than before the press; (3) 7-beep: the headless run must report
+  `beep: sound timer set in N of M frames` with N > 0 (chip8-cli reports
+  Cpu::beep(); a silent ROM reports nothing, so the leg is discriminative);
+  (4) quirks defaults documented in chip8-core/src/quirks.rs. Can fail: seen
+  exit 1 "3-corax+ mismatch 2 px" with M3_MAXDIFF=0, exit 1 "mismatch" with a
+  solid-white flags.png swapped in, exit 1 "changed pixels outside the
+  documented cursor block: (24,23).." with an inert key-0 script, and exit 1
+  "mismatch 2048 px" on the pre-fix RGB-exact comparison
+  (tests/test_m3_refs.py: 3 tests, red on the pre-fix script). Evidence:
+  .git/openloop-evidence/m3.txt + m3-corax+.ppm/m3-flags.ppm/m3-keypad-*.ppm)
+
 **Failing / inconclusive ground truth (2026-12-11, run once each):**
 
 - `./target/debug/chip8-cli --frames 60 --screenshot f.ppm roms/danm8ku.ch8`
@@ -37,9 +59,10 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   danm8ku-title bullet above (919 non-zero bytes at 60 frames now).
 - `roms/7-beep.ch8` frame blank at 60 frames — INCONCLUSIVE, not a verdict:
   the suite README says the speaker icon flashes in SOS morse pattern, so a
-  gap frame is expected sometimes; the M3 reference picture decides. But the
-  CLI prints nothing about the beep flag (grep: no 'beep' in chip8-cli/src),
-  so M3's "observable in headless output" is not yet implemented.
+  gap frame is expected sometimes; the M3 reference picture decides.
+  RESOLVED 2026-12-11 for the CLI leg: run_headless now reports
+  `beep: sound timer set in 30 of 60 frames (peak 10)` for 7-beep and nothing
+  for a silent ROM (chip8-cli/tests/beep_report.rs); m3.sh grades it.
 - All 8 non-quirks ROMs run headless exit 0 with a 6157-byte PPM; nonzero
   bytes: logo 1573, ibm 703, corax+ 1702, flags 838, keypad 985, beep 13,
   br8kout 916, danm8ku 919 (after the quirk fix; was 13). Br8kout is alive
@@ -48,11 +71,12 @@ load/store-increment settings.
 - Reference compares run but fail on missing fixtures (harness exists; each
   run once 2026-12-11): `sh scripts/checks/m2.sh` → RESOLVED 2026-12-11
   (refs stored under `scripts/checks/refs/`, both logos pixel-exact, see
-  m2-logo bullet); `m3.sh` exit 1 — the corax+/flags references are not
-  stored yet (download from REFERENCES.md); `m5.sh` exits 1 — `keys.txt` missing;
+  m2-logo bullet); `m3.sh` → RESOLVED 2026-12-11 (corax+/flags refs stored,
+  see m3-opcode-tests bullet); `m5.sh` exits 1 — `keys.txt` missing;
   `m8.sh` exits 1 — version lines missing (`grep -c '^version'` = 0 root /
   1 core / 1 cli, the check needs 3). Passing today: `m1.sh`, `m2.sh`,
-  evidence.sh, `m7.sh`; tui_pty and danm8ku_title run inside `./verify.sh`.
+  `m3.sh`, evidence.sh, `m7.sh`; tui_pty and danm8ku_title run inside
+  `./verify.sh`.
 
 Weak-check note: the skeleton/evidence checks prove "not blank + exact size",
 which proves little about correctness — pixel-match ratchets against the
