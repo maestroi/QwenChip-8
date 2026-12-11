@@ -116,8 +116,13 @@ evidence pasted) comes last, in M8.
 - [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
   roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
   keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
-  terminal is restored. Findings written. (check: `test -s
-  reports/ux-after-m6.md`)
+  terminal is restored. Findings appended to NOTES.md as a bullet starting
+  "- [ux] M6 TUI-over-SSH report" quoting the real observed output. (The old
+  `test -s reports/ux-after-m6.md` check was unreachable — the [ux] role may
+  only write NOTES.md/PLAN.md, proven by the failed M1–M4 ux attempt; ruled
+  2026-12-11 run 11. Content strength comes from QA reviewing the pasted
+  output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
+  grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
 - [ ] fix: M6 closed but the ux report found a real defect (rendering, keys,
   terminal restore, game behaviour) — fix that one defect and re-run the
   report. Only after M6 closes.
@@ -134,7 +139,10 @@ evidence pasted) comes last, in M8.
   CHECKS.md danm8ku-title.) (check: `sh scripts/checks/m7.sh`)
 - [ ] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
   press starts play, craft sits low and shoots upward while bullets descend.
-  Findings written. (check: `test -s reports/ux-after-m7.md`)
+  Findings appended to NOTES.md as a bullet starting "- [ux] M7 TUI report"
+  (same NOTES.md ruling as the M6 [ux] item; QA reviews the content).
+  (check: `grep -q '^- \[ux\] M7 TUI report' NOTES.md &&
+  grep -A25 '^- \[ux\] M7 TUI report' NOTES.md | grep -q 'Esc'`)
 - [ ] fix: M7 closed but the ux report found a real defect in Danm8ku play or
   rendering — fix that one defect and re-run the report. Only after M7 closes.
 
@@ -165,7 +173,9 @@ evidence pasted) comes last, in M8.
   9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
   results to NOTES.md. Moved from Phase 2 (run 9): the A/D docs are fixed and
   QA-verified (paddle-docs check), so this is clone polish and must not queue
-  ahead of M5/M6. (check: `cd /tmp/opencode/ux-clone && ! grep -rn 'A and
+  ahead of M5/M6. (check: `[ -d /tmp/opencode/ux-clone ] || git clone -q .
+  /tmp/opencode/ux-clone; cd /tmp/opencode/ux-clone && cargo build --workspace
+  && ! grep -rn 'A and
   D' roms/LICENSES.md ACCEPTANCE.md && for k in 7 9; do printf '5 %s press\n'
   "$k" > /tmp/opencode/ux-r$k.txt; ./target/debug/chip8-cli --frames 90
   --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
@@ -176,7 +186,9 @@ evidence pasted) comes last, in M8.
   open each PPM by eye (convert to PNG), confirm the logo/title screens render
   correctly and are not blank/garbage; append findings to NOTES.md. Moved from
   Phase 2 (run 7): independent of M5/M6, must not queue ahead of MVP work.
-  (check: `cd /tmp/opencode/ux-clone && for r in roms/*.ch8; do n=$(basename
+  (check: `[ -d /tmp/opencode/ux-clone ] || git clone -q . /tmp/opencode/ux-clone;
+  cd /tmp/opencode/ux-clone && cargo build --workspace && for r in roms/*.ch8; do
+  n=$(basename
   "$r" .ch8); ./target/debug/chip8-cli --frames 60 --screenshot
   "/tmp/opencode/ux-$n.ppm" "$r" && test -s "/tmp/opencode/ux-$n.ppm" || exit
   1; done` exits 0)
@@ -186,10 +198,13 @@ evidence pasted) comes last, in M8.
   terminal's ECHO/ICANON are restored; append findings to NOTES.md. Moved from
   Phase 2 (run 7): the pty leg already passes today (CHECKS.md tui-pty) and
   the M6 [ux] item covers the real-frontend proof; this is clone-polish only.
-  (check: `cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
+  (check: `[ -d /tmp/opencode/ux-clone ] || git clone -q . /tmp/opencode/ux-clone;
+  cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
   tui_pty` exits 0 with 1 passed)
 - [ ] [ux] Final regression: tester runs the whole product fresh (clone,
   build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
-  ux reports' issues are resolved. Moved to the end of Phase 5 (run 9): it
-  grades the finished product, so it must run after all other work.
-  (check: `test -s reports/ux-final.md`)
+  ux findings' issues are resolved, recording them in NOTES.md as a bullet
+  starting "- [ux] Final regression report" (same NOTES.md ruling as the other
+  [ux] items). Moved to the end of Phase 5 (run 9): it grades the finished
+  product, so it must run after all other work. (check: `grep -q '^- \[ux\]
+  Final regression report' NOTES.md`)

@@ -87,9 +87,10 @@ load/store-increment settings.
   frames 30/60/90 all differ — "Br8kout is alive headless / m6: PASS",
   exit 0);
   `m8.sh` exits 1 — version lines missing (`grep -c '^version'` = 0 root /
-  1 core / 1 cli, the check needs 3). Passing today (run 10, each run once):
-  `m1.sh`, `m2.sh`, `m3.sh`, `m4.sh`, `m5.sh`, `m6.sh`, `m7.sh`, evidence.sh,
-  `./verify.sh`; tui_pty and danm8ku_title run inside `./verify.sh`.
+  1 core / 1 cli, the check needs 3). Passing today (run 11, each run once —
+  same result as run 10): `m1.sh`, `m2.sh`, `m3.sh`, `m4.sh`, `m5.sh`,
+  `m6.sh`, `m7.sh`, evidence.sh, `./verify.sh`; tui_pty and danm8ku_title run
+  inside `./verify.sh`.
 
 Weak-check note: the skeleton/evidence checks prove "not blank + exact size",
 which proves little about correctness — pixel-match ratchets against the
@@ -97,9 +98,11 @@ upstream references named in REFERENCES.md replace them (M2/M3; never a
 golden recorded from our own output while the screen is wrong). RESOLVED 2026-12-11 (M4): `evidence.min` raised 1 -> 1500 against the logo
 frame's measured 1573 non-zero bytes (tests/test_evidence_ratchet.py).
 Still weak
-right now (2026-12-11, run 10):
+right now (2026-12-11, run 11):
 `m7.sh` proves input changes the frame, not that play starts (craft moves /
-fires) — the M7 item says so explicitly. Also weak: the [ux] report items are
-covered only by file-existence checks (`test -s reports/*.md`) — the report's
-content is unverified until a QA pass reads it. (Resolved this run: `m6.sh`
-now proves M6's alive leg itself — f30/f60/f90 all differ, exit 0.)
+fires) — the M7 item says so explicitly. Also weak: the [ux] items are covered
+only by marker-grep checks on NOTES.md (`grep '^- \[ux\] ... report'`) — the
+marker proves a report exists, not that its content is real; QA reviewing the
+pasted observed output is the true strengthener. (Run 11 rewrote the old
+`test -s reports/*.md` checks: the [ux] role may only write NOTES.md/PLAN.md,
+so those files were unreachable.)

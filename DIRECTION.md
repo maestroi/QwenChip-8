@@ -1,23 +1,26 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M6 — the MVP's headless leg. keys.txt landed with M5, so
-`sh scripts/checks/m6.sh` exits 0 today (frames 30/60/90 all differ, "Br8kout
-is alive headless"). Re-run it once, paste the real output into NOTES.md, and
-close the M6 item via the normal green/QA flow; then the [ux] TUI-over-SSH leg
-(check: `test -s reports/ux-after-m6.md`).
+**Focus:** the MVP's last leg — the first unchecked PLAN item, "[ux] Tester
+plays Br8kout in the real TUI over SSH". The tester runs `chip8-cli --tui
+roms/br8kout.ch8` (pty/SSH-style run is fine), plays with hex keys 7/9, breaks
+a brick, sees the score, presses Esc, and appends the real observed output to
+NOTES.md as a bullet starting "- [ux] M6 TUI-over-SSH report". Proof command:
+`grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md && grep -A25
+'^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`. Then M7.
 
-**Parked:** M8 (m8.sh exits 1 solely on the missing root version line — the
-equivalent unchecked M8 item already names it; it stays after the MVP); M7
-playability sharpening beyond its input leg; CI; all [ux] clone-polish items
-(re-check, all-ROMs, tui-pty, final regression); 5-quirks (non-goal);
-conditional `fix:` items stay shut until their milestone's check is actually
-failing or weak.
+**Parked:** M8 + all of Phase 5 (m8 exits 1 solely on the missing root version
+line — the equivalent unchecked M8 item names it; stays after the MVP);
+5-quirks (non-goal); conditional `fix:` items stay shut until their
+milestone's check is actually failing or weak; M7 playability sharpening is the
+M7 item's own scope, not separate work.
 
-**Watch:** Many increments green while m8 fails on a one-line version fix —
-benign: the equivalent unchecked item exists, do not queue it ahead of MVP
-work. Do not read m7's PASS as playability proof — it proves input reaches the
-core, not that play starts. This run removed a stale conditional fix item
-whose condition (isolate the paddle region) was already met by m5.sh.
+**Watch:** Run 11 ground truth: evidence.sh, verify.sh and m1–m7 all exit 0;
+m8 exits 1 on the known one-line version fix — no new increment (equivalent
+unchecked item exists). Contradiction caught and ruled: the [ux] items' old
+`test -s reports/*.md` checks were unreachable (the [ux] role may only write
+NOTES.md/PLAN.md — proven by the failed M1–M4 ux attempt); all three rewritten
+to NOTES.md marker greps. Do not read m7's PASS as playability proof — it
+proves input reaches the core, not that play starts.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -57,4 +60,13 @@ whose condition (isolate the paddle region) was already met by m5.sh.
   M8 stays after the MVP per the first ruling. Dropped the run-9 bullet (its
   m5/m6-fail status and doc-fix decisions are stale) and the M5 keys.txt
   ruling (keys.txt exists and QA-verified). Next work: M6 close, then the [ux]
-  M6 leg, then M7.
+  M6 leg, then M7. (Run 11: M6 close has since happened via the green/QA flow.)
+- (2026-12-11, run 11) The [ux] role cannot create `reports/` (may only write
+  NOTES.md/PLAN.md — proven by the failed M1–M4 ux attempt), so the three
+  `test -s reports/*.md` checks were unreachable: the M6/M7/Final-regression
+  [ux] items now grep NOTES.md marker bullets instead (marker existence is a
+  weak check — QA reviewing the pasted output is the strengthener, noted in
+  CHECKS.md). The Phase-5 clone-based checks now bootstrap the clone + build
+  when /tmp/opencode/ux-clone is missing. Run 11 ground truth unchanged from
+  run 10 (m1–m7/evidence/verify exit 0, m8 exit 1 on the version lines, no new
+  increment). Next work: the M6 [ux] leg, then M7.
