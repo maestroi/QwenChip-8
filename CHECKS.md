@@ -114,6 +114,22 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   and the first self-test draft failed its own case (`transient
   ball-adjacent misread is filtered out: got None, want (30, 35)` — one feed
   short of the streak).
+- **ball-loss-banner** (fix: Losing the ball gives no feedback):
+  `python3 checks/ball_loss.py` — python3-pty drives the real binary: at
+  br8kout's deterministic ball drop (the screen clears to 0 lit px at ROM
+  frame 340, measured headless; ~6 s of play) a visible `BALL LOST` banner
+  must appear, and afterwards the bricks must redraw (the game restarts) and
+  the view must keep drawing. Exit 0 = all of it (real output: `ball-loss ok:
+  BALL LOST shown at the ball drop (screen clear), bricks redraw — game
+  restarts, view keeps drawing`; 2 stable runs). Seen failing on the pre-fix
+  binary (built at db454ca, `CHIP8_TUI_BIN=` pointing at it): `FAIL: no
+  'BALL LOST' banner within 30 s of play — the ball drop clears the screen
+  with no feedback (the ROM restarts silently)`, exit 1. The detection rule
+  itself is pinned by `cargo test -p chip8-cli --test ball_loss` against
+  values measured on the real ROM (losses at frames 340/864/1386; brick
+  erosion 288->162, serve hint, intro rise and ball-in-flight are not
+  losses). Evidence: `.git/openloop-evidence/ball-loss.txt` (incl. the tmux
+  100x40 play: banner at row 20 ~6 s in, 8 brick rows redrawn after).
 - **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
   and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
   ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit

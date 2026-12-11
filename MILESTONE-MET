@@ -1,6 +1,6 @@
-fix: TUI holds keys forever — item check (automated pty proxy; the item names a tmux play):
-$ python3 checks/tui_tap.py
-tap ok: br8kout 'd' tap nudges then stops within ~0.5 s; 6-keypad keeps animating after a tap   (rc=0, 4 consecutive runs)
-Still red on deliberately wrong input — the pre-fix binary (5186d42 build via CHIP8_TUI_BIN): `FAIL: br8kout tap: the paddle kept sliding with no further input: (30, 35) -> (14, 19) -> (42, 47) (keys held forever)` rc=1
-./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0); ./check.sh m2/m3/m7 -> all ok
-This increment hardened the item's ground-truth check (detection was single-sample and flaky-red on the FIXED binary: the ball-adjacent 7-block frame misread the paddle as (34,39)->(33,38)); the product behaviour itself was already correct and committed in e79e76d.
+fix: Losing the ball gives no feedback — item check (tmux play; automated pty proxy added):
+$ cd checks && python3 ball_loss.py
+ball-loss ok: BALL LOST shown at the ball drop (screen clear), bricks redraw — game restarts, view keeps drawing   (rc=0, 2 stable runs)
+Real tmux 100x40: banner seen after ~6 s (ROM frame 340 ≈ 5.7 s), "BALL LOST" centred at row 20; +3 s the 8 brick rows are redrawn (restart); Esc -> list, q -> clean exit.
+Still red on deliberately wrong input — pre-fix binary (db454ca build via CHIP8_TUI_BIN): `FAIL: no 'BALL LOST' banner within 30 s of play — the ball drop clears the screen with no feedback (the ROM restarts silently)` rc=1
+./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0); new test `cargo test -p chip8-cli --test ball_loss` -> 2 passed (red-first: API absent on old code); detection pinned to values measured on the real ROM. Evidence: .git/openloop-evidence/ball-loss.txt
