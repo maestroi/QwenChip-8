@@ -126,7 +126,10 @@ evidence pasted) comes last, in M8.
   region. Only after M5 closes.
 - [ ] M6 Br8kout alive headless (proxy for the human check): successive
   headless frames differ over time — the ball moves, the game is alive — on top
-  of M5's paddle proof. (check: `sh scripts/checks/m6.sh`)
+  of M5's paddle proof. (2026-12-11: m6.sh currently delegates to m5.sh — QA
+  confirmed — so it does not yet prove the alive leg; M6 closes only when
+  m6.sh itself compares successive headless frames over time, sharpening it if
+  needed.) (check: `sh scripts/checks/m6.sh`)
 - [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
   roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with A/D,
   ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the

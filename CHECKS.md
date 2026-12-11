@@ -9,6 +9,7 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
 - **verify-gate** (M1): `./verify.sh` (2026-12-11; exits 0, prints "== PASS: format, build, tests, clippy, evidence ratchet" — fmt, workspace build incl. tests, clippy -D warnings, and the evidence ratchet all pass)
 - **m1-help** (M1): `./target/debug/chip8-cli --help | grep -Fxq 'usage: chip8-cli [--frames N] [--screenshot out.ppm] [--input keys.txt] ROM'` (2026-12-11; exact documented usage line, exit 0 = pass; can fail: seen exit 1 against a stub printing a wrong usage line — /tmp/opencode/wrong-cli)
 - **evidence-ratchet** (M4, skeleton stage): `sh scripts/evidence.sh` (2026-12-11; "evidence: ok (6157 bytes, 1573 non-zero)", exit 0 — runs the CLI headless on 1-chip8-logo, rejects a wrong-size or solid-blank frame; still the minimal floor, M4 makes it the full ratchet)
+- **m4-evidence-gate** (M4, skeleton stage): `sh scripts/checks/m4.sh` (2026-12-11; exit 0 — verify.sh prints the evidence-ratchet PASS line and the raise-only spot check works: evidence.min +1000000 makes evidence.sh fail and is restored; proves the gate mechanism, not a meaningful floor — evidence.min is still 1 until M4 raises it)
 - **m7-keypress** (harness/M7 headless leg, GOAL.md #3): `sh scripts/checks/m7.sh` (2026-12-11; title frame non-blank at 10 frames (6157 bytes, >100 non-zero), then 600-frame runs with and without `--input` (danm8ku `100 5 press`/`110 5 release`) must differ — matched frame counts, so the diff is the keypress, not the title animation. danm8ku reacts to keys 5/7/8/9 press+release (ExA1 start chain, Ex9E gameplay); key 1 is inert. Can fail: seen failing with an inert key-1 script via the M7_KEYS_FILE override ("input inert", exit 1); the pre-fix m7 passed on inert input (QA false-green). Evidence: .git/openloop-evidence/m7-nokey.ppm + m7-play.ppm)
 - **danm8ku-title** (re-verify/M7 core): `cargo test -p chip8-core --test danm8ku_title` (2026-12-11; runs danm8ku 60 headless frames with game_defaults and compares the title band rows 0x0B-0x14 against masks extracted from the chip8Archive reference title.gif frame 0 — mismatch ratchet <=8 px, plus >=30 px floor. Can fail: seen failing on the pre-fix code ("frame 60 too sparse: 0 px", band mismatch 307). The PLAN probe `--frames 60` now yields 919 non-zero PPM bytes > 100.)
 
@@ -61,4 +62,7 @@ right now (2026-12-11): `evidence.min` is 1, so the evidence-ratchet bullet's
 "ok" only proves the frame is not fully blank — M4 must raise it to a
 meaningful floor (logo frame = 1573 non-zero bytes on 2026-12-11); and
 `m7.sh` proves input changes the frame, not that play starts (craft moves /
-fires) — the M7 item says so explicitly.
+fires) — the M7 item says so explicitly. Also weak: the [ux] report items are
+covered only by file-existence checks (`test -s reports/*.md`) — the report's
+content is unverified until a QA pass reads it; and `m6.sh` currently delegates
+to `m5.sh`, so it does not yet prove M6's alive leg (noted in the M6 item).
