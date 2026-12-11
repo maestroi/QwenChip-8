@@ -1,6 +1,6 @@
-check: ./verify.sh && ./target/debug/chip8-cli --help   (PLAN.md M1; also sh scripts/checks/m1.sh)
-Real output:
-  ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" (exit 0)
-  ./target/debug/chip8-cli --help -> "usage: chip8-cli [--frames N] [--screenshot out.ppm] [--input keys.txt] ROM" + flag docs (exit 0)
-  sh scripts/checks/m1.sh -> "m1: PASS" (exit 0)
-No source code changed in this increment: M1 was already implemented and green (DIRECTION: "Close M1 for free"); this increment records the milestone and adds the m1-help exact-usage ground-truth bullet to CHECKS.md.
+M2 — Logo test ROMs render, pixel-exact vs the upstream references.
+Command: `sh scripts/checks/m2.sh` -> exit 0, real output:
+  m2: 1-chip8-logo frame matches scripts/checks/refs/chip-8-logo.png (0 mismatch px <= 0)
+  m2: 2-ibm-logo frame matches scripts/checks/refs/ibm-logo.png (0 mismatch px <= 0)
+  m2: PASS
+Refs downloaded 2026-12-11 from REFERENCES.md URLs into scripts/checks/refs/ (never a golden from our own output).

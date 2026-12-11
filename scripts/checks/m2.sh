@@ -31,12 +31,16 @@ for pair in "1-chip8-logo:chip-8-logo" "2-ibm-logo:ibm-logo"; do
     MAXDIFF=$(python3 - "$out" "$refpath" <<'EOF'
 import sys
 from PIL import Image
-ours = Image.open(sys.argv[1]).convert("RGB")
-ref = Image.open(sys.argv[2]).convert("RGB")
+# The reference PNGs are amber-toned (dark amber = off, bright amber = on,
+# 768x384 = 12x of our 64x32). Compare binarised luminance (off/on) with a
+# NEAREST downscale so exact 12x block alignment is preserved; RGB-exact
+# matching fails on colour and bicubic edge blur (measured: 2048/19 px).
+ours = Image.open(sys.argv[1]).convert("L")
+ref = Image.open(sys.argv[2]).convert("L")
 if ours.size != ref.size:
-    # resize reference to our frame size (64x32) for the comparison
-    ref = ref.resize(ours.size)
-diff = sum(1 for a, b in zip(ours.getdata(), ref.getdata()) if a != b)
+    ref = ref.resize(ours.size, Image.NEAREST)
+diff = sum(1 for a, b in zip(ours.getdata(), ref.getdata())
+           if (a > 127) != (b > 127))
 print(diff)
 EOF
 )
