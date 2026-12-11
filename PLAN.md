@@ -21,7 +21,7 @@ former consolidated --help/tui.rs docs `fix:` item (deleted from Phase 5, run
 29: its hex '7'/'9' docs wording is superseded by this ticket); the headless
 keys.txt (hex) path and m5/m6/m7 checks are unaffected.
 
-- [ ] (T2) reproduce: create scripts/checks/t2-keys.sh — tmux harness (pane
+- [x] (T2) reproduce: create scripts/checks/t2-keys.sh — tmux harness (pane
   seeded with shell text, `chip8-cli --tui roms/br8kout.ch8`), capture-pane
   before and after `tmux send-keys` 'a' in a burst (~20 taps over ~1s, the
   tests/test_tui_paddle_keys.py pattern), and compare the paddle row span
