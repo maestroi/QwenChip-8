@@ -1,31 +1,10 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** close the first unchecked item — `fix: the --help paddle assertion
-exists, red-first, and is wired into tests/test_paddle_docs.py`: extend the
-test with a mandatory subprocess `cargo build -p chip8-cli` (never trust the
-checked-in binary), assert the fresh `--help` --tui line contains "paddle",
-paste the RED on the current tree first, then fix the USAGE constant in
-chip8-cli/src/main.rs so red and fix land together; proof:
-`cargo build -p chip8-cli && python3 tests/test_paddle_docs.py` exits 0. The
-red-first path is unblocked: working tree clean, the test has no --help
-assertion yet, USAGE says no "paddle" (run 21 verified). Then M7: sharpen
-`sh scripts/checks/m7.sh` so it proves play actually starts (craft moves /
-fires), not just that input changes the frame. MVP (M6) is CLOSED — do not
-reopen it.
+**Focus:** M7 — sharpen `sh scripts/checks/m7.sh` so it proves play actually starts (craft moves / fires after a scripted key press), not just that input changes the frame; run 22 confirmed it still passes on the weak leg only. Then close the M7 item and the M7 [ux] report follow. Proof: the sharpened `sh scripts/checks/m7.sh` exits 0 showing play starting. MVP (M6) is CLOSED — do not reopen it.
 
-**Parked:** M8/CI/Phase-5 [ux] items stay after M7. The m8 version-lines
-failure (root Cargo.toml has no `version = "0.1.0"`; m8.sh reports
-"version lines missing") is owned by the open M8 item, which names both the
-root version line and the m8.sh version-leg fix — do not add a duplicate fix
-item or pull it forward. TUI '7'/'9' mapping, held-key scheduling, direction
-and the no-score ruling are closed; 5-quirks is a non-goal.
+**Parked:** M8 (root version line + m8.sh version-leg fix — owned by its open item; m8 is the only failing check, solely on version lines), CI, the Phase-5 [ux] clone items, and the consolidated `--help`/tui.rs docs fix (now ONE unchecked item below M7) all stay below M7. Do not retry the blocked part-1a assertion shape as-is. TUI keys, held-key scheduling, directions and the no-score ruling are closed; 5-quirks is a non-goal.
 
-**Watch:** run 21, each check once: evidence.sh/verify.sh/m1–m7 all PASS; m8
-fails solely on the version lines (owned). The run-20 log pattern — 8 failed
-attempts on the --help docs items, all "the new test passes on pre-change
-code" — had the stale checked-in binary as its cause; that prerequisite is
-closed + QA-PASSed, so if the next attempt is TDD-rejected again, suspect the
-harness reading a stale binary and enforce the subprocess build.
+**Watch:** 8+ attempts on the `--help` docs area, all rejected identically ("new tests PASS on pre-change code") plus two context-overflow ABORTs — the stale-binary cause is fixed and QA-PASSed, so the rejection is the assertion shape: the consolidated item demands exact-line assertions verified RED on a pre-change checkout and a small increment.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -34,15 +13,14 @@ harness reading a stale binary and enforce the subprocess build.
   (`pictures/*.png` + README, URLs verified, stored under `scripts/checks/refs/`);
   never record a golden from our own output until it matches those references —
   ratchet the mismatch first, lower it as fixes land.
-- Evidence naming follows GOAL.md (`frame.ppm` + `evidence.txt` in
+- Evidence naming: follows GOAL.md (`frame.ppm` + `evidence.txt` in
   `.git/openloop-evidence/`); GOAL outranks LESSONS' per-check naming — per-check
-  naming applies when a check produces multiple artifacts.
-- Per-check evidence artifacts keep check-prefixed naming with `.ppm`/`.txt`
-  extensions (e.g. `m2-chip-8-logo.ppm`): `.ppm` is the project's only image
-  format (CLI writes P6, no external crates) and GOAL.md itself names
-  `frame.ppm` — no rename increment; the generic `.png` evidence convention
-  yields to GOAL. Dropped the stale-`*.rlib` ruling: the pre-bootstrap
-  artifacts are gone and `/target/` stays ignored via .gitignore.
+  naming applies when a check produces multiple artifacts, and those keep
+  check-prefixed naming with `.ppm`/`.txt` extensions (e.g. `m2-chip-8-logo.ppm`):
+  `.ppm` is the project's only image format (CLI writes P6, no external crates)
+  and GOAL.md itself names `frame.ppm` — no rename increment; the generic `.png`
+  evidence convention yields to GOAL. The stale-`*.rlib` ruling is dropped: the
+  pre-bootstrap artifacts are gone and `/target/` stays ignored via .gitignore.
 - (2026-12-11, run 11) The [ux] role cannot create `reports/` (may only write
   NOTES.md/PLAN.md — proven by the failed M1–M4 ux attempt), so the three
   `test -s reports/*.md` checks were unreachable: the M6/M7/Final-regression
@@ -68,18 +46,24 @@ harness reading a stale binary and enforce the subprocess build.
   chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
   pinned by tests/test_br8kout_score_ruling.py and ACCEPTANCE M6) is the final
   word — no further reconciliation work; PLAN's MVP wording now drops it.
-  Ground truth re-run once each: evidence.sh + m1–m7 PASS, m8 fails solely on
-  the version lines (open M8 item — no new increment, confirming run 18).
-  Order for the MVP remainder: [ux] M6 re-check -> docs polish -> M7.
+  (Run 19's order directive for the MVP remainder is consumed — superseded by
+  run 22.)
 - (2026-12-11, run 20) MVP (M6) is CLOSED: the [ux] M6 re-check went green +
-  QA-PASS (commit 434dc84, archived) and this run's ground truth (each run
-  once) was evidence.sh + ./verify.sh + m1–m7 all PASS, m8 failing solely on
-  the version lines (owned by the open M8 item). All remaining PLAN work is
-  post-MVP; order per run 19: docs fix -> M7 -> M8/CI/Phase-5. Ruling 1
-  (MVP-is-M6 boundary) retired as consumed by this state. Also settled: the
-  old M8 check was unsatisfiable as written — `grep -c` on multiple files
-  emits per-file counts, so `| grep -q 3` never matches even after the version
-  line is added (verified by simulation), and `! grep -rn unsafe` fails on doc
-  comments that say "no unsafe" — PLAN's M8 item now carries a corrected check
-  and names the m8.sh version-leg fix (add the root version line; Cargo
-  accepts a top-level `version` key in a virtual manifest, build verified).
+  QA-PASS (commit 434dc84, archived) — do not reopen M6. Also settled: the old
+  M8 check was unsatisfiable as written — `grep -c` on multiple files emits
+  per-file counts, so `| grep -q 3` never matches even after the version line
+  is added (verified by simulation; re-confirmed run 22), and `! grep -rn
+  unsafe` fails on doc comments that say "no unsafe" — PLAN's M8 item carries
+  the corrected check. (Run 20's "docs fix -> M7 -> M8/CI/Phase-5" order
+  directive is superseded by run 22.)
+- (2026-12-11, run 22) The `--help` paddle docs goal is consolidated into ONE
+  unchecked fix item placed BELOW M7: it subsumes the two blocked `- [!]`
+  part-1a items and the earlier parts 1b/2/tui.rs-doc legs (their wording
+  depended on the never-landed 1a line), and M7 is GOAL success item #2 — the
+  last core-goal milestone — while docs polish is not; this supersedes the
+  order directives in the run 19/20 bullets. Run-22 ground truth (each check
+  once): evidence.sh, ./verify.sh, m1–m7 all PASS; m8 fails solely on the
+  version leg, owned by the open M8 item — no new increment. The repeated
+  TDD rejections on the docs area are an assertion-shape problem, not the
+  binary: the consolidated item requires exact-line assertions verified RED on
+  a pre-change checkout.

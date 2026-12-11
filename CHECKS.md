@@ -102,6 +102,20 @@ load/store-increment settings.
   same result as run 10): `m1.sh`, `m2.sh`, `m3.sh`, `m4.sh`, `m5.sh`,
   `m6.sh`, `m7.sh`, evidence.sh, `./verify.sh`; tui_pty and danm8ku_title run
   inside `./verify.sh`.
+- Run 22 (2026-12-11, every ground-truth check run exactly once):
+  `sh scripts/evidence.sh` -> "ok (6157 bytes, 1573 non-zero)" exit 0;
+  `./verify.sh` -> full "PASS: format, build, tests, clippy, evidence
+  ratchet" exit 0; `m1.sh`, `m2.sh` (both logos 0 mismatch px vs
+  scripts/checks/refs), `m3.sh` (flags 0 px; keypad cursor-block, beep and
+  quirks legs pass), `m4.sh`, `m5.sh` (36 bytes changed in bottom 6 rows),
+  `m6.sh` (frames 30/60/90 all differ), `m7.sh` ("input changes the frame at
+  matched frame counts (600)") all exit 0. `sh scripts/checks/m8.sh` exits 1
+  solely on the version leg — "m8: version lines missing (PLAN M8 check)"
+  (root Cargo.toml has no version line: 0/1/1, and the leg's
+  `grep -c '^version' ... | grep -q 3` is unsatisfiable as written —
+  per-file `file:count` output never contains "3"). Owned by the open M8
+  item (PLAN names the root version line AND the m8.sh version-leg fix);
+  no new increment added.
 
 Weak-check note: the skeleton/evidence checks prove "not blank + exact size",
 which proves little about correctness — pixel-match ratchets against the
@@ -117,3 +131,11 @@ marker proves a report exists, not that its content is real; QA reviewing the
 pasted observed output is the true strengthener. (Run 11 rewrote the old
 `test -s reports/*.md` checks: the [ux] role may only write NOTES.md/PLAN.md,
 so those files were unreachable.)
+
+Run 22 (2026-12-11): same two weaknesses stand. `m7.sh` still grades only
+input-changes-frame — the strengthening is owned by the M7 milestone item
+("M7 closes only when the check shows play actually starting, sharpening
+m7.sh if needed"), not a separate increment. The `--help` --tui line naming
+the paddle keys is covered by NO passing check yet (paddle-docs grades
+roms/LICENSES.md and ACCEPTANCE.md only; m1.sh grades the usage line only) —
+the consolidated docs fix item (below M7 in PLAN.md) adds that assertion.

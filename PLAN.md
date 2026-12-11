@@ -173,33 +173,6 @@ post-MVP polish, not an MVP blocker
   stays green, so verify.sh passes after the increment.
   (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
   exits 0)
-- [ ] fix: `chip8-cli --help` names the TUI paddle keys '7' and '9' (part 1b:
-  an assertion that can actually fail) — extend the same test in
-  tests/test_paddle_docs.py so the fresh-built --help output's --tui line must
-  name the hex keys '7' and '9', not merely the word "paddle" (this assertion
-  is RED against part 1a's line, which mentions the paddle without the key
-  numbers), then extend the --tui line in chip8-cli/src/main.rs to name both
-  keys (e.g. "paddle: hex keys 7 and 9") so a player running --help sees
-  exactly which keys move the paddle; red and fix land together so verify.sh
-  passes afterwards.
-  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
-  exits 0)
-- [ ] fix: `chip8-cli --help` names the TUI paddle keys with their directions
-  (part 2) — extend tests/test_paddle_docs.py with an assertion that --help
-  also states the paddle direction per the measured headless ground truth
-  (hold 7 -> LEFT, hold 9 -> RIGHT; the TUI already agrees, QA-PASSed
-  2026-12-11), see it RED against part 1's USAGE line, then extend the --tui
-  line in chip8-cli/src/main.rs to name both keys with their directions.
-  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
-  exits 0)
-- [ ] fix: the tui.rs module doc comment names the keys — extend
-  tests/test_paddle_docs.py with an assertion that the module doc comment in
-  chip8-cli/src/tui.rs names '7'/'9' as the paddle keys and no longer calls
-  'a'/'d' "the paddle keys Br8kout and Danm8ku use" (RED on the current
-  comment, which also omits '7'/'9' from its key-mapping list), then update
-  that doc comment so the source matches roms/LICENSES.md.
-  (check: `python3 tests/test_paddle_docs.py` exits 0)
-
 ## Phase 4 — Milestone M7: Danm8ku
 
 - [ ] M7 Danm8ku headless proof (proxy for the human check): title frame
@@ -218,6 +191,31 @@ post-MVP polish, not an MVP blocker
   grep -A25 '^- \[ux\] M7 TUI report' NOTES.md | grep -q 'Esc'`)
 - [ ] fix: M7 closed but the ux report found a real defect in Danm8ku play or
   rendering — fix that one defect and re-run the report. Only after M7 closes.
+
+- [ ] fix: `chip8-cli --help` and the tui.rs module doc name the paddle keys
+  '7'/'9' with their directions (ONE consolidated item — subsumes the two
+  blocked `- [!]` part-1a assertion items above and the earlier parts
+  1b/2/tui.rs-doc legs, whose wording depended on the never-landed 1a line;
+  an unmet goal after a block is one item with one check, not a chain; placed
+  below M7 because it is post-MVP polish and M7 is GOAL success item #2) —
+  extend tests/test_paddle_docs.py so the fresh-built `--help`'s --tui line
+  names BOTH hex keys '7' and '9' and their measured directions (hold 7 ->
+  LEFT, hold 9 -> RIGHT; QA-PASSed 2026-12-11), and the module doc comment in
+  chip8-cli/src/tui.rs names '7'/'9' and no longer calls 'a'/'d' "the paddle
+  keys Br8kout and Danm8ku use". Every new assertion must be RED against the
+  pre-change tree FIRST (measured run 22: the current --tui line is
+  "interactive half-block TUI (Esc exits)" — names neither paddle nor keys)
+  and must assert the EXACT expected --tui line content, never a substring
+  that can pass on pre-change code: the 2026-12-11 attempts on this area
+  (8+, all rejected the same way — "the new tests PASS on the code from
+  before this change", plus two context-overflow ABORTs) had the stale-binary
+  cause fixed and QA-PASSed, so the rejection is in the assertion shape —
+  build via a mandatory subprocess `cargo build -p chip8-cli` (never trust
+  the checked-in ./target/debug/chip8-cli), capture --help via subprocess,
+  and keep the increment small. Then land the USAGE constant in
+  chip8-cli/src/main.rs and the tui.rs doc comment so red and fix land
+  together. (check: `cargo build -p chip8-cli && python3
+  tests/test_paddle_docs.py` exits 0)
 
 ## Phase 5 — Milestone M8: polish and exact conformance (last)
 
