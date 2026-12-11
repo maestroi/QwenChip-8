@@ -1,26 +1,24 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** TUI paddle keys — the MVP's last blocking defect. First unchecked
-item: make the '7' response durable/reproducible (`python3
-tests/test_tui_paddle_keys.py` exits 0, with the stability control and a
-negative control — RED in a /tmp clone with the `b'7'` arm removed), then the
-'9' mapping and the held-key release fix (`python3 tests/test_tui_hold_key.py`
-exits 0), then the [ux] re-check; GOAL success item 1 is unmet in the real
-frontend until then, although every headless check is green.
+**Focus:** The MVP's last blocking defect: TUI paddle key '9' and held-key
+release. Next increments, in order: map '9' with a RED-on-clone negative
+control (`python3 tests/test_tui_paddle_keys.py` exits 0), then held-key
+release (`python3 tests/test_tui_hold_key.py` exits 0), then the [ux] re-check.
+GOAL success item 1 is unmet in the real frontend until these land, although
+every headless check is green.
 
 **Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP; m8.sh's single
-failure (missing root `version` line, run 14 again) already has an equivalent
-unchecked Phase-5 item — do not pull it forward, do not duplicate it.
-5-quirks is a non-goal. Conditional `fix:` items stay shut until their
-milestone's check is actually failing or weak. No wiring increment is owed:
-the ROMs run end to end headless and the TUI draws and exits cleanly.
+failure (missing root `version` line, run 15 again) already has an equivalent
+unchecked M8 item — do not pull it forward, do not duplicate it. 5-quirks is a
+non-goal. Conditional `fix:` items stay shut until their milestone's check is
+actually failing or weak. No wiring increment is owed: the ROMs run end to end
+headless and the TUI draws and exits cleanly.
 
-**Watch:** run 14, each ground truth once: evidence.sh, verify.sh, m1–m7 exit
+**Watch:** run 15, each ground truth once: evidence.sh, verify.sh, m2–m7 exit
 0; m8 exit 1 solely on the version lines (open item exists). Pattern unchanged:
-all headless ground truth green while TUI key handling is the open defect, and
-three earlier pty attempts were rejected as trivially green — require
-deterministic red-green unit tests plus negative controls before trusting any
-pty test. PLAN.md needed no change this run.
+all headless ground truth green while TUI key handling ('9' unmapped; held keys
+toggle off every 8 frames; TUI key-7 direction opposite headless) is the only
+open MVP defect. PLAN.md needed no change this run.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
