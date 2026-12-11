@@ -80,6 +80,21 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   `.git/openloop-evidence/narrow-list.txt`. Driven by
   `cargo test -p chip8-cli --test narrow_list` (was red on the old draw_list,
   green after).
+- **tap-release** (fix: TUI holds keys forever): `python3 checks/tui_tap.py` —
+  drives the real binary on a pty: a single 'd' tap in br8kout moves the 6px
+  paddle off its start and holds it still (samples 1 s apart identical — it
+  must not keep sliding), and a '1' tap at 6-keypad leaves the view animating
+  (more than one distinct frame within 1.2 s — a frozen view means the held
+  key swallowed the tap). Exit 0 = both (real output: `tap ok: br8kout 'd' tap
+  nudges then stops within ~0.5 s; 6-keypad keeps animating after a tap`).
+  Seen failing on the pre-fix binary (deliberately wrong input):
+  `FAIL: br8kout tap: the paddle kept sliding with no further input: (30, 35)
+  -> (50, 55) -> (18, 23) (keys held forever)` and `FAIL: 6-keypad tap: the
+  6-keypad view froze after a tap — the held key swallowed it (no release
+  synthesised)`, exit 1. Evidence: `.git/openloop-evidence/tap.txt` (tmux
+  100x40: paddle 30 -> 38 on one tap, static at t+0.5/0.8/1.5 s; 6-keypad
+  menu -> grid on a '1' tap). Driven by `cargo test -p chip8-cli --test
+  tui_tap` (was red on the old play_game, green after).
 - **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
   and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
   ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit

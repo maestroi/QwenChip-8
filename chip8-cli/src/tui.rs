@@ -4,9 +4,10 @@
 //! disabled and the cursor is shown again, so the shell's prompt lands on a
 //! clean line.
 
+use std::collections::HashMap;
 use std::io::{Stdout, Write};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use chip8_core::Chip8;
 use crossterm::{
@@ -131,6 +132,13 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
     let info = rom_info(&name);
     let mut chip = Chip8::new(&bytes).map_err(|e| format!("{name}: {e}"))?;
     let mut paused = false;
+    // Terminals send no key-release events, so a key set down on press would
+    // be held forever (one 'd' tap would slide the paddle indefinitely and
+    // edge-detecting ROMs would freeze). Synthesise the release: a key stays
+    // down until HOLD after its last press event, so a tap nudges; a real
+    // hold keeps refreshing it through the terminal's auto-repeat and slides.
+    let mut held: HashMap<u8, Instant> = HashMap::new();
+    const HOLD: Duration = Duration::from_millis(150);
 
     loop {
         if event::poll(Duration::from_millis(16)).map_err(|e| format!("input: {e}"))? {
@@ -139,6 +147,7 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
                     (KeyEventKind::Release, KeyCode::Char(c)) => {
                         if let Some(hex) = hex_key(c) {
                             chip.set_key(hex, false);
+                            held.remove(&hex);
                         }
                     }
                     (_, KeyCode::Esc) => return Ok(()),
@@ -146,12 +155,22 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
                     (_, KeyCode::Char(c)) => {
                         if let Some(hex) = hex_key(c) {
                             chip.set_key(hex, true);
+                            held.insert(hex, Instant::now());
                         }
                     }
                     (_, _) => {}
                 }
             }
         }
+        let now = Instant::now();
+        held.retain(|&hex, since| {
+            if now.duration_since(*since) >= HOLD {
+                chip.set_key(hex, false); // the synthesised release
+                false
+            } else {
+                true
+            }
+        });
         if !paused {
             for _ in 0..info.speed {
                 chip.step().map_err(|e| format!("{name}: {e}"))?;
