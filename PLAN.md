@@ -79,7 +79,7 @@ evidence pasted) comes last, in M8.
 
 ## Phase 2 — Milestones M1–M4: buildable, correct core, measured
 
-- [ ] M1 Workspace builds and the CLI exists: `cargo build --workspace`
+- [x] M1 Workspace builds and the CLI exists: `cargo build --workspace`
   compiles chip8-cli and `chip8-cli --help` prints usage. (check: `./verify.sh
   && ./target/debug/chip8-cli --help`)
 - [ ] M2 Logo test ROMs render: `chip8-cli --frames 30 --screenshot out.ppm`
