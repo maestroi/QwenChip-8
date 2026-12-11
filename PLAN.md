@@ -111,16 +111,18 @@ evidence pasted) comes last, in M8.
   holds. keys.txt must script press AND release on paddle keys 7/9, and m5.sh
   must isolate the bottom-row paddle region rather than diff anywhere.)
   (check: `sh scripts/checks/m5.sh`)
-- [ ] fix: M5 closed but its check is weak (frame diff proves "something
-  moved", not "the paddle moved") — sharpen the check to isolate the paddle
-  region. Only after M5 closes.
+  (The earlier "- [ ] fix: M5 check weak / isolate the paddle region" item
+  was removed 2026-12-11 run 10: its condition is already met — m5.sh diffs
+  the bottom 6 rows only ("36 bytes changed in bottom 6 rows", paddle row 30
+  moves x30-35 -> x38-43, QA-verified), so the check is not weak.)
 - [ ] M6 Br8kout alive headless (proxy for the human check): successive
   headless frames differ over time — the ball moves, the game is alive — on top
-  of M5's paddle proof. (2026-12-11 run 9: m6.sh does compare successive
-  frames itself — f30/f60/f90 must all differ byte-wise — but it runs m5.sh
-  first, so until keys.txt exists it exits at "m5: keys.txt missing" and the
-  alive leg is unmeasured; M6 closes only when `sh scripts/checks/m6.sh`
-  exits 0 end to end.) (check: `sh scripts/checks/m6.sh`)
+  of M5's paddle proof. (2026-12-11 run 10: `sh scripts/checks/m6.sh` exits 0
+  end to end — "frames at 30, 60 and 90 all differ — Br8kout is alive
+  headless / m6: PASS"; keys.txt landed with M5, so the m5.sh leg passes and
+  the alive leg is measured. Session: re-run the check exactly, paste real
+  output into NOTES.md, and close the item; do not self-mark it done.)
+  (check: `sh scripts/checks/m6.sh`)
 - [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
   roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
   keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the

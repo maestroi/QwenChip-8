@@ -15,6 +15,14 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
 - **paddle-docs** (doc fix): `python3 -m unittest tests.test_paddle_docs` (2026-12-11; roms/LICENSES.md and ACCEPTANCE.md document the br8kout paddle as the hex keys "7 and 9" and not "A and D" — per the 2026-12-11 ux probe only keys 7/9 move the paddle, a/d byte-identical to no-input. Can fail: seen failing on the pre-fix docs — LICENSES "'7 and 9' not found" (2 failures), then ACCEPTANCE line 6 "A and D" + M6 "paddle moves with A/D" (2 more failures) — exact wrong values, not missing files.)
 - **m5-paddle** (M5): `sh scripts/checks/m5.sh` (2026-12-11; keys.txt scripts hex paddle keys 7/9 press+release inside the 60-frame run (`10 7 press`/`30 7 release`/`40 9 press`/`55 9 release`); title frame non-blank, then 60-frame no-input vs `--input keys.txt` runs must differ in the bottom 6 rows only — measured 36 bytes changed, paddle row 30 moves x30-35 -> x38-43. Can fail: inert key-'a' script -> "bottom-6-rows identical ... input may not reach the core" exit 1 (seen, keys.txt restored); the embedded PPM parser once crashed on the 3-field header (`int(b'64 32')`) — fixed, tests/test_m5_keys.py red on both bugs before the fix.)
 
+- **m6-alive** (M6): `sh scripts/checks/m6.sh` (2026-12-11 run 10; exit 0 —
+  delegates to m5.sh (paddle region differs under scripted input), then runs
+  br8kout headless and requires frames 30/60/90 all to differ byte-wise:
+  "frames at 30, 60 and 90 all differ — Br8kout is alive headless / m6:
+  PASS". Can fail: keys.txt missing or inert -> exits at the m5 leg
+  ("bottom-6-rows identical ... input may not reach the core", exit 1); a
+  frozen framebuffer -> the all-differ leg fails.)
+
 - **m2-logo** (M2): `sh scripts/checks/m2.sh` (2026-12-11; renders
   `roms/1-chip8-logo.ch8` + `roms/2-ibm-logo.ch8` 30 headless frames, both
   pixel-exact — 0 mismatch px, ratchet M2_MAXDIFF=0 — against the upstream
@@ -74,11 +82,14 @@ load/store-increment settings.
   run once 2026-12-11): `sh scripts/checks/m2.sh` → RESOLVED 2026-12-11
   (refs stored under `scripts/checks/refs/`, both logos pixel-exact, see
   m2-logo bullet); `m3.sh` → RESOLVED 2026-12-11 (corax+/flags refs stored,
-  see m3-opcode-tests bullet); `m5.sh` exits 1 — `keys.txt` missing;
+  see m3-opcode-tests bullet); `m5.sh` → RESOLVED 2026-12-11 (keys.txt created with M5, see m5-paddle
+  bullet); `m6.sh` → RESOLVED 2026-12-11 run 10 (delegates to m5.sh, then
+  frames 30/60/90 all differ — "Br8kout is alive headless / m6: PASS",
+  exit 0);
   `m8.sh` exits 1 — version lines missing (`grep -c '^version'` = 0 root /
-  1 core / 1 cli, the check needs 3). Passing today: `m1.sh`, `m2.sh`,
-  `m3.sh`, evidence.sh, `m7.sh`; tui_pty and danm8ku_title run inside
-  `./verify.sh`.
+  1 core / 1 cli, the check needs 3). Passing today (run 10, each run once):
+  `m1.sh`, `m2.sh`, `m3.sh`, `m4.sh`, `m5.sh`, `m6.sh`, `m7.sh`, evidence.sh,
+  `./verify.sh`; tui_pty and danm8ku_title run inside `./verify.sh`.
 
 Weak-check note: the skeleton/evidence checks prove "not blank + exact size",
 which proves little about correctness — pixel-match ratchets against the
@@ -86,9 +97,9 @@ upstream references named in REFERENCES.md replace them (M2/M3; never a
 golden recorded from our own output while the screen is wrong). RESOLVED 2026-12-11 (M4): `evidence.min` raised 1 -> 1500 against the logo
 frame's measured 1573 non-zero bytes (tests/test_evidence_ratchet.py).
 Still weak
-right now (2026-12-11):
+right now (2026-12-11, run 10):
 `m7.sh` proves input changes the frame, not that play starts (craft moves /
 fires) — the M7 item says so explicitly. Also weak: the [ux] report items are
 covered only by file-existence checks (`test -s reports/*.md`) — the report's
-content is unverified until a QA pass reads it; and `m6.sh` currently delegates
-to `m5.sh`, so it does not yet prove M6's alive leg (noted in the M6 item).
+content is unverified until a QA pass reads it. (Resolved this run: `m6.sh`
+now proves M6's alive leg itself — f30/f60/f90 all differ, exit 0.)
