@@ -34,3 +34,9 @@
   matching script to measure their own progress. (check: `sh
   scripts/checks.sh --list` exits 0 and lists M1–M8, and every
   `scripts/checks/m*.sh` file exists)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] M1 Workspace builds and the CLI exists: `cargo build --workspace`
+  compiles chip8-cli and `chip8-cli --help` prints usage. (check: `./verify.sh
+  && ./target/debug/chip8-cli --help`)
