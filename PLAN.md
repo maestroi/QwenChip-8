@@ -112,7 +112,7 @@ post-MVP polish, not an MVP blocker
   (check: `python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
   NOTES.md`)
-- [ ] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
+- [!] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
   mentions the paddle, from a binary built fresh inside the test) — extend
   tests/test_paddle_docs.py with a test that FIRST runs
   `cargo build -p chip8-cli` via subprocess with check=True and NEVER trusts
