@@ -106,18 +106,22 @@ running its `(check: ...)` command and seeing its real output.
   Item check is the automated pty proxy; the real check is the [ux] play after
   this group. (check: `./check.sh m2`)
 
-- [ ] [M3] Br8kout plays: `chip8-cli roms/br8kout.ch8` shows the game filling
-  64 columns x 16 half-block rows plus status line, centred, nothing left of the
-  shell's old text; the paddle near the bottom slides with A and D, the ball
-  bounces off walls/paddle/bricks, bricks disappear when hit, at brisk motion
-  (7 instructions per frame, Octo-default quirks off) — not a slideshow, not a
-  blur. Ruled 2026-12-11: GOAL/ACCEPTANCE's "the score changes" is unsourcable —
-  br8kout has no score display (QA-verified against the ROM, chip8Archive
-  programs.json and the reference gif); M3's observable meaning is exactly the
-  paddle/ball/bricks/motion behaviours above, which `./check.sh m3` asserts
-  (it never tested a score) and a live tmux play confirmed. Item check is the
-  headless pixel proxy; the real check is the [ux] play after this group.
-  (check: `./check.sh m3`)
+- [ ] [M3] Rework the br8kout acceptance area as a whole — this item has taken a
+  QA reopening and a failed attempt, and the problem is wider than one piece:
+  GOAL.md success item 1 (line 11) still demands "the score changes", which is
+  unsourcable (br8kout has no score display — QA-verified against the ROM,
+  chip8Archive programs.json and the reference gif), while ACCEPTANCE.md M3
+  already carries the 2026-12-11 ruling dropping it. Bring GOAL.md success item
+  1 in line with that ruling — drop "the score changes" and name the behaviour
+  the acceptance must have: the game fills 64 columns x 16 half-block rows plus
+  status line, centred; the paddle slides with A and D; the ball bounces off
+  walls/paddle/bricks; bricks disappear when hit; brisk motion at 7
+  instructions per frame, Octo-default quirks off; no score required — so
+  GOAL.md, ACCEPTANCE.md, this plan and `./check.sh m3` (checks/pixels.py m3:
+  paddle slides, ball reversals, bricks clear) all state one observable
+  behaviour and none demands the unsourcable. Item check is the headless pixel
+  proxy; the real check is the [ux] play after this group.
+  (check: `./check.sh m3 && ! grep -q 'score changes' GOAL.md`)
 
 - [ ] [ux] MVP user test: a tester, blind to the author's notes, runs the real
   product like a person — opens `chip8-cli` in a real terminal, picks a game
