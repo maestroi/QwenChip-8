@@ -26,6 +26,13 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   deliberately wrong input: the same script with BIN pointed at a stub binary
   writing a blank PPM gives `FAIL: m3: no paddle pixels found`, exit 1.
   Evidence: `.git/openloop-evidence/m3.txt`.
+- **acceptance-alignment** (M3): `cargo test -p chip8-cli --test acceptance_alignment`
+  — pins that GOAL.md success #1, ACCEPTANCE.md M3 and the check.sh m3 target
+  state one observable behaviour (paddle A/D slide, ball bounce, bricks clear,
+  brisk motion, 7 inst/frame) and that GOAL.md demands no score. Exit 0 = pass.
+  Seen failing on deliberately wrong input: against the pre-2026-12-11-ruling
+  GOAL.md it fails with `GOAL success #1 must not demand the unsourcable
+  'score changes'`, exit 1 (real red run before the GOAL.md edit).
 - **danm8ku-play** (M4): `./check.sh m4` — headless danm8ku pixel facts: the
   title screen shows, a key press starts the game, the ship moves with W A S D
   (hex 5 7 8 9), bullet waves appear. Exit 0 = all of it (real output:

@@ -8,7 +8,7 @@ A CHIP-8 emulator in Rust that a person plays in their terminal, over SSH: they 
 - A missing or invalid file gives a one-line error and exit code 1, never a panic.
 
 ## Success looks like
-1. Br8kout plays: the paddle slides with A and D, the ball bounces, bricks disappear when hit, the score changes; at the right speed (not a slideshow, not a blur).
+1. Br8kout plays: the paddle slides with A and D, the ball bounces off walls, paddle and bricks, bricks disappear when hit; brisk motion at 7 instructions per frame (Octo-default quirks off), not a slideshow and not a blur. No score is required: br8kout has no score display (ruled 2026-12-11, QA-verified against the ROM and the reference gif) — `./check.sh m3` proves paddle slide, ball reversals and brick clearing.
 2. Danm8ku plays: its title shows, a key starts it, the ship moves with W A S D and the bullet waves come; after a hit it waits for a key.
 3. The test ROMs show their documented pass screens: 2-ibm-logo (the IBM logo), 3-corax+ (all checkmarks), 4-flags (all checkmarks), 6-keypad (each key lights when pressed, using the same keyboard layout).
 4. Headless runs for checks: `chip8-cli --headless --frames N --screenshot out.ppm [--keys keys.txt] ROM` (keys.txt: frame number, keyboard key, press/release), so every outcome above also has a command that proves it without a terminal.
