@@ -31,7 +31,7 @@ user sees:
   `frame.ppm` + `evidence.txt` into `.git/openloop-evidence/`, and exits
   non-zero on failure. M4 later turns it into the full ratchet.
 
-- [ ] Skeleton: every module in ARCHITECTURE.md exists and the thinnest
+- [x] Skeleton: every module in ARCHITECTURE.md exists and the thinnest
   end-to-end path runs — a ROM goes input → core → framebuffer → user-visible
   output both headless (PPM) and in the TUI. Files: root `Cargo.toml`
   (members `chip8-core`, `chip8-cli`), `chip8-core/src/cpu.rs` +
