@@ -11,3 +11,17 @@
   --workspace && ./target/debug/chip8-cli --frames 30 --screenshot
   /tmp/opencode/skeleton.ppm roms/1-chip8-logo.ch8 && test -s
   /tmp/opencode/skeleton.ppm && sh scripts/evidence.sh`)
+
+## Phase 0.5 — Early increments: measurement and pipeline
+
+- [x] re-verify: Skeleton end-to-end claim ("every ROM goes input → core →
+  framebuffer → user-visible output") — the real ROM `roms/danm8ku.ch8`
+  renders a BLANK frame: probe `./target/debug/chip8-cli --frames 60
+  --screenshot /tmp/opencode/danm8ku.ppm roms/danm8ku.ch8` exits 0 but the
+  PPM holds only the 13-byte header (13 non-zero bytes; same at 20 frames),
+  while its title screen must show. Diagnose which opcodes/timers danm8ku
+  needs that the CPU lacks, fix the core, and confirm Br8kout (already
+  alive: frames differ at 30 vs 60) is unaffected. (check: `./target/debug/
+  chip8-cli --frames 60 --screenshot /tmp/opencode/danm8ku.ppm
+  roms/danm8ku.ch8 && test "$(tr -d '\000' < /tmp/opencode/danm8ku.ppm |
+  wc -c)" -gt 100`)
