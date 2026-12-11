@@ -8,6 +8,54 @@ as written, exits 0 with real output pasted into NOTES.md. `evidence.min`
 ratchets up only, never down. `- [ ] fix:` items are conditional: open one only
 for a single failing or weak check *after* the milestone it belongs to closed.
 
+## Urgent — T2 (user bug, 2026-12-11 09:33; ABOVE all other unchecked work)
+
+T2: in the TUI over SSH the Br8kout paddle does not move with A or D. The TUI
+must use exactly the standard COSMAC VIP map (1234 -> 1/2/3/C, QWER ->
+4/5/6/D, ASDF -> 7/8/9/E, ZXCV -> A/0/B/F, lower AND upper case; no digit
+keys, no extra aliases), the docs must name keyboard keys (A/D, WASD) instead
+of hex codes, and a real-TUI check must prove it. Measured 2026-12-11: tui.rs
+key_from_byte maps b'a' => Some(0xA), b'd' => Some(0xD), plus digit-key arms
+'1'-'9' and an 'r' alias — the bug is real. These three increments subsume the
+former consolidated --help/tui.rs docs `fix:` item (deleted from Phase 5, run
+29: its hex '7'/'9' docs wording is superseded by this ticket); the headless
+keys.txt (hex) path and m5/m6/m7 checks are unaffected.
+
+- [ ] (T2) reproduce: create scripts/checks/t2-keys.sh — tmux harness (pane
+  seeded with shell text, `chip8-cli --tui roms/br8kout.ch8`), capture-pane
+  before and after `tmux send-keys` 'a' in a burst (~20 taps over ~1s, the
+  tests/test_tui_paddle_keys.py pattern), and compare the paddle row span
+  against a KNOWN-GOOD headless reference (`--input` script holding hex 7 =
+  LEFT, the direction proven by m5/m6/t1 — never the TUI's own bytes); then
+  the same for 'd' vs held hex 9 = RIGHT. On today's tree it MUST exit 1 (the
+  'a' paddle span is unchanged — b'a' maps to 0xA, inert for the ROM) and the
+  exact RED output is pasted into NOTES.md; add the bullet to CHECKS.md's
+  failing section. (check: `sh scripts/checks/t2-keys.sh` exits 1 on the
+  pre-fix tree with the exact RED output pasted into NOTES.md)
+- [ ] (T2) fix: the exact COSMAC VIP key map — rewrite key_from_byte in
+  chip8-cli/src/tui.rs to 1234 -> 1/2/3/C, QWER -> 4/5/6/D, ASDF -> 7/8/9/E,
+  ZXCV -> A/0/B/F (both cases), dropping the digit-key arms and the 'r' alias
+  ('a' -> 0x7, 'd' -> 0x9, 'x' -> 0x0, 'r' -> 0xD, 'f' -> 0xE, 'z'/'c' ->
+  0xA/0xB). Red-first: rewrite chip8-cli/tests/tui_key_map.rs so the exact
+  per-key assertions FAIL on the pre-change code (real wrong values, not
+  compile errors), and switch the e2e scripts that drive digit '7'/'9'
+  (tests/test_tui_paddle_keys.py, tests/test_tui_hold_key.py) to keyboard
+  'a'/'d', keeping the same span/direction/wall assertions.
+  (check: `sh scripts/checks/t2-keys.sh && cargo test -p chip8-cli --test
+  tui_key_map && python3 tests/test_tui_paddle_keys.py && python3
+  tests/test_tui_hold_key.py` exits 0)
+- [ ] (T2) docs: keyboard keys replace hex codes everywhere — the --help
+  USAGE in chip8-cli/src/main.rs and the chip8-cli/src/tui.rs module doc name
+  the Br8kout paddle as A/D and Danm8ku as WASD; roms/LICENSES.md and
+  ACCEPTANCE.md (M6/M7 key wording) likewise; create README.md (none exists —
+  lead ruling 2026-12-11) with the same key table. tests/test_paddle_docs.py
+  is rewritten RED-first per the assertion-shape lessons (rejected 8+ times):
+  assert the EXACT expected --tui line content (keyboard keys; never a
+  substring that can pass on pre-change code), build via a mandatory
+  subprocess `cargo build -p chip8-cli` (never trust the checked-in
+  ./target/debug/chip8-cli), and land red and fix in this one increment.
+  (check: `python3 -m unittest tests.test_paddle_docs` exits 0)
+
 ## Phase 0 — Walking skeleton (thinnest path through every module)
 
 The goal of this phase is that the product runs end to end early, with every
@@ -57,8 +105,9 @@ evidence pasted) comes last, in M8.
 
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP) — CLOSED 2026-12-11 (M6 [ux]
-re-check green + QA-PASS, commit 434dc84); the open `fix:` item below is
-post-MVP polish, not an MVP blocker
+re-check green + QA-PASS, commit 434dc84); the former open docs `fix:` item was
+merged into "Urgent — T2" (run 29: T2's keyboard-key wording supersedes its hex
+'7'/'9' wording), so only the blocked `- [!]` part-1a lines remain below
 
 - [!] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
   mentions the paddle, from a binary built fresh inside the test) — extend
@@ -165,31 +214,6 @@ post-MVP polish, not an MVP blocker
   '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"'
   chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`
   exits 0)
-- [ ] fix: `chip8-cli --help` and the tui.rs module doc name the paddle keys
-  '7'/'9' with their directions (ONE consolidated item — subsumes the two
-  blocked `- [!]` part-1a assertion items above and the earlier parts
-  1b/2/tui.rs-doc legs, whose wording depended on the never-landed 1a line;
-  an unmet goal after a block is one item with one check, not a chain; placed
-  below M7 and M8 because it is post-MVP polish — M7 is GOAL success item #2
-  and M8 is the only failing ground-truth check, run 23: m8.sh exit 1 on the
-  version leg) — extend tests/test_paddle_docs.py so the fresh-built `--help`'s
-  --tui line names BOTH hex keys '7' and '9' and their measured directions
-  (hold 7 -> LEFT, hold 9 -> RIGHT; QA-PASSed 2026-12-11), and the module doc
-  comment in chip8-cli/src/tui.rs names '7'/'9' and no longer calls 'a'/'d'
-  "the paddle keys Br8kout and Danm8ku use". Every new assertion must be RED
-  against the pre-change tree FIRST (measured run 22: the current --tui line is
-  "interactive half-block TUI (Esc exits)" — names neither paddle nor keys)
-  and must assert the EXACT expected --tui line content, never a substring
-  that can pass on pre-change code: the 2026-12-11 attempts on this area
-  (8+, all rejected the same way — "the new tests PASS on the code from
-  before this change", plus two context-overflow ABORTs) had the stale-binary
-  cause fixed and QA-PASSed, so the rejection is in the assertion shape —
-  build via a mandatory subprocess `cargo build -p chip8-cli` (never trust
-  the checked-in ./target/debug/chip8-cli), capture --help via subprocess,
-  and keep the increment small. Then land the USAGE constant in
-  chip8-cli/src/main.rs and the tui.rs doc comment so red and fix land
-  together. (check: `cargo build -p chip8-cli && python3
-  tests/test_paddle_docs.py` exits 0)
 - [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
   runs `./verify.sh` offline (zero deps), the workspace builds from a clean
   clone of committed state (nothing untracked required), `Cargo.lock`
@@ -200,14 +224,16 @@ post-MVP polish, not an MVP blocker
   MVP. (check: `test -f .github/workflows/ci.yml && rm -rf
   /tmp/opencode/fresh && git clone . /tmp/opencode/fresh && cd
   /tmp/opencode/fresh && ./verify.sh`)
-- [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
-  9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
-  results to NOTES.md. Moved from Phase 2 (run 9): the A/D docs are fixed and
-  QA-verified (paddle-docs check), so this is clone polish and must not queue
-  ahead of M5/M6. (check: `[ -d /tmp/opencode/ux-clone ] || git clone -q .
+- [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold hex 7 vs
+  hex 9 via keys.txt vs no-input, compare bottom rows — headless hex input is
+  unaffected by T2) and confirm the docs now name the keyboard keys (A/D, WASD
+  per T2); append results to NOTES.md. Moved from Phase 2 (run 9); the
+  docs-grep leg rewritten run 29: after T2 the docs MUST name keyboard keys,
+  so the old `! grep 'A and D'` leg is replaced by a positive grep for the
+  T2-landed wording. Depends on T2 increment 3 landing first.
+  (check: `[ -d /tmp/opencode/ux-clone ] || git clone -q .
   /tmp/opencode/ux-clone; cd /tmp/opencode/ux-clone && cargo build --workspace
-  && ! grep -rn 'A and
-  D' roms/LICENSES.md ACCEPTANCE.md && for k in 7 9; do printf '5 %s press\n'
+  && grep -q 'A/D' roms/LICENSES.md && for k in 7 9; do printf '5 %s press\n'
   "$k" > /tmp/opencode/ux-r$k.txt; ./target/debug/chip8-cli --frames 90
   --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
   roms/br8kout.ch8 >/dev/null; done && ! cmp -s /tmp/opencode/ux-r7.ppm

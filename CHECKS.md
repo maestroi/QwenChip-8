@@ -220,3 +220,27 @@ unchecked PLAN items are post-MVP polish (the consolidated --help/tui.rs
 docs fix first, then [devops]/[ux] items, final regression last). Weak-check
 notes above stand unchanged (marker-grep [ux] checks are strengthened by QA
 reviewing pasted output).
+
+Run 29 (2026-12-11, lead; every ground-truth check run exactly once, exit
+codes read via redirection): evidence.sh ("ok (6157 bytes, 1573 non-zero)"),
+./verify.sh (full "PASS: format, build, tests, clippy, evidence ratchet"),
+m1.sh, m2.sh (both logos 0 mismatch px vs scripts/checks/refs), m3.sh (corax+
+2 px <= 2, flags 0 px, keypad cursor block, beep, quirks legs), m4.sh, m5.sh
+(36 bytes bottom 6 rows), m6.sh (frames 30/60/90 all differ), m7.sh (title
+band 5 px, craft moves x2->8, bullets fire), m8.sh (version leg passes) and
+the three `grep -q '^version = "0.1.0"'` legs — ALL exit 0, identical to runs
+23–28. No failing or contradicting checks. NEW — T2 (urgent user bug): the
+TUI key map is NOT the COSMAC VIP layout (measured chip8-cli/src/tui.rs:
+b'a' => Some(0xA), b'd' => Some(0xD), digit-key arms '1'-'9' and an 'r'
+alias). Filed as three increments in PLAN.md "Urgent — T2": reproduce
+(scripts/checks/t2-keys.sh — tmux send-keys 'a'/'d' bursts vs the headless
+hex-7/9 reference, never the TUI's own bytes — does not exist yet and MUST
+exit 1 on today's tree by design), fix (exact VIP map + red-first test
+rewrites), docs (keyboard keys A/D, WASD everywhere; README.md to be
+created). GOAL-CHANGE ruling (run 29): the paddle-docs and tui-key-map
+bullets above pin the OLD hex/digit mapping and the M7 "digit '5'" wording —
+they are superseded by T2 and rewritten by its increments (the run-18 "do not
+reopen" clause is dropped; the direction/hold-key facts and the headless hex
+ground truth stand). The former consolidated docs `fix:` item was deleted
+from PLAN.md as superseded; its assertion-shape lessons carry into T2's docs
+increment.

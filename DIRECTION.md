@@ -1,27 +1,27 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** the ONE unchecked `fix:` item — the consolidated `--help`/tui.rs
-paddle-docs item (first unchecked item in PLAN.md; M1–M8 and T1 are all closed
-and every ground-truth check ran green in run 28). Prove it with `cargo build
--p chip8-cli && python3 tests/test_paddle_docs.py` exiting 0, assertions RED
-against the pre-change tree FIRST, asserting the EXACT --tui line content (both
-keys '7'/'9' and their directions), never a substring that can pass on
-pre-change code.
+**Focus:** the ONE urgent ticket T2 (filed this run; ABOVE all other unchecked
+work): the TUI key map must become the exact COSMAC VIP layout so a person
+plays Br8kout with A/D and Danm8ku with WASD, and every doc must name
+keyboard keys instead of hex codes. Proof in order: `sh scripts/checks/t2-keys.sh`
+exits 1 RED on today's tree (reproduce increment), then `sh scripts/checks/t2-keys.sh
+&& cargo test -p chip8-cli --test tui_key_map && python3 tests/test_tui_paddle_keys.py
+&& python3 tests/test_tui_hold_key.py` exit 0 (fix increment), then `python3
+-m unittest tests.test_paddle_docs` exit 0 (docs increment). The t2-keys.sh
+reference is the headless hex-7/9 hold run — never the TUI's own bytes.
 
 **Parked:** the [devops] CI item, the three [ux] clone items and the final
-regression (post-MVP polish — do not queue ahead of the docs fix); do not retry
-the blocked `- [!]` part-1a assertion shape as-is (the consolidated item
-subsumes it); 5-quirks is a non-goal; add no new fix/re-verify/[ux] items while
-unchecked ones of those kinds exist (the docs fix is the one).
+regression (post-MVP polish — must not queue ahead of T2); the deleted
+consolidated docs item is NOT revived (its work is T2 increment 3); do not
+retry the blocked `- [!]` part-1a assertion shape as-is; 5-quirks is a
+non-goal.
 
-**Watch:** 8+ attempts on the docs item were rejected on TDD ("tests pass on
-the code from before this change") — the defect is the assertion SHAPE, not
-the stale binary (fixed and QA-PASSed); harness: read exit codes via
-redirection, never through a pipe. tui-pty raw bytes remain WEAK as frontend
-proof (run 26 ruling); t1-screen (tmux capture vs headless reference) is the
-frontend ground truth — it PASSED in run 27 and re-verified green in run 28,
-where all 11 checks (evidence.sh, verify.sh, m1–m8.sh, t1-screen.sh) ran once
-each, all exit 0.
+**Watch:** the key map has been reworked three times (hex paddle keys 7/9 ->
+digit '5'/'8' arms -> T2's full VIP map) and each rework left the docs naming
+the OLD keys — that doc lag is exactly what the user hit. T2's increments must
+land map + tests + docs together; after them no doc may name hex paddle keys
+again. All 11 ground-truth checks ran green once each this run (run 29), so
+T2 is the only open work.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -52,12 +52,6 @@ each, all exit 0.
   127; run `sh scripts/evidence.sh` and `./verify.sh` exactly as CHECKS.md
   names them; invocation failures are harness artifacts, never product
   failures (same family as the SIGPIPE ruling).
-- (2026-12-11, run 18) The TUI key area is CLOSED: the held '7' direction item
-  went green test-only (increment c7e82e4, QA-PASS, archived) — the "defect"
-  was a post-wrap f90 sample; true directions 7=LEFT, 9=RIGHT, TUI agrees.
-  The held-key scheduling fix and '7'/'9' mapping are landed and QA-verified:
-  do not reopen them. LESSONS.md line 33 ("OPEN MVP defect ... held '7' drives
-  LEFT") is stale — DIRECTION outranks it; the playbook should refresh it.
 - (2026-12-11, run 19) GOAL #1's "score changes" clause is settled: GOAL.md is
   not editable, and the QA-PASSed no-score ruling (ROM byte-identical to the
   chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
@@ -80,3 +74,15 @@ each, all exit 0.
   its factual content (the old m8 check was unsatisfiable as written; the
   corrected per-file check) is preserved verbatim in PLAN.md's `- [x]` M8 item
   and CHECKS.md runs 20–25.
+- (2026-12-11, run 29) T2 (user ticket, urgent) supersedes the key-map state:
+  the run-18 "do not reopen the '7'/'9' mapping" clause is dropped — its facts
+  stand (7=LEFT, 9=RIGHT, a held key stays down until 8 frames after the last
+  press, the headless hex ground truth and m5/m6/m7 are unchanged). The map is
+  now exactly COSMAC VIP (1234 -> 1/2/3/C, QWER -> 4/5/6/D, ASDF -> 7/8/9/E,
+  ZXCV -> A/0/B/F, both cases, no digit keys, no aliases); ACCEPTANCE M6/M7,
+  roms/LICENSES.md, --help and the tui.rs doc must name keyboard keys (A/D,
+  WASD); the CHECKS.md paddle-docs and tui-key-map bullets pin the OLD
+  mapping and are rewritten by T2's increments. README.md does not exist — T2
+  increment 3 creates it. The former consolidated docs `fix:` item is deleted
+  from PLAN.md as superseded (its assertion-shape lessons carry into T2
+  increment 3).
