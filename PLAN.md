@@ -89,10 +89,28 @@ evidence pasted) comes last, in M8.
   containing ", evidence ratchet"; plus a raise-only spot check: with a
   temporarily higher `evidence.min` in a `/tmp/opencode` copy, the script
   exits non-zero; plus `cat evidence.min` shows the raised floor)
-- [ ] [ux] Tester runs the real product like a user after M1–M4: fresh clone,
-  build, headless-run every test ROM and game title, open the PPMs by eye,
-  try `--tui` briefly, and write findings. (check: `test -s
-  reports/ux-after-m1-m4.md`)
+- [ ] [ux] Fresh-clone user smoke: clone the repo to /tmp/opencode/ux-clone,
+  `cargo build --workspace`, and run `./verify.sh` there like a new user;
+  record the observed output in NOTES.md (2026-12-11: the earlier attempt at
+  this increment failed because the tester may only write NOTES.md/PLAN.md —
+  it tried to create reports/ux-after-m1-m4.md; all findings go in NOTES.md
+  from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
+  /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
+  with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
+- [ ] [ux] Headless-run every ROM in the fresh clone like a user: for each
+  `roms/*.ch8`, run `chip8-cli --frames 60 --screenshot` into /tmp/opencode/,
+  open each PPM by eye (convert to PNG), confirm the logo/title screens render
+  correctly and are not blank/garbage; append findings to NOTES.md.
+  (check: `cd /tmp/opencode/ux-clone && for r in roms/*.ch8; do n=$(basename
+  "$r" .ch8); ./target/debug/chip8-cli --frames 60 --screenshot
+  "/tmp/opencode/ux-$n.ppm" "$r" && test -s "/tmp/opencode/ux-$n.ppm" || exit
+  1; done` exits 0)
+- [ ] [ux] Try `--tui` briefly from the fresh clone on a real terminal: drive
+  `chip8-cli --tui roms/br8kout.ch8` under a python3 pty harness (keys + Esc,
+  like QA's pty runs), confirm half-block glyphs render, exit 0, and the
+  terminal's ECHO/ICANON are restored; append findings to NOTES.md.
+  (check: `cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
+  tui_pty` exits 0 with 1 passed)
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
