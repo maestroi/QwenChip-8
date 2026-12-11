@@ -1,6 +1,6 @@
-[M2] milestone check — run 2026-12-11:
+[M3] milestone check — run 2026-12-11:
 $ ./verify.sh
 == PASS: fmt, build, tests, clippy   (rc=0)
-$ ./check.sh m2
-m2 ok: list (all ROMs, title+how-to), arrows, Enter, Esc/q, cursor shown, echo on, prompt back   (rc=0)
-The m2 pty check was seen failing (rc=1, timeout waiting for the list hint) when driven against a stub binary with no ROM list.
+$ ./check.sh m3
+m3 ok: paddle A/D slide (30->18/42), ball bounced (3 reversals), bricks 288->162   (rc=0)
+The m3 pixel check was seen failing (rc=1, "FAIL: m3: no paddle pixels found") when driven against a stub binary writing a blank PPM. A pty demo also entered br8kout from the real list: game view filled with 295 half-block chars, Esc back to list, q quit.

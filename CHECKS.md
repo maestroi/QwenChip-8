@@ -16,6 +16,16 @@ acceptance-harness increment):
   input: the same script pointed at a stub binary with no list gives
   `FAIL: timeout waiting for b'Up/Down move, Enter plays, Esc or q quits'`,
   exit 1. Evidence: `.git/openloop-evidence/m2.txt`.
+- **br8kout-play** (M3): `./check.sh m3` — python3 drives the real binary
+  headless and compares pixels: paddle pixels slide left with A and right
+  with D (baseline min-x vs held-key min-x, ≥6 px apart), the ball in the open
+  field moves across ≥8 distinct x and ≥6 distinct y with ≥2 direction
+  reversals, and the brick field (rows 0-15) loses ≥20 px between frames 200
+  and 900. Exit 0 = all of it (real output: `m3 ok: paddle A/D slide
+  (30->18/42), ball bounced (3 reversals), bricks 288->162`). Seen failing on
+  deliberately wrong input: the same script with BIN pointed at a stub binary
+  writing a blank PPM gives `FAIL: m3: no paddle pixels found`, exit 1.
+  Evidence: `.git/openloop-evidence/m3.txt`.
 - **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
   reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
   never vendored). Box-downscale the 12x reference to 64x32 and count mismatching
