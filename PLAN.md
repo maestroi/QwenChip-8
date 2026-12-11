@@ -56,19 +56,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
-- [x] fix: TUI paddle key '7' is mapped in the frontend — deterministic leg.
-  Diagnosis already in NOTES.md (2026-12-11 ux report: chip8-cli/src/tui.rs
-  key_from_byte has no '7'/'9' arms — only `b'r' => Some(0x7)` — evidence
-  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt); do NOT
-  re-investigate. Write the unit test FIRST (#[cfg(test)] module in
-  chip8-cli/src/tui.rs, or chip8-cli/tests/ following the beep_report.rs
-  pattern if key_from_byte is reachable there) asserting key_from_byte(b'7')
-  == Some(0x7) and key_from_byte(b'r') == Some(0x7); run it on the current
-  tree and see it RED (b'7' unmapped -> None), then add the `b'7' =>
-  Some(0x7)` arm in key_from_byte (keep the existing 'r' alias) and see it
-  green. This deterministic red-then-green unit test is the guard against the
-  rejection that killed attempts 1-3 (a new test passing on the pre-change
-  code). (check: `cargo test -p chip8-cli` exits 0 and `./verify.sh` exits 0)
 - [x] fix: TUI paddle key '7' visibly moves the paddle — end-to-end leg. Write
   tests/test_tui_paddle_keys.py: a python3 pty harness (TERM set, 80x24,
   absolute-deadline idle drain — the two gotchas the ux report records) that
