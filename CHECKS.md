@@ -1,6 +1,7 @@
 # CHECKS.md — ground-truth checks (one bullet per check that passes right now)
 
-Checks that pass right now (2026-12-11, skeleton increment):
+Checks that pass right now (2026-12-11; skeleton increment, then the [checks]
+acceptance-harness increment):
 
 - **verify** (M1): `./verify.sh` — exits 0 printing `PASS: fmt, build, tests, clippy`.
   Seen failing for real: `no Cargo.toml` on the fresh bootstrap, and a clippy
@@ -13,6 +14,26 @@ Checks that pass right now (2026-12-11, skeleton increment):
   1-chip8-logo's screen gives `mismatches: 546`, exit 1.
   Command:
   `./target/debug/chip8-cli --headless --frames 10 --screenshot /tmp/opencode/ibm.ppm roms/2-ibm-logo.ch8 && python3 -c "from PIL import Image; d=open('/tmp/opencode/ibm.ppm','rb').read(); ours=Image.frombytes('L',(64,32),bytes(d[13:])); ref=Image.open('.git/openloop-ref/ibm-logo.png').convert('L').resize((64,32),Image.BOX); m=sum(1 for x,y in zip(ref.getdata(),ours.getdata()) if (x>127)!=(y>127)); print('ibm mismatches:',m); raise SystemExit(1 if m else 0)"`
+- **flags-reference** (M5): `python3 checks/pixels.py check-screen roms/4-flags.ch8 2000 flags.png`
+  — renders the flags ROM headless and compares it against flags.png fetched at
+  runtime from the REFERENCES.md URL (box-downscale the 12x picture to 64x32,
+  threshold, count). Exit 0 = 0 mismatches (real output: `mismatches=0`).
+  Seen failing on deliberately wrong input: the same command against
+  roms/3-corax+.ch8 gives `mismatches=702`, exit 1.
+  Evidence: `.git/openloop-evidence/flags-reference.txt`.
+- **corax-reference** (M5): `python3 checks/pixels.py check-screen roms/3-corax+.ch8 2000 corax+.png`
+  — exit 0 = 0 mismatches (real output: `mismatches=0`). Seen failing on
+  deliberately wrong input: the same command against roms/4-flags.ch8 gives
+  `mismatches=702`, exit 1. Evidence: `.git/openloop-evidence/corax-reference.txt`.
+- **keypad-grid** (M5): `python3 checks/pixels.py keypad-grid` — selects the
+  Ex9E test through the 6-keypad menu (press 1, then release: the menu's
+  waitKeyRelease blocks while a key is held), presses all 16 keys, and requires
+  each to toggle its 7x6 cursor box at the position the ROM's own
+  keypad-coordinates table gives, with no pixels changed outside the boxes.
+  Exit 0 = all 16 boxes light (real output: 672 px, none outside). Seen
+  failing on deliberately wrong input: a keys script missing the `v` press
+  leaves that box at 0 px changed, FAIL. Evidence:
+  `.git/openloop-evidence/keypad-grid.txt`.
 
 Weak-check notes (checks to strengthen or not trust as sole proof):
 

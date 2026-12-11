@@ -47,3 +47,4 @@ pub struct KeyInput { pub frame: u32, pub key: char, pub pressed: bool } // pars
 - `chip8-cli` unit tests: arg parsing, keys.txt parsing, ROM metadata table (Br8kout 7 inst/frame, Danm8ku 1000, default 15).
 - Reference data: ROMs in `roms/` (provenance `roms/LICENSES.md`); expected screens per `REFERENCES.md` (fetched URLs, not vendored).
 - Checks: `./verify.sh` → fmt check, build, test, clippy `-D warnings`; CI on push/PR; release on `v*` tag.
+- Acceptance harness: `./check.sh <m1..m8|--list>` (POSIX sh dispatcher) runs one fail-closed target per ACCEPTANCE.md milestone; the pixel/pty drivers live in `checks/` (pixels.py, tui_pty.py) and fetch reference pictures from the REFERENCES.md URLs at runtime.

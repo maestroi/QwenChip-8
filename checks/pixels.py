@@ -188,24 +188,11 @@ def keypad_table():
     raise SystemExit("FAIL: m5: no keypad-coordinates table found in roms/6-keypad.ch8")
 
 
-def m5():
-    """Test ROMs vs the pictures fetched from REFERENCES.md, plus the
-    6-keypad grid: each of the 16 keys lights its own cursor box."""
-    urls = ref_urls()
-    screens = [("roms/2-ibm-logo.ch8", 10, "ibm-logo.png"),
-               ("roms/3-corax+.ch8", 2000, "corax+.png"),
-               ("roms/4-flags.ch8", 2000, "flags.png")]
-    for rom, frames, name in screens:
-        fetch(urls[name], f"{SCRATCH}/{name}")
-        g = run_cli(rom, frames=frames, screenshot=f"{SCRATCH}/m5-{name}.ppm")
-        n = mismatches(g, f"{SCRATCH}/{name}")
-        if n:
-            raise SystemExit(f"FAIL: m5: {rom} vs {name}: {n} mismatching pixels")
-        print(f"  {rom} vs fetched {name}: mismatches=0")
-
-    # 6-keypad: pick test 1 (Ex9E DOWN) via the menu (press 1, then release —
-    # the menu's waitKeyRelease blocks while a key is held), then press all
-    # 16 keyboard keys; each must toggle its 7x6 cursor box and nothing else.
+def keypad_grid():
+    """6-keypad: select the Ex9E test via the menu (press 1, then release —
+    the menu's waitKeyRelease blocks while a key is held), press all 16
+    keyboard keys; each must toggle its 7x6 cursor box and nothing else.
+    Returns the number of changed pixels."""
     sel = "40 1 press\n46 1 release\n"
     with open(f"{SCRATCH}/k-sel.txt", "w") as f:
         f.write(sel)
@@ -233,8 +220,26 @@ def m5():
                if not any(bx <= p[0] <= bx + 6 and by <= p[1] <= by + 5 for bx, by in boxes)]
     if outside:
         raise SystemExit(f"FAIL: m5: pixels changed outside the cursor boxes: {outside[:8]}")
+    return len(diff)
+
+
+def m5():
+    """Test ROMs vs the pictures fetched from REFERENCES.md, plus the
+    6-keypad grid: each of the 16 keys lights its own cursor box."""
+    urls = ref_urls()
+    screens = [("roms/2-ibm-logo.ch8", 10, "ibm-logo.png"),
+               ("roms/3-corax+.ch8", 2000, "corax+.png"),
+               ("roms/4-flags.ch8", 2000, "flags.png")]
+    for rom, frames, name in screens:
+        fetch(urls[name], f"{SCRATCH}/{name}")
+        g = run_cli(rom, frames=frames, screenshot=f"{SCRATCH}/m5-{name}.ppm")
+        n = mismatches(g, f"{SCRATCH}/{name}")
+        if n:
+            raise SystemExit(f"FAIL: m5: {rom} vs {name}: {n} mismatching pixels")
+        print(f"  {rom} vs fetched {name}: mismatches=0")
+    changed = keypad_grid()
     print(f"m5 ok: ibm/corax+/flags match fetched references; 6-keypad grid "
-          f"lights all 16 boxes ({len(diff)} px, none outside)")
+          f"lights all 16 boxes ({changed} px, none outside)")
 
 
 def main():
@@ -242,10 +247,27 @@ def main():
         n = mismatches(load_ppm(sys.argv[2]), sys.argv[3])
         print(f"mismatches={n}")
         sys.exit(1 if n else 0)
+    if len(sys.argv) == 5 and sys.argv[1] == "check-screen":
+        # check-screen ROM FRAMES ref.png: fetch the reference named in
+        # REFERENCES.md, render the ROM headless, compare. Exit 0 = 0 mismatches.
+        rom, frames, name = sys.argv[2], int(sys.argv[3]), sys.argv[4]
+        urls = ref_urls()
+        if name not in urls:
+            raise SystemExit(f"FAIL: REFERENCES.md lists no URL for {name}")
+        fetch(urls[name], f"{SCRATCH}/{name}")
+        g = run_cli(rom, frames=frames, screenshot=f"{SCRATCH}/cs.ppm")
+        n = mismatches(g, f"{SCRATCH}/{name}")
+        print(f"{rom} vs fetched {name}: mismatches={n}")
+        sys.exit(1 if n else 0)
+    if len(sys.argv) == 2 and sys.argv[1] == "keypad-grid":
+        changed = keypad_grid()
+        print(f"keypad-grid ok: all 16 boxes light ({changed} px, none outside)")
+        return
     if len(sys.argv) == 2 and sys.argv[1] in ("m3", "m4", "m5"):
         {"m3": m3, "m4": m4, "m5": m5}[sys.argv[1]]()
         return
-    raise SystemExit("usage: pixels.py m3|m4|m5|compare SCREEN.ppm REF.png")
+    raise SystemExit("usage: pixels.py m3|m4|m5|keypad-grid|"
+                     "compare SCREEN.ppm REF.png|check-screen ROM FRAMES ref.png")
 
 
 if __name__ == "__main__":

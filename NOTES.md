@@ -42,3 +42,37 @@
   `exit status: 0 / cursor shown on exit: True / screen cleared on exit: True`.
 - Gotcha: `pkill -f chip8-cli` matched an unrelated process's command line and
   killed it — kill stray processes by explicit PID only.
+
+## 2026-12-11 [checks] session
+
+- **8XY6/8XYE must shift VY into VX (original CHIP-8 semantics).** danm8ku.8o
+  compiles `v3 >>= v1` to a single `8316` and needs v3 = v1 >> 1; with the
+  classic VX-only reading the ship draws at stale-register garbage and the game
+  is unplayable (no ship, no WASD motion — observed). flags/corax+ cannot
+  distinguish the readings (every shift there has X == Y), so their reference
+  screens still match. tests/shift_vy.rs seen red first (v3=3, expected 7);
+  VF written after the shift (aliasing, tests/shift_alias.rs). Commits
+  1106140 + 912fc11. GOAL.md's "(shift ... off)" parenthetical contradicts the
+  ROM itself; programs.json's danm8ku options are stale for this game.
+- **The harness caught a real TUI bug**: run_inner's Up/Down arms fell through
+  to play_game — arrow keys started the game instead of only moving the
+  selection. The pty m2 check was red first on the old code; fixed with
+  `continue` (commit 1434be3).
+- **6-keypad menu mechanics** (source + disassembly): menu-choose does
+  waitKeyRelease first, so a held selection key blocks the jump — the keys
+  script must press AND release; version text draws at (50,27)/(58,27) (menu
+  rows 27-30); the Ex9E test XOR-toggles a 7x6 cursor at the ROM's own
+  keypad-coordinates table positions (read the table from the binary in the
+  check); grid renders over ~60 frames and one key cycle is ~43 frames at
+  15 inst/frame — screenshots too early catch mid-draw (first 16-key run at
+  f75 showed partial cursors; f140 is stable, f140==f200).
+- **br8kout has no score display**: the game's own breakout.gif (53 frames,
+  chip8Archive src/br8kout/) shows only bricks/ball/paddle, and frame scans
+  f10-f2000 find no digit-like pixels. ACCEPTANCE M3's "score changes" is
+  unsourced; m3 verifies paddle A/D slide (x30-35 -> x18-23/x42-47 in 20
+  frames), ball bounce (3 y-reversals, f80-f340) and brick clear (288->162 px
+  in rows 0-15, f200->f900) instead. Bricks animate in row by row until ~f60 —
+  use windows after that.
+- Dead ends: eyeballed ASCII pixel dumps keep misreading rows — always compute
+  pixel tuples programmatically. The (0,29) pixel in br8kout f5-f60 is a
+  transient serve hint, gone by f100 — don't count it as paddle.
