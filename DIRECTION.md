@@ -1,31 +1,30 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** The MVP's last blocking defect: TUI held-key release. Next increment
-(first unchecked item): `python3 tests/test_tui_hold_key.py` exits 0 — held '7'
-moves the paddle monotonically >=8px in 1s, same direction as headless
-key-7 held. Then the score item (GOAL #1 "score changes"), then the [ux] M6
-re-check. GOAL success item 1 is unmet in the real frontend until the key
-fix lands, although every headless check is green.
+**Focus:** The MVP's last blocking defect: TUI held-key direction. First unchecked
+item — write tests/test_tui_hold_key.py and make
+`python3 tests/test_tui_hold_key.py && ./verify.sh` exit 0: held '7' repeats move
+the paddle monotonically >=8px in 1s, SAME direction as headless hold-7 (RIGHT,
+x58-63), no stalls. The scheduling fix and '7'/'9' mapping are landed; find and fix
+the direction defect (measure first — both paths send key 0x7, so the cause is not
+yet proven to be the TUI). Then the score item, then the [ux] M6 re-check.
 
-**Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP; m8.sh's single
-failure (missing root `version` line, run 16 again) already has an equivalent
-unchecked M8 item — do not pull it forward, do not duplicate it. The --help /
-tui.rs docs item is polish and now sits below all MVP-blocking work — do not
-pull it forward. 5-quirks is a non-goal. No wiring increment is owed: the ROMs
-run end to end headless and the TUI draws and exits cleanly.
+**Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP. m8.sh's single
+failure (missing root `version` line) already has an equivalent unchecked M8 item —
+do not pull it forward, do not duplicate it. The --help / tui.rs docs item is polish
+and stays below all MVP-blocking work. 5-quirks is a non-goal. No wiring increment
+is owed: the ROMs run end to end headless and the TUI draws and exits cleanly. Do
+not reopen the landed held-key scheduling fix or the '7'/'9' mapping.
 
-**Watch:** run 16, each ground truth once: evidence.sh, verify.sh, m1–m7 exit
-0; m8 exit 1 solely on the version lines (open item exists). Pattern unchanged:
-all headless ground truth green while TUI key handling (held keys toggle off
-every 8 frames; TUI key-7 direction opposite headless) is the only open MVP
-defect. Plan change this run: Phase 3 reordered so the two GOAL #1 defects
-(held-key, score) precede the [ux] re-check and the docs polish is last.
+**Watch:** run 17, each ground truth once: evidence.sh, verify.sh, m1–m7 exit 0;
+m8 exit 1 solely on the version lines (open item exists — no new increment).
+Pattern unchanged: all headless ground truth green while the TUI e2e key direction
+is the only open MVP defect. The TUI key area has consumed five sessions (three
+rejected paddle-key attempts, one hold-key attempt, then the landed fix) — the
+remaining defect is one focused fix; do not re-investigate the landed legs.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
   correctness/evidence work beneath it; M7, M8 and CI come after the MVP.
-- The CI pipeline item moved from Phase 0.5 to Phase 5: it serves no GOAL.md
-  acceptance item and would otherwise queue ahead of MVP work.
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
   the games in `roms/` play, document them, do not chase the quirks ROM.
 - M2/M3 references are the upstream suite's own documented screens
@@ -35,9 +34,6 @@ defect. Plan change this run: Phase 3 reordered so the two GOAL #1 defects
 - Evidence naming follows GOAL.md (`frame.ppm` + `evidence.txt` in
   `.git/openloop-evidence/`); GOAL outranks LESSONS' per-check naming — per-check
   naming applies when a check produces multiple artifacts.
-- A check run under a `head`/pipe cap can report a spurious cargo exit 101
-  (SIGPIPE truncating verbose output); pipe-induced failures are harness
-  artifacts — confirm with redirection before planning a fix.
 - Per-check evidence artifacts keep check-prefixed naming with `.ppm`/`.txt`
   extensions (e.g. `m2-chip-8-logo.ppm`): `.ppm` is the project's only image
   format (CLI writes P6, no external crates) and GOAL.md itself names
@@ -71,3 +67,15 @@ defect. Plan change this run: Phase 3 reordered so the two GOAL #1 defects
   GOAL success item 1), then the [ux] M6 re-check (so it observes the fixed
   product once), and the --help/tui.rs docs item demoted below them as polish.
   Next work: held-key release, then score, then the re-check.
+- (2026-12-11, run 17) Ground truth once each: evidence.sh, verify.sh, m1–m7
+  exit 0; m8 exits 1 solely on the missing version lines — the open M8 item
+  covers it, so no new increment and no re-plan (PLAN.md unchanged this run).
+  The held-key scheduling fix and '7'/'9' mapping are landed and QA-verified:
+  do not reopen them. The single open MVP defect is the e2e direction (TUI
+  held '7' drives toward the LEFT wall; headless hold-7 reaches the RIGHT wall
+  x58-63); the first unchecked item owns it, its negative control reverts the
+  scheduling fix, and the cause must be measured before fixing (both paths send
+  key 0x7). Order unchanged: direction -> score -> [ux] re-check -> docs -> M7.
+  Dropped two discharged rulings to hold the 10-bullet cap: the "CI moved to
+  Phase 5" ruling (its placement and rationale live in PLAN.md Phase 5) and the
+  SIGPIPE ruling (preserved verbatim in LESSONS.md and subsumed by run 14).
