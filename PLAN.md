@@ -113,7 +113,7 @@ evidence pasted) comes last, in M8.
   the alive leg is measured. Session: re-run the check exactly, paste real
   output into NOTES.md, and close the item; do not self-mark it done.)
   (check: `sh scripts/checks/m6.sh`)
-- [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
+- [x] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
   roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
   keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
   terminal is restored. Findings appended to NOTES.md as a bullet starting
