@@ -43,8 +43,10 @@ the real command and see pass/fail.
 ## Phase 1 — MVP (what "really usable" means here)
 
 MVP: real programs run in the intended frontend — Br8kout is played in the TUI
-over SSH (paddle hex keys 7/9, ball bounces, bricks vanish, score rises, Esc
-restores the terminal), proven headless without a person. The MVP is reached at M6; M1–M5
+over SSH (paddle hex keys 7/9, ball bounces, bricks vanish, Esc restores the
+terminal; the ROM draws NO score per the QA-PASSed M6 ruling of 2026-12-11, so
+GOAL #1's "score changes" clause is unobservable on this ROM and dropped from
+the MVP wording), proven headless without a person. The MVP is reached at M6; M1–M5
 are the correctness and evidence work beneath it, M7 extends playability to
 Danm8ku, and M8 plus polish/conformance harden the finished product. Later
 phases deepen correctness milestone by milestone; exact conformance (verify.sh

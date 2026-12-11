@@ -1,25 +1,27 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** The last open MVP defect: Br8kout "score changes" (GOAL #1 / ACCEPTANCE
-M6) — the first unchecked item. Decide what roms/br8kout.ch8 actually draws (inspect
-its data against the chip8Archive reference for this ROM): either score digits appear
-after a scripted brick hit (measured score-region pixel change pasted in NOTES.md) or
-record the no-score ruling and edit ACCEPTANCE M6. Proof: `sh scripts/checks/m6.sh`
-exits 0 plus the NOTES.md bullet; QA-PASS closes it. Then the [ux] M6 re-check, then
-the docs item.
+**Focus:** MVP is met headless (evidence + m1–m7 all green this run); the one
+remaining MVP item is the first unchecked: `- [ ] [ux] re-check` — re-run the M6
+TUI play session over a pty after the key fixes (7/9 move the paddle matching
+headless ground truth, held key smooth, ball/bricks animate, Esc restores).
+Proof: `python3 tests/test_tui_paddle_keys.py && python3
+tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check' NOTES.md`.
+Then the --help/tui.rs docs item, then M7 (sharpen m7.sh so it proves play
+starts, not just that input changes the frame).
 
-**Parked:** M7 Danm8ku, the --help/tui.rs docs polish and all of Phase 5 stay after
-the MVP. m8.sh's version-line failure is covered by the open M8 item — do not pull it
-forward, do not duplicate it. Do not reopen the landed '7'/'9' mapping or held-key
-scheduling fix, and do not re-investigate TUI direction: resolved as a post-wrap f90
-measurement artifact (true: 7=LEFT, 9=RIGHT; the TUI agrees). 5-quirks is a non-goal.
+**Parked:** M7 and everything in Phase 5 (CI, fresh-clone ux items, M8) stay
+after the MVP. m8.sh's version-lines failure is covered by the open M8 item —
+do not pull it forward or duplicate it. Do not reopen the landed '7'/'9'
+mapping or held-key scheduling, and do not re-investigate TUI direction or the
+score: both closed (7=LEFT, 9=RIGHT; the ROM draws no score). 5-quirks is a
+non-goal.
 
-**Watch:** run 18, each ground truth once: evidence.sh, verify.sh, m1–m7 exit 0; m8
-exit 1 solely on the version lines (open item — no new increment). The TUI key area
-consumed six sessions and is now closed; the score leg (rows 0-1 never lit in the M6
-session) is the only unproven GOAL #1 claim left. LESSONS.md line 33 still calls the
-direction an OPEN MVP defect — stale; the playbook should refresh it (DIRECTION
-outranks it meanwhile).
+**Watch:** run 19 ground truth once each: evidence.sh, m1–m7 PASS; m8 fails
+solely on the version lines (open M8 item — no new increment). No repeated
+failure pattern: the six-session TUI key area and the score ruling are both
+closed; nothing is being polished over an open root cause. The only standing
+weaknesses are the known ones (m7.sh input-leg, [ux] marker-greps), each
+already owned by an open item or a ruling.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -46,32 +48,24 @@ outranks it meanwhile).
   weak check — QA reviewing the pasted output is the strengthener, noted in
   CHECKS.md). The Phase-5 clone-based checks now bootstrap the clone + build
   when /tmp/opencode/ux-clone is missing.
-- (2026-12-11, run 12) The lead does not self-mark increments — sessions close
-  items via the green/QA flow. The generic "M6 closed but ux found a defect"
-  item was replaced by the specific score item, because GOAL #1's "score
-  changes" was never observed ("CANNOT TELL" in the ux report) and no
-  automated check covers it; that item decides whether br8kout draws score
-  and either fixes the rendering or edits ACCEPTANCE M6 — do not chase
-  pixel-exact score proof beyond its ruling. The TUI key fixes are ruled
-  MVP-blocking: they sit above M7 and all Phase-5 work.
+- The lead does not self-mark increments — sessions close items via the
+  green/QA flow.
 - (2026-12-11, run 14) Invocation form is part of a check — bare
   `scripts/evidence.sh` exits 126 (not executable) and bare `verify.sh` exits
   127; run `sh scripts/evidence.sh` and `./verify.sh` exactly as CHECKS.md
   names them; invocation failures are harness artifacts, never product
   failures (same family as the SIGPIPE ruling).
-- (2026-12-11, run 16) Ground truth re-run once each: evidence.sh, verify.sh,
-  m1–m7 exit 0; m8 exits 1 solely on the version lines — equivalent item
-  exists, no new increment. Settled: Phase 3 reordered by GOAL #1
-  dependency — held-key fix, then score fix (both MVP-blocking defects of
-  GOAL success item 1), then the [ux] M6 re-check (so it observes the fixed
-  product once), and the --help/tui.rs docs item demoted below them as polish.
 - (2026-12-11, run 18) The TUI key area is CLOSED: the held '7' direction item
   went green test-only (increment c7e82e4, QA-PASS, archived) — the "defect"
   was a post-wrap f90 sample; true directions 7=LEFT, 9=RIGHT, TUI agrees.
   The held-key scheduling fix and '7'/'9' mapping are landed and QA-verified:
-  do not reopen them. The last open MVP defect is the score item (first
-  unchecked); order: score -> [ux] M6 re-check -> docs -> M7. LESSONS.md line
-  33 ("OPEN MVP defect ... held '7' drives LEFT") is stale — DIRECTION
-  outranks it; the playbook should refresh it. Dropped the run 17 ruling: its
-  direction-defect content and "first unchecked item owns direction" are
-  discharged by this run's green increment.
+  do not reopen them. LESSONS.md line 33 ("OPEN MVP defect ... held '7' drives
+  LEFT") is stale — DIRECTION outranks it; the playbook should refresh it.
+- (2026-12-11, run 19) GOAL #1's "score changes" clause is settled: GOAL.md is
+  not editable, and the QA-PASSed no-score ruling (ROM byte-identical to the
+  chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
+  pinned by tests/test_br8kout_score_ruling.py and ACCEPTANCE M6) is the final
+  word — no further reconciliation work; PLAN's MVP wording now drops it.
+  Ground truth re-run once each: evidence.sh + m1–m7 PASS, m8 fails solely on
+  the version lines (open M8 item — no new increment, confirming run 18).
+  Order for the MVP remainder: [ux] M6 re-check -> docs polish -> M7.
