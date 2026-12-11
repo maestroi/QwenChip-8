@@ -52,7 +52,7 @@ running its `(check: ...)` command and seeing its real output.
 
 ## Phase 2 — Measure progress and automate from early on
 
-- [ ] [checks] The acceptance harness `./check.sh` (POSIX sh, like verify.sh):
+- [x] [checks] The acceptance harness `./check.sh` (POSIX sh, like verify.sh):
   one read-only target per ACCEPTANCE.md milestone, so progress is measured, not
   claimed. Each target runs the real binary and inspects real output:
   `m1` — `./verify.sh` exits 0 printing `PASS: fmt, build, tests, clippy`;
