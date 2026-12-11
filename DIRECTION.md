@@ -1,21 +1,22 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M5 — first close the expanded doc fix (ACCEPTANCE.md line 6 AND the
-M6 line, both A/D -> hex keys 7/9, check asserts no "A and D" remains), then
-create `keys.txt` (press+release on 7/9) and make `sh scripts/checks/m5.sh`
-prove the bottom-row paddle region changes under `--input keys.txt`. Then M6:
-m6.sh must compare successive headless frames itself, not delegate to m5.sh.
+**Focus:** M5 then M6 — the MVP. Create `keys.txt` (press AND release on hex
+keys 7/9, matched frame counts), then `sh scripts/checks/m5.sh` must exit 0
+(bottom-6-row paddle region differs under scripted input). Then M6:
+`sh scripts/checks/m6.sh` must exit 0 end to end (it runs m5.sh, then requires
+frames 30/60/90 all to differ — the alive leg). Paste real output into NOTES.md.
 
 **Parked:** M7 playability beyond its input leg; M8 conformance (version
-lines), CI, the relocated generic [ux] clone-polish items (Phase 5); 5-quirks
-(non-goal); conditional `fix:` items stay shut until their milestone's check
-is actually failing or weak.
+lines); CI; all [ux] clone-polish items (re-check, all-ROMs, tui-pty, final
+regression); 5-quirks (non-goal); conditional `fix:` items stay shut until
+their milestone's check is actually failing or weak.
 
-**Watch:** m5/m6/m8 exit 1 on missing fixtures (keys.txt, version lines), not
-broken code — each failure has an equivalent unchecked item, so no new
-increments. Do not read m7's PASS as playability proof; m6.sh delegates to
-m5.sh. The old "input may not reach the core" scare is resolved (qa-fix):
-scripted press+release on reacting keys 7/9 changes frames at matched counts.
+**Watch:** m5/m6 exit 1 on the missing keys.txt fixture and m8 on the missing
+root version line — not broken code; each has an equivalent unchecked item
+(M5/M6/M8), so no new increments. Do not read m7's PASS as playability proof —
+it proves input reaches the core, not that play starts. Pipe-capped runs can
+mask exit codes; the printed failure lines plus script exit paths already
+settle m5/m6/m8 — do not re-run them to chase codes.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -47,11 +48,15 @@ scripted press+release on reacting keys 7/9 changes frames at matched counts.
   `frame.ppm` — no rename increment; the generic `.png` evidence convention
   yields to GOAL. Dropped the stale-`*.rlib` ruling: the pre-bootstrap
   artifacts are gone and `/target/` stays ignored via .gitignore.
-- (2026-12-11, run 8) Ground truth re-run once each: verify/evidence/m1/m2/m3/m7
-  exit 0; m5/m6 exit 1 (keys.txt missing), m8 exit 1 (version lines missing) —
-  every failure has an equivalent unchecked item, so no new increments; next
-  work is the ACCEPTANCE.md doc fix, then M5. The doc-fix item was expanded to
-  cover ACCEPTANCE.md line 6 as well as the M6 line (QA recorded the line-6
-  "A and D (per LICENSES.md)" contradiction and the old grep could not catch
-  it), and the M5 item's stale "input may not reach the core" note was marked
-  resolved per the qa-fix session.
+- (2026-12-11, run 9) Ground truth re-run once each: evidence.sh, verify.sh,
+  m1/m2/m3/m4/m7 exit 0; m5/m6 exit 1 (keys.txt missing) and m8 exit 1 (root
+  Cargo.toml has no version line) — every failure has an equivalent unchecked
+  item, so no new increments; next work is M5, then M6 (MVP). Decisions this
+  run: the stale "paddle A/D" text in PLAN.md (Phase 1 header, M6 [ux] item)
+  now says hex keys 7/9; the M6 item's stale claim corrected (m6.sh does
+  compare f30/f60/f90 itself — its only blocker is keys.txt via m5.sh); the
+  [ux] paddle re-check moved from Phase 2 to Phase 5 (docs already QA-verified,
+  must not queue ahead of MVP); the [ux] report file-existence checks ruled
+  acceptable as-is (QA reproduces every report's claims and CHECKS.md already
+  flags them weak; m6.sh/m7.sh strengthen their own milestones) — no extra
+  increments; the run-8 bullet above was dropped (its doc-fix work is done).

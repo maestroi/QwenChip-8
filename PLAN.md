@@ -43,8 +43,8 @@ the real command and see pass/fail.
 ## Phase 1 — MVP (what "really usable" means here)
 
 MVP: real programs run in the intended frontend — Br8kout is played in the TUI
-over SSH (paddle A/D, ball bounces, bricks vanish, score rises, Esc restores
-the terminal), proven headless without a person. The MVP is reached at M6; M1–M5
+over SSH (paddle hex keys 7/9, ball bounces, bricks vanish, score rises, Esc
+restores the terminal), proven headless without a person. The MVP is reached at M6; M1–M5
 are the correctness and evidence work beneath it, M7 extends playability to
 Danm8ku, and M8 plus polish/conformance harden the finished product. Later
 phases deepen correctness milestone by milestone; exact conformance (verify.sh
@@ -108,23 +108,14 @@ evidence pasted) comes last, in M8.
   (check: `python3 -m unittest tests.test_paddle_docs` exits 0 and
   `! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D'
   ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md`)
-- [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
-  9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
-  results to NOTES.md. (check: `cd /tmp/opencode/ux-clone && ! grep -rn 'A and
-  D' roms/LICENSES.md ACCEPTANCE.md && for k in 7 9; do printf '5 %s press\n'
-  "$k" > /tmp/opencode/ux-r$k.txt; ./target/debug/chip8-cli --frames 90
-  --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
-  roms/br8kout.ch8 >/dev/null; done && ! cmp -s /tmp/opencode/ux-r7.ppm
-  /tmp/opencode/ux-r9.ppm`)
-
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
 - [ ] M5 Br8kout headless proof: create `keys.txt` (frame number + key
   press/release per GOAL.md; use the hex paddle keys 7 and 9 — the 2026-12-11
   ux probe measured that only 7/9 move the paddle and A/D are byte-identical
-  to no-input; the fix item above corrects the A/D docs first — no such file
-  exists in the repo yet); title frame non-blank; with `--input
+  to no-input; the A/D doc fixes are done ([x] above; paddle-docs check
+  passes) — keys.txt does not exist in the repo yet); title frame non-blank; with `--input
   keys.txt` the frame after scripted paddle input differs from the frame before
   it *in the paddle region* (bottom rows), not merely anywhere. (The earlier
   QA suspicion that --input might not reach the core is RESOLVED by the
@@ -138,13 +129,14 @@ evidence pasted) comes last, in M8.
   region. Only after M5 closes.
 - [ ] M6 Br8kout alive headless (proxy for the human check): successive
   headless frames differ over time — the ball moves, the game is alive — on top
-  of M5's paddle proof. (2026-12-11: m6.sh currently delegates to m5.sh — QA
-  confirmed — so it does not yet prove the alive leg; M6 closes only when
-  m6.sh itself compares successive headless frames over time, sharpening it if
-  needed.) (check: `sh scripts/checks/m6.sh`)
+  of M5's paddle proof. (2026-12-11 run 9: m6.sh does compare successive
+  frames itself — f30/f60/f90 must all differ byte-wise — but it runs m5.sh
+  first, so until keys.txt exists it exits at "m5: keys.txt missing" and the
+  alive leg is unmeasured; M6 closes only when `sh scripts/checks/m6.sh`
+  exits 0 end to end.) (check: `sh scripts/checks/m6.sh`)
 - [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
-  roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with A/D,
-  ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
+  roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
+  keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
   terminal is restored. Findings written. (check: `test -s
   reports/ux-after-m6.md`)
 - [ ] fix: M6 closed but the ux report found a real defect (rendering, keys,
@@ -190,9 +182,16 @@ evidence pasted) comes last, in M8.
   Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml && rm -rf
   /tmp/opencode/fresh && git clone . /tmp/opencode/fresh && cd
   /tmp/opencode/fresh && ./verify.sh`)
-- [ ] [ux] Final regression: tester runs the whole product fresh (clone,
-  build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
-  ux reports' issues are resolved. (check: `test -s reports/ux-final.md`)
+- [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
+  9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
+  results to NOTES.md. Moved from Phase 2 (run 9): the A/D docs are fixed and
+  QA-verified (paddle-docs check), so this is clone polish and must not queue
+  ahead of M5/M6. (check: `cd /tmp/opencode/ux-clone && ! grep -rn 'A and
+  D' roms/LICENSES.md ACCEPTANCE.md && for k in 7 9; do printf '5 %s press\n'
+  "$k" > /tmp/opencode/ux-r$k.txt; ./target/debug/chip8-cli --frames 90
+  --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
+  roms/br8kout.ch8 >/dev/null; done && ! cmp -s /tmp/opencode/ux-r7.ppm
+  /tmp/opencode/ux-r9.ppm`)
 - [ ] [ux] Headless-run every ROM in the fresh clone like a user: for each
   `roms/*.ch8`, run `chip8-cli --frames 60 --screenshot` into /tmp/opencode/,
   open each PPM by eye (convert to PNG), confirm the logo/title screens render
@@ -210,3 +209,8 @@ evidence pasted) comes last, in M8.
   the M6 [ux] item covers the real-frontend proof; this is clone-polish only.
   (check: `cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
   tui_pty` exits 0 with 1 passed)
+- [ ] [ux] Final regression: tester runs the whole product fresh (clone,
+  build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
+  ux reports' issues are resolved. Moved to the end of Phase 5 (run 9): it
+  grades the finished product, so it must run after all other work.
+  (check: `test -s reports/ux-final.md`)
