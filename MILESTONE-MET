@@ -1,4 +1,10 @@
-check: python3 -m unittest tests.test_paddle_docs
-Ran 2 tests in 0.000s
-OK
-and: ! grep -rn "A and D" roms/LICENSES.md && grep -rn "7 and 9" roms/LICENSES.md -> exit 0 (line 9 now: paddle: hex keys 7 and 9)
+PLAN item "fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places" — done, commit 2984841.
+
+$ python3 -m unittest tests.test_paddle_docs
+Ran 4 tests in 0.000s
+
+OK   (exit 0; TDD: pre-edit tree gave "FAILED (failures=2)")
+
+$ ! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D' ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md
+6:- br8kout.ch8 ... paddle keys hex 7 and 9 (per LICENSES.md). CC0.
+17:M6: ... paddle moves with hex keys 7 and 9 [known keys] ...   (exit 0)
