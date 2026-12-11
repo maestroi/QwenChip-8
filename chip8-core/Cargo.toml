@@ -1,0 +1,7 @@
+[package]
+name = "chip8-core"
+version = "0.1.0"
+edition = "2021"
+description = "CHIP-8 emulator core: CPU, memory, display, timers, keypad. Zero I/O, zero dependencies."
+
+[dependencies]
