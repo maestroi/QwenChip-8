@@ -157,3 +157,16 @@
   the alive leg is measured. Session: re-run the check exactly, paste real
   output into NOTES.md, and close the item; do not self-mark it done.)
   (check: `sh scripts/checks/m6.sh`)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
+
+- [x] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
+  roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
+  keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
+  terminal is restored. Findings appended to NOTES.md as a bullet starting
+  "- [ux] M6 TUI-over-SSH report" quoting the real observed output. (The old
+  `test -s reports/ux-after-m6.md` check was unreachable — the [ux] role may
+  only write NOTES.md/PLAN.md, proven by the failed M1–M4 ux attempt; ruled
+  2026-12-11 run 11. Content strength comes from QA reviewing the pasted
+  output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
+  grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
