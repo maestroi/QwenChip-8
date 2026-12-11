@@ -15,8 +15,10 @@ title + one-line how-to-play; arrow keys move, Enter starts, Esc/q quits leaving
 as before (cursor visible, echo on, clean prompt).
 M3: Br8kout plays — `chip8-cli roms/br8kout.ch8`: game fills 64 columns x 16 half-block rows + status
 line, centred; paddle near the bottom slides with A/D, ball bounces off walls/paddle/bricks, bricks
-disappear when hit, score changes; brisk motion, not a slideshow. [from memory: Breakout layout —
-brick rows upper half, paddle/ball below; GOAL.md confirms A/D, 7 inst/frame]
+disappear when hit; brisk motion, not a slideshow. [ruled 2026-12-11: GOAL success #1's "the score
+changes" is dropped — br8kout has no score display (QA-verified against the ROM, programs.json and the
+reference gif); M3 means the paddle/ball/bricks/motion behaviours, proven by `./check.sh m3`]
+[from memory: Breakout layout — brick rows upper half, paddle/ball below; GOAL.md confirms A/D, 7 inst/frame]
 M4: Danm8ku plays — title screen with the title drawn in blocks [from memory, exact look unsure]; a
 key press starts it; the ship moves with W A S D and bullet waves appear; after a hit it waits for a
 key again. [from memory for visuals; GOAL.md confirms WASD, 1000 inst/frame, key waits]

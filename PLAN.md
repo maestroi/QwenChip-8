@@ -109,10 +109,15 @@ running its `(check: ...)` command and seeing its real output.
 - [ ] [M3] Br8kout plays: `chip8-cli roms/br8kout.ch8` shows the game filling
   64 columns x 16 half-block rows plus status line, centred, nothing left of the
   shell's old text; the paddle near the bottom slides with A and D, the ball
-  bounces off walls/paddle/bricks, bricks disappear when hit, the score
-  changes, at brisk motion (7 instructions per frame, Octo-default quirks off) —
-  not a slideshow, not a blur. Item check is the headless pixel proxy; the real
-  check is the [ux] play after this group. (check: `./check.sh m3`)
+  bounces off walls/paddle/bricks, bricks disappear when hit, at brisk motion
+  (7 instructions per frame, Octo-default quirks off) — not a slideshow, not a
+  blur. Ruled 2026-12-11: GOAL/ACCEPTANCE's "the score changes" is unsourcable —
+  br8kout has no score display (QA-verified against the ROM, chip8Archive
+  programs.json and the reference gif); M3's observable meaning is exactly the
+  paddle/ball/bricks/motion behaviours above, which `./check.sh m3` asserts
+  (it never tested a score) and a live tmux play confirmed. Item check is the
+  headless pixel proxy; the real check is the [ux] play after this group.
+  (check: `./check.sh m3`)
 
 - [ ] [ux] MVP user test: a tester, blind to the author's notes, runs the real
   product like a person — opens `chip8-cli` in a real terminal, picks a game

@@ -1,7 +1,7 @@
 # CHECKS.md — ground-truth checks (one bullet per check that passes right now)
 
-Checks that pass right now (2026-12-11; skeleton increment, then the [checks]
-acceptance-harness increment):
+Checks that pass right now (2026-12-11; skeleton increment, the [checks]
+acceptance-harness increment, and a lead run of every milestone target m2–m7):
 
 - **verify** (M1): `./verify.sh` — exits 0 printing `PASS: fmt, build, tests, clippy`.
   Seen failing for real: `no Cargo.toml` on the fresh bootstrap, and a clippy
@@ -26,6 +26,11 @@ acceptance-harness increment):
   deliberately wrong input: the same script with BIN pointed at a stub binary
   writing a blank PPM gives `FAIL: m3: no paddle pixels found`, exit 1.
   Evidence: `.git/openloop-evidence/m3.txt`.
+- **danm8ku-play** (M4): `./check.sh m4` — headless danm8ku pixel facts: the
+  title screen shows, a key press starts the game, the ship moves with W A S D
+  (hex 5 7 8 9), bullet waves appear. Exit 0 = all of it (real output:
+  `m4 ok: title 345px, key starts game (66px), WASD moves ship, bullets 4->44
+  mid-field px`).
 - **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
   reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
   never vendored). Box-downscale the 12x reference to 64x32 and count mismatching
@@ -54,6 +59,20 @@ acceptance-harness increment):
   failing on deliberately wrong input: a keys script missing the `v` press
   leaves that box at 0 px changed, FAIL. Evidence:
   `.git/openloop-evidence/keypad-grid.txt`.
+- **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
+  and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
+  ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit
+  0 = all of it (real output: `m6 ok: headless contract holds (valid run, bogus
+  path, empty ROM)`).
+- **navigation-pty** (M7): `./check.sh m7` — python3-pty drives the real binary:
+  Esc in a game returns to the list, Esc in the list quits, and the terminal is
+  clean after both (cursor visible, echo on, prompt on a clean line). Exit 0 =
+  all of it (real output: `m7 ok: Esc game->list, Esc list->quit, terminal clean
+  (cursor shown, echo on, prompt back)`).
+
+Not passing right now: `./check.sh m8` — fails only on `no git tag v0.1.0
+matching the Cargo.toml version`, by design until the [M8] tagging increment
+(PLAN.md); every check before it passes.
 
 Weak-check notes (checks to strengthen or not trust as sole proof):
 
