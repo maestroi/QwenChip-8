@@ -205,3 +205,16 @@
   equals the baseline and (b) fails), then restore and run it green on the
   repo. (check: `python3 tests/test_tui_paddle_keys.py` exits 0 and
   `./verify.sh` exits 0)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
+
+- [x] fix: TUI paddle key '7' response is durable and reproducible — extend
+  tests/test_tui_paddle_keys.py with three assertions: (a) the shifted row-30
+  span persists >=1s after the burst ends (no snap-back to baseline), (b) a
+  fresh second pty session reproduces the shift, (c) a 15-press burst shifts
+  the span further than a single tap. Because the repo at this point already
+  maps '7', prove the extension is not trivially green before landing it:
+  copy the extended test into a /tmp clone with the `b'7'` arm temporarily
+  removed, run it there and see it RED (the negative-control red attempt 1
+  never produced), restore, then run it green on the repo. (check:
+  `python3 tests/test_tui_paddle_keys.py` exits 0)
