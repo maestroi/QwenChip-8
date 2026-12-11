@@ -112,15 +112,29 @@ post-MVP polish, not an MVP blocker
   (check: `python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
   NOTES.md`)
-- [ ] fix: `chip8-cli --help` names the TUI paddle keys — extend
-  tests/test_paddle_docs.py FIRST with an assertion that the freshly built
-  `./target/debug/chip8-cli --help` output names '7'/'9' as the --tui paddle
-  keys (RED on the current USAGE in chip8-cli/src/main.rs, whose --tui line
-  only says "Esc exits"; `cargo build -p chip8-cli` BEFORE the assertion so a
-  stale binary from a reverted attempt cannot pass it — a stale binary already
-  fooled one probe), then update the USAGE line in chip8-cli/src/main.rs so a
-  player running --help sees which keys move the paddle.
-  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py` exits 0)
+- [ ] fix: `chip8-cli --help` names the TUI paddle keys (part 1: an assertion
+  that can actually fail) — extend tests/test_paddle_docs.py with a test that
+  runs `cargo build -p chip8-cli` and then `./target/debug/chip8-cli --help`
+  via subprocess, asserting the --tui line names the paddle keys '7' and '9'
+  (NOTES records two failed attempts where the added assertion passed on the
+  pre-change code — the test must assert the behaviour being added, and it
+  must build the binary fresh inside the test so a stale binary from a
+  reverted attempt cannot pass it; a stale binary already fooled one probe).
+  Run the new test FIRST and paste its RED failure on the current USAGE
+  (chip8-cli/src/main.rs, whose --tui line only says "Esc exits"), then update
+  the USAGE constant in chip8-cli/src/main.rs so a player running --help sees
+  which keys move the paddle — the red and the fix land in this one increment
+  so verify.sh passes afterwards.
+  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
+  exits 0)
+- [ ] fix: `chip8-cli --help` names the TUI paddle keys with their directions
+  (part 2) — extend tests/test_paddle_docs.py with an assertion that --help
+  also states the paddle direction per the measured headless ground truth
+  (hold 7 -> LEFT, hold 9 -> RIGHT; the TUI already agrees, QA-PASSed
+  2026-12-11), see it RED against part 1's USAGE line, then extend the --tui
+  line in chip8-cli/src/main.rs to name both keys with their directions.
+  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
+  exits 0)
 - [ ] fix: the tui.rs module doc comment names the keys — extend
   tests/test_paddle_docs.py with an assertion that the module doc comment in
   chip8-cli/src/tui.rs names '7'/'9' as the paddle keys and no longer calls
