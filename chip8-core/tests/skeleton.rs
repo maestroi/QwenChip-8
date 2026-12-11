@@ -118,13 +118,17 @@ fn opcode_fx18_sets_beep_flag() {
 }
 
 /// Chosen defaults (GOAL.md: "defaults that make the games in roms/ play
-/// correctly"; documented in quirks.rs): VIP shift (off), modern load/store
-/// (off), VIP BNNN (off), VIP vF reset (on), clip not wrap.
+/// correctly"; documented in quirks.rs): VIP shift (off), VIP load/store
+/// increment (on: danm8ku's title grid needs it, see danm8ku_title.rs),
+/// VIP BNNN (off), VIP vF reset (on), clip not wrap.
 #[test]
 fn quirks_game_defaults_are_documented() {
     let q = Quirks::game_defaults();
     assert!(!q.shift, "shift off = VIP: VX = VY then shift");
-    assert!(!q.load_store_inc, "load/store increment off = modern I");
+    assert!(
+        q.load_store_inc,
+        "load/store increment on = VIP: I advances"
+    );
     assert!(!q.jump_offset, "BNNN uses V0 (VIP), not VX");
     assert!(q.vf_reset, "8xy1/2/3 reset VF (VIP)");
     assert!(q.clip, "sprites clip at the screen edge");
