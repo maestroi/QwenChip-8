@@ -165,3 +165,18 @@ lines missing (PLAN M8 check)") and all three `grep -q '^version =
 "0.1.0"'` legs fail (root Cargo.toml has no version line). Owned by the
 open M8 item (PLAN names the root version line AND the m8.sh version-leg
 fix); no new increment.
+
+Run 25 (2026-12-11, every check run exactly once, exit codes read via
+redirection): evidence.sh ("ok (6157 bytes, 1573 non-zero)"), ./verify.sh
+("== PASS: format, build, tests, clippy, evidence ratchet"), m1.sh, m2.sh
+(both logos 0 mismatch px vs scripts/checks/refs), m3.sh (corax+ 2 px <= 2,
+flags 0 px, keypad cursor block, beep, quirks legs), m4.sh, m5.sh (36 bytes
+bottom 6 rows), m6.sh (frames 30/60/90 all differ), m7.sh (title band 5 px,
+craft moves x2->8, bullets fire) — all exit 0, identical to runs 23–24.
+`sh scripts/checks/m8.sh` still exits 1 solely on the version leg ("version
+lines missing (PLAN M8 check)"); tree verified this run: root Cargo.toml has
+no version line while chip8-core/ and chip8-cli/ carry `version = "0.1.0"`.
+Owned by the open M8 item; no new increment. Run 24's dead mid-attempt M8
+leftovers (root Cargo.toml, m8.sh edits, tests/test_m8_version.py) were
+discarded by the harness — `git status` empty before these checks, so the M8
+increment must land fresh.

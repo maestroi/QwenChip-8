@@ -1,33 +1,23 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M8 (first unchecked item, and the ONLY failing ground-truth check as
-of run 24: evidence.sh, ./verify.sh, m1–m7 all exit 0; m8.sh exits 1 solely on
-the version leg). Land BOTH halves the item names: add `version = "0.1.0"` to
-the root Cargo.toml, and correct m8.sh's version leg (line 36's
-`grep -c '^version' ... | grep -q 3` is unsatisfiable — multi-file `grep -c`
-emits per-file `file:count` lines; check each file's line individually). Proof:
-the M8 item's check exits 0 — `./verify.sh && sh scripts/checks/m8.sh &&
-grep -q '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"'
-chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`.
-Run 24 measured: core and cli already carry the line; only the root line and
-the m8.sh leg are missing.
+**Focus:** M8 (first unchecked item; the ONLY failing ground-truth check, runs 20–25) —
+add `version = "0.1.0"` to the root Cargo.toml and fix m8.sh's version leg (the multi-file
+`grep -c '^version' ... | grep -q 3` shape is unsatisfiable — check each file's line
+individually); proof: `./verify.sh && sh scripts/checks/m8.sh && grep -q '^version = "0.1.0"'
+Cargo.toml && grep -q '^version = "0.1.0"' chip8-core/Cargo.toml && grep -q '^version =
+"0.1.0"' chip8-cli/Cargo.toml` exits 0 (run 25 verified core/cli already carry the line,
+root has none, and the tree is clean — land the increment fresh, nothing partial exists).
 
-**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked `fix:`
-item, below M8 — no other fix/re-verify/ux item may be added while it is
-open), the [devops]/[ux] clone items and the final regression stay parked until
-M8 closes. Do not retry the blocked part-1a assertion shape as-is. 5-quirks is
-a non-goal; the M6 no-score ruling, the M7 wording ruling (now in
-ACCEPTANCE.md), the TUI key area, held-key scheduling and the ROM-faithful
-craft blink are closed.
+**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked `fix:` item, below
+M8 — no other fix/re-verify/ux item may be added while it is open), the [devops]/[ux] clone
+items and the final regression stay parked until M8 closes; do not retry the blocked
+part-1a assertion shape as-is; 5-quirks is a non-goal and the M6 no-score ruling, the M7
+wording ruling, the TUI key area and held-key scheduling are closed.
 
-**Watch:** m8's version line has been the sole failing ground-truth check for
-runs 20–24 while many increments went green — it is small, owned and now the
-only work item between the project and full green; do it first, let nothing
-queue ahead. The docs area drew 8+ identical TDD rejections ("new tests PASS on
-pre-change code") — the stale-binary cause is fixed and QA-PASSed, so the
-rejection is the assertion shape: exact-line assertions verified RED on a
-pre-change checkout, mandatory fresh subprocess build. Harness: read exit codes
-via redirection, never through a pipe.
+**Watch:** m8's version leg has been the sole failing check for runs 20–25 while other
+increments went green — small, owned, do it first, nothing queues ahead; run 24's M8
+attempt died mid-run (leftovers discarded) so do not assume any of its work exists.
+Harness: read exit codes via redirection, never through a pipe.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
