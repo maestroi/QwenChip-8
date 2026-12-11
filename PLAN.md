@@ -36,29 +36,7 @@ running its `(check: ...)` command and seeing its real output.
 ## Phase 3 — MVP: a person can really use it
 
 
-- [x] fix: List is unreadable at narrow widths — at 100 cols the Br8kout and Danm8ku
-  how-to lines truncate mid-sentence (a stray "." fragment lands on the next row) and
-  the footer hint drops its first characters at both 100 and 140 cols (od -c:
-  "a Up/Down move..." / "  Up/Down move..."). Fit or cleanly elide each description
-  and keep the footer hint whole. (check: tmux 100x40 capture shows every description
-  intact or cleanly elided and the footer hint beginning with its first key name)
 
-- [x] [M3] Rework the br8kout acceptance area as a whole — this item has taken a
-  QA reopening and a failed attempt, and the problem is wider than one piece:
-  GOAL.md success item 1 (line 11) still demands "the score changes", which is
-  unsourcable (br8kout has no score display — QA-verified against the ROM,
-  chip8Archive programs.json and the reference gif), while ACCEPTANCE.md M3
-  already carries the 2026-12-11 ruling dropping it. Bring GOAL.md success item
-  1 in line with that ruling — drop "the score changes" and name the behaviour
-  the acceptance must have: the game fills 64 columns x 16 half-block rows plus
-  status line, centred; the paddle slides with A and D; the ball bounces off
-  walls/paddle/bricks; bricks disappear when hit; brisk motion at 7
-  instructions per frame, Octo-default quirks off; no score required — so
-  GOAL.md, ACCEPTANCE.md, this plan and `./check.sh m3` (checks/pixels.py m3:
-  paddle slides, ball reversals, bricks clear) all state one observable
-  behaviour and none demands the unsourcable. Item check is the headless pixel
-  proxy; the real check is the [ux] play after this group.
-  (check: `./check.sh m3 && ! grep -q 'score changes' GOAL.md`)
 - [x] fix: TUI holds keys forever (terminals send no key-release): one 'd' tap in
   br8kout slides the paddle ~40 px/s continuously for 8+ s, wrapping at the edges —
   the player cannot stop or place it — and edge-detecting ROMs (6-keypad) freeze
