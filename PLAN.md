@@ -86,7 +86,7 @@ running its `(check: ...)` command and seeing its real output.
   change so no other ROM regresses. (check: `./check.sh m4` — title rows compared against
   the danm8ku.8o bitmap, mismatches=0, red on the current binary until the fix lands; then
   `./verify.sh` green)
-- [ ] fix: `--screenshot` writes an invalid PPM (T2, urgent — human ticket) — header
+- [x] fix: `--screenshot` writes an invalid PPM (T2, urgent — human ticket) — header
   "P6\n64 32\n255\n" followed by 2048 bytes (1 byte/pixel; P6 needs 6144): `identify
   out.ppm` fails "unable to read image data" and PIL silently pads to a wrong image, so the
   README's "Netpbm P6 64x32 PPM" cannot be opened. Write real P6 (expand each pixel to RGB)
