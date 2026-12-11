@@ -160,7 +160,7 @@ post-MVP polish, not an MVP blocker
   --tui line says the paddle moves with keys — red and fix land in this one
   increment so verify.sh passes afterwards. (check: `cargo build -p
   chip8-cli && python3 tests/test_paddle_docs.py` exits 0)
-- [ ] fix: the --help paddle assertion is proven able to fail and to reject
+- [!] fix: the --help paddle assertion is proven able to fail and to reject
   staleness (part 1a durability) — extend tests/test_paddle_docs.py with (a)
   a freshness guard: after the subprocess `cargo build -p chip8-cli`, fail
   loudly ("stale binary — the docs probe would be fooled") if
