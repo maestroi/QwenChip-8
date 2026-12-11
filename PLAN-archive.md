@@ -96,3 +96,18 @@
   from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
   /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
   with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] fix: roms/LICENSES.md line 9 documents the br8kout paddle as "A and D",
+  but the 2026-12-11 ux probe (.git/openloop-evidence/ux-clone-smoke/step5-
+  allkeys-probe.txt) measured that only hex keys 7 and 9 move the paddle (hold
+  7 -> paddle row 30 x58-63, hold 9 -> x2-7; a/d byte-identical to no-input).
+  Rewrite roms/LICENSES.md line 9 to name the hex paddle keys 7 and 9 so TUI
+  players and the M5 keys.txt use keys that actually react, and create
+  tests/test_paddle_docs.py asserting roms/LICENSES.md documents "7 and 9" and
+  not "paddle: A and D" — per NOTES 2026-12-11 the test must first be seen
+  failing on the old line, then the doc edit makes it pass, both in this one
+  increment so verify.sh stays green. (check: `python3 -m unittest
+  tests.test_paddle_docs` exits 0 and `! grep -rn 'A and D' roms/LICENSES.md
+  && grep -rn '7 and 9' roms/LICENSES.md`)
