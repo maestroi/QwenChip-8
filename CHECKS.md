@@ -66,6 +66,20 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   failing on deliberately wrong input: a keys script missing the `v` press
   leaves that box at 0 px changed, FAIL. Evidence:
   `.git/openloop-evidence/keypad-grid.txt`.
+- **narrow-list** (fix: list at narrow widths): `python3 checks/narrow_list.py`
+  — runs the real binary in tmux at 100x40 and inspects the rendered screen:
+  the footer hint is whole at column 0 (begins with its first key name "U"),
+  no stray fragment rows from wrapped lines, every description intact or
+  cleanly elided (ends "." or "…"), one row per roms/*.ch8. Exit 0 = all of it
+  (real output: `narrow-list ok: 100x40 footer whole at col 0, no stray
+  fragment rows, every description intact or cleanly elided`). Seen failing on
+  the pre-fix binary (deliberately wrong input):
+  `FAIL: footer hint is not whole / does not begin with its first key name:
+  [a Up/Down move, Enter plays, Esc or q quits]`, exit 1 — the wrapped
+  Danm8ku fragment garbled the footer. Evidence:
+  `.git/openloop-evidence/narrow-list.txt`. Driven by
+  `cargo test -p chip8-cli --test narrow_list` (was red on the old draw_list,
+  green after).
 - **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
   and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
   ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit

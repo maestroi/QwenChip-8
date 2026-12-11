@@ -162,14 +162,46 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
     }
 }
 
+/// Fit `text` into `width` terminal columns: unchanged when it fits, else
+/// cut at a word boundary and end with an ellipsis. A list line that would
+/// wrap leaves a stray fragment on the next row (the 100-col defect this
+/// replaces), so every drawn line must fit the terminal width.
+pub fn elide(text: &str, width: usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= width {
+        return text.to_string();
+    }
+    if width == 0 {
+        return String::new();
+    }
+    let taken: Vec<char> = chars.into_iter().take(width - 1).collect();
+    let mut cut = taken.len();
+    for i in (1..taken.len()).rev() {
+        if taken[i] == ' ' {
+            cut = i;
+            break;
+        }
+    }
+    let mut head: String = taken[..cut].iter().collect();
+    while head.ends_with(' ') {
+        head.pop();
+    }
+    format!("{head}\u{2026}")
+}
+
 fn draw_list(out: &mut Stdout, roms: &[PathBuf], selected: usize) -> Result<(), String> {
     execute!(out, Clear(ClearType::All)).map_err(|e| format!("draw: {e}"))?;
-    let (_, h) = terminal::size().map_err(|e| format!("terminal size: {e}"))?;
+    let (w, h) = terminal::size().map_err(|e| format!("terminal size: {e}"))?;
     let top = h.saturating_sub(roms.len() as u16 + 2) / 2;
+    // A row prints at column 2 as marker(1) + space(1) + title field(14) +
+    // space(1) + how-to, so the row ends at column 18 + how-to and must stay
+    // inside the last column: the description gets w - 19 columns.
+    let budget = w.saturating_sub(19) as usize;
     for (i, path) in roms.iter().enumerate() {
         let info = rom_info(&file_name(path));
         let marker = if i == selected { '>' } else { ' ' };
-        let line = format!("{marker} {:<14} {}", info.title, info.howto);
+        let howto = elide(&info.howto, budget);
+        let line = format!("{marker} {:<14} {}", info.title, howto);
         execute!(
             out,
             cursor::MoveTo(2, top + i as u16),
@@ -178,10 +210,14 @@ fn draw_list(out: &mut Stdout, roms: &[PathBuf], selected: usize) -> Result<(), 
         )
         .map_err(|e| format!("draw: {e}"))?;
     }
+    // The footer hint prints whole at column 0, so it always begins with its
+    // first key name; it is elided only if the terminal is narrower than it.
+    let footer = elide("Up/Down move, Enter plays, Esc or q quits", w as usize);
     execute!(
         out,
-        cursor::MoveTo(2, top + roms.len() as u16),
-        Print("Up/Down move, Enter plays, Esc or q quits")
+        cursor::MoveTo(0, top + roms.len() as u16),
+        Print(footer),
+        style::ResetColor
     )
     .map_err(|e| format!("draw: {e}"))?;
     out.flush().map_err(|e| format!("draw: {e}"))
