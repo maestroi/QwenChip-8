@@ -50,9 +50,18 @@ fn fx55_advances_i_by_x_plus_one() {
     // I advanced: bytes 0xAA/0x55 drawn at rows 5/6 from x=15. With I left
     // unchanged the DRW would redraw the stored 0x0F/0xF0 instead — the
     // exact opposite pattern (0x0F lights row 5 at x19..22, not x15/17).
-    assert!(s[5][15], "row 5 first pixel: 0xAA MSB is 1 (I advanced past the store)");
-    assert!(s[5][17], "row 5: 0xAA bit 5 is 1 (second lit pixel of 0xAA)");
-    assert!(!s[6][15], "row 6 first pixel: 0x55 MSB is 0 (0xF0 would light it)");
+    assert!(
+        s[5][15],
+        "row 5 first pixel: 0xAA MSB is 1 (I advanced past the store)"
+    );
+    assert!(
+        s[5][17],
+        "row 5: 0xAA bit 5 is 1 (second lit pixel of 0xAA)"
+    );
+    assert!(
+        !s[6][15],
+        "row 6 first pixel: 0x55 MSB is 0 (0xF0 would light it)"
+    );
     assert!(s[6][16], "row 6: 0x55 bit 6 is 1");
 }
 
@@ -86,7 +95,13 @@ fn fx65_advances_i_by_x_plus_one() {
     let s = c.screen();
     // I advanced: 0xAA/0x55 drawn. I unchanged would draw 0x01/0x02: row 5
     // would light only x=22 (0x01's LSB), not x=15.
-    assert!(s[5][15], "row 5 first pixel: 0xAA MSB is 1 (I advanced past the load)");
-    assert!(!s[5][22], "row 5 last pixel: 0xAA LSB is 0 (0x01 would light it)");
+    assert!(
+        s[5][15],
+        "row 5 first pixel: 0xAA MSB is 1 (I advanced past the load)"
+    );
+    assert!(
+        !s[5][22],
+        "row 5 last pixel: 0xAA LSB is 0 (0x01 would light it)"
+    );
     assert!(s[6][16], "row 6: 0x55 bit 6 is 1 (0x02 would not)");
 }
