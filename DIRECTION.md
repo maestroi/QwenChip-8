@@ -1,28 +1,33 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M7 [ux] item (first unchecked): a tester plays Danm8ku in the real
-TUI over a pty (title visible, key press starts play, craft moves/fires, Esc
-restores the terminal) and appends the real output to NOTES.md as
-"- [ux] M7 TUI report"; proof: that item's grep check exits 0 with QA
-reviewing the pasted content (marker alone is weak — see CHECKS.md). The prior
-m7.sh-sharpening focus is CONSUMED: run 23 measured m7.sh PASS on the strong
-legs (title band 5 px vs reference, craft moves x2->8, bullets fire; increment
-c743078, QA-PASS). Next after the ux report: M8 (the only failing check —
-root version line + m8.sh version leg), then the docs fix (moved below M8).
+**Focus:** M8 (first unchecked item, and the ONLY failing ground-truth check as
+of run 24: evidence.sh, ./verify.sh, m1–m7 all exit 0; m8.sh exits 1 solely on
+the version leg). Land BOTH halves the item names: add `version = "0.1.0"` to
+the root Cargo.toml, and correct m8.sh's version leg (line 36's
+`grep -c '^version' ... | grep -q 3` is unsatisfiable — multi-file `grep -c`
+emits per-file `file:count` lines; check each file's line individually). Proof:
+the M8 item's check exits 0 — `./verify.sh && sh scripts/checks/m8.sh &&
+grep -q '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"'
+chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`.
+Run 24 measured: core and cli already carry the line; only the root line and
+the m8.sh leg are missing.
 
-**Parked:** CI, the Phase-5 [ux] clone items, and the consolidated
-`--help`/tui.rs docs fix (now ONE unchecked item BELOW M8) stay parked; the
-M7-conditional "ux report found a defect" fix waits for the report. Do not
-retry the blocked part-1a assertion shape as-is. 5-quirks is a non-goal; the
-TUI key area, held-key scheduling and the no-score ruling are closed.
+**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked `fix:`
+item, below M8 — no other fix/re-verify/ux item may be added while it is
+open), the [devops]/[ux] clone items and the final regression stay parked until
+M8 closes. Do not retry the blocked part-1a assertion shape as-is. 5-quirks is
+a non-goal; the M6 no-score ruling, the M7 wording ruling (now in
+ACCEPTANCE.md), the TUI key area, held-key scheduling and the ROM-faithful
+craft blink are closed.
 
-**Watch:** The docs area drew 8+ identical TDD rejections ("new tests PASS on
-pre-change code") plus two context-overflow ABORTs; the stale-binary cause is
-fixed and QA-PASSed, so the rejection is the assertion shape — the consolidated
-item demands exact-line assertions verified RED on a pre-change checkout, kept
-small. New this run: piping a check script into head/tail masks its exit code
-(hit on m8: `| tail` reported 0 while the script exits 1) — read exit codes by
-redirection, never through a pipe.
+**Watch:** m8's version line has been the sole failing ground-truth check for
+runs 20–24 while many increments went green — it is small, owned and now the
+only work item between the project and full green; do it first, let nothing
+queue ahead. The docs area drew 8+ identical TDD rejections ("new tests PASS on
+pre-change code") — the stale-binary cause is fixed and QA-PASSed, so the
+rejection is the assertion shape: exact-line assertions verified RED on a
+pre-change checkout, mandatory fresh subprocess build. Harness: read exit codes
+via redirection, never through a pipe.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -64,23 +69,19 @@ redirection, never through a pipe.
   chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
   pinned by tests/test_br8kout_score_ruling.py and ACCEPTANCE M6) is the final
   word — no further reconciliation work; PLAN's MVP wording now drops it.
-  (Run 19's order directive for the MVP remainder is consumed — superseded by
-  run 22.)
 - (2026-12-11, run 20) MVP (M6) is CLOSED: the [ux] M6 re-check went green +
   QA-PASS (commit 434dc84, archived) — do not reopen M6. Also settled: the old
   M8 check was unsatisfiable as written — `grep -c` on multiple files emits
   per-file counts, so `| grep -q 3` never matches even after the version line
   is added (verified by simulation; re-confirmed run 22), and `! grep -rn
   unsafe` fails on doc comments that say "no unsafe" — PLAN's M8 item carries
-  the corrected check. (Run 20's "docs fix -> M7 -> M8/CI/Phase-5" order
-  directive is superseded by run 22.)
-- (2026-12-11, run 23) Run-22 rulings re-confirmed, one amended: ground truth
-  run once each — evidence.sh, ./verify.sh, m1–m7 PASS; m8 exits 1 solely on
-  the version leg, owned by the open M8 item (no new increment). The
-  consolidated `--help`/tui.rs docs item remains the ONE docs fix (subsumes the
-  two blocked `- [!]` part-1a items and parts 1b/2/tui.rs-doc legs; exact-line
-  assertions verified RED on a pre-change checkout) but its placement moves
-  from "below M7" to BELOW M8: m8 is the only failing ground-truth check and a
-  small concrete fix, so it goes ahead of repeatedly-rejected docs polish.
-  (This bullet supersedes the run-22 bullet's placement directive; its other
-  content lives on in the PLAN item itself.)
+  the corrected check.
+- (2026-12-11, run 24) The m8 version-leg failure is owned by the open M8 item
+  (no new increment); run 23's placement directive is CONSUMED — the docs fix
+  item sits below M8 in PLAN.md as written, and the consolidated docs item
+  remains the ONE docs fix (subsumes the blocked `- [!]` part-1a items). New:
+  ACCEPTANCE M7's "craft sits low and shoots upward while bullets descend" is
+  ruled out — contradicted by the unmodified CC0 ROM (two QA-PASSed [ux] M7
+  reports: craft y=7..11, bullets horizontal/left, no player-fire code, 2-frame
+  XOR blink ROM-faithful); ACCEPTANCE.md M7 is rewritten to the ROM's real
+  behaviour — do not re-litigate.
