@@ -92,7 +92,7 @@ running its `(check: ...)` command and seeing its real output.
 
 ## Phase 3 — MVP: a person can really use it
 
-- [ ] [M1] The workspace builds and the gate is green: root `Cargo.toml` with
+- [x] [M1] The workspace builds and the gate is green: root `Cargo.toml` with
   members chip8-core/chip8-cli exists, and `./verify.sh` prints
   `PASS: fmt, build, tests, clippy`, exit 0 — fmt clean, all targets build,
   tests green, clippy `-D warnings` clean, `Cargo.lock` committed. The
