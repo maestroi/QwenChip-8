@@ -72,3 +72,16 @@
   reference picture decides); quirks defaults chosen
   and documented in a comment/README section. (check: `sh
   scripts/checks/m3.sh`)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
+  headless on known input, writes `.git/openloop-evidence/frame.ppm` +
+  `evidence.txt`, fails below `evidence.min` (raise-only), and verify.sh
+  prints "Evidence ratchet". The floor is weak today: `evidence.min` is 1, so
+  "evidence: ok" proves almost nothing — raise it to a meaningful raise-only
+  floor (2026-12-11: the logo frame has 1573 non-zero bytes; e.g. >= 1000).
+  (check: `sh scripts/evidence.sh && ./verify.sh` exits 0 with the PASS line
+  containing ", evidence ratchet"; plus a raise-only spot check: with a
+  temporarily higher `evidence.min` in a `/tmp/opencode` copy, the script
+  exits non-zero; plus `cat evidence.min` shows the raised floor)
