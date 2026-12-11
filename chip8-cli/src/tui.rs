@@ -48,6 +48,8 @@ pub fn key_from_byte(b: u8) -> Option<u8> {
         b'2' => Some(0x1),
         b'3' => Some(0x2),
         b'4' => Some(0x3),
+        b'5' => Some(0x5), // Danm8ku control digit (up); 'w' alias kept
+        b'8' => Some(0x8), // Danm8ku control digit (down); 's' alias kept
         b'q' => Some(0x4),
         b'w' => Some(0x5),
         b'e' => Some(0x6),
