@@ -112,7 +112,7 @@ evidence pasted) comes last, in M8.
   down at frame 8 — old scheduling releases it), then fix so a re-press
   cancels/reschedules that key's pending release. (check:
   `cargo test -p chip8-cli --test tui_hold_key && ./verify.sh` both exit 0)
-- [ ] fix: TUI held key '7' visibly moves the paddle the right way, smoothly —
+- [x] fix: TUI held key '7' visibly moves the paddle the right way, smoothly —
   write tests/test_tui_hold_key.py (pty harness like tests/test_tui_paddle_keys.py:
   TERM=xterm 80x24, absolute-deadline drains, half-block frames decoded to the
   64x32 grid): (a) stability control — no-key row-30 span unchanged; (b) ~30Hz key
