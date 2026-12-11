@@ -102,3 +102,13 @@
   behaviour and none demands the unsourcable. Item check is the headless pixel
   proxy; the real check is the [ux] play after this group.
   (check: `./check.sh m3 && ! grep -q 'score changes' GOAL.md`)
+
+## Phase 3 — MVP: a person can really use it
+
+- [x] fix: TUI holds keys forever (terminals send no key-release): one 'd' tap in
+  br8kout slides the paddle ~40 px/s continuously for 8+ s, wrapping at the edges —
+  the player cannot stop or place it — and edge-detecting ROMs (6-keypad) freeze
+  their idle blink and never respond. Synthesise a release (auto-release after a
+  short hold, or release on the next key event) so a tap nudges and a hold slides.
+  (check: tmux 100x40, br8kout, single 'd' tap -> paddle moves a few px then stops
+  within ~0.5 s; 6-keypad from the list responds to a tap)
