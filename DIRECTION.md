@@ -1,31 +1,25 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** MVP is met headless (evidence + m1–m7 all green this run); the one
-remaining MVP item is the first unchecked: `- [ ] [ux] re-check` — re-run the M6
-TUI play session over a pty after the key fixes (7/9 move the paddle matching
-headless ground truth, held key smooth, ball/bricks animate, Esc restores).
-Proof: `python3 tests/test_tui_paddle_keys.py && python3
-tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check' NOTES.md`.
-Then the --help/tui.rs docs item, then M7 (sharpen m7.sh so it proves play
-starts, not just that input changes the frame).
+**Focus:** close the first unchecked item — the docs fix: `chip8-cli --help`
+and the tui.rs module doc must name the TUI paddle keys 7/9 (extend
+tests/test_paddle_docs.py FIRST with the --help assertion, RED on current
+--help); proof: `python3 tests/test_paddle_docs.py` exits 0. Then M7: sharpen
+`sh scripts/checks/m7.sh` so it proves play actually starts (craft moves/fires),
+not just that input changes the frame. MVP (M6) is CLOSED — do not reopen it.
 
-**Parked:** M7 and everything in Phase 5 (CI, fresh-clone ux items, M8) stay
-after the MVP. m8.sh's version-lines failure is covered by the open M8 item —
-do not pull it forward or duplicate it. Do not reopen the landed '7'/'9'
-mapping or held-key scheduling, and do not re-investigate TUI direction or the
-score: both closed (7=LEFT, 9=RIGHT; the ROM draws no score). 5-quirks is a
-non-goal.
+**Parked:** M8/CI/Phase-5 ux items stay after M7. m8.sh's version-lines
+failure is owned by the open M8 item (its check was corrected this run; the
+item names the m8.sh version-leg fix) — do not add a duplicate fix item or
+pull it forward. TUI '7'/'9' mapping, held-key scheduling, direction and the
+no-score ruling are closed; 5-quirks is a non-goal.
 
-**Watch:** run 19 ground truth once each: evidence.sh, m1–m7 PASS; m8 fails
-solely on the version lines (open M8 item — no new increment). No repeated
-failure pattern: the six-session TUI key area and the score ruling are both
-closed; nothing is being polished over an open root cause. The only standing
-weaknesses are the known ones (m7.sh input-leg, [ux] marker-greps), each
-already owned by an open item or a ruling.
+**Watch:** run 20, each check once: evidence.sh/verify.sh/m1–m7 all PASS; m8
+fails solely on the version lines (owned). No repeated failure pattern. New
+defect class found this run: the M8 check itself was unsatisfiable as written
+(version grep) and wrong on comments (unsafe grep) — corrected in PLAN.
+Audit other check commands for the same class before closing their items.
 
 **Rulings:**
-- MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
-  correctness/evidence work beneath it; M7, M8 and CI come after the MVP.
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
   the games in `roms/` play, document them, do not chase the quirks ROM.
 - M2/M3 references are the upstream suite's own documented screens
@@ -69,3 +63,15 @@ already owned by an open item or a ruling.
   Ground truth re-run once each: evidence.sh + m1–m7 PASS, m8 fails solely on
   the version lines (open M8 item — no new increment, confirming run 18).
   Order for the MVP remainder: [ux] M6 re-check -> docs polish -> M7.
+- (2026-12-11, run 20) MVP (M6) is CLOSED: the [ux] M6 re-check went green +
+  QA-PASS (commit 434dc84, archived) and this run's ground truth (each run
+  once) was evidence.sh + ./verify.sh + m1–m7 all PASS, m8 failing solely on
+  the version lines (owned by the open M8 item). All remaining PLAN work is
+  post-MVP; order per run 19: docs fix -> M7 -> M8/CI/Phase-5. Ruling 1
+  (MVP-is-M6 boundary) retired as consumed by this state. Also settled: the
+  old M8 check was unsatisfiable as written — `grep -c` on multiple files
+  emits per-file counts, so `| grep -q 3` never matches even after the version
+  line is added (verified by simulation), and `! grep -rn unsafe` fails on doc
+  comments that say "no unsafe" — PLAN's M8 item now carries a corrected check
+  and names the m8.sh version-leg fix (add the root version line; Cargo
+  accepts a top-level `version` key in a virtual manifest, build verified).

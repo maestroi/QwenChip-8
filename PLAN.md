@@ -56,7 +56,9 @@ evidence pasted) comes last, in M8.
 ## Phase 2 — Milestones M1–M4: buildable, correct core, measured
 
 
-## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP) — CLOSED 2026-12-11 (M6 [ux]
+re-check green + QA-PASS, commit 434dc84); the open `fix:` item below is
+post-MVP polish, not an MVP blocker
 
 - [x] fix: TUI paddle key '9' visibly moves the paddle the other way — extend
   tests/test_tui_paddle_keys.py with a '9'-burst assertion (row-30 span moves
@@ -143,12 +145,21 @@ evidence pasted) comes last, in M8.
   evidence ratchet" and exits 0; every ROM's source+licence recorded in
   `roms/LICENSES.md`; quirks defaults documented; no `unsafe` and no external
   emulation crates; version `0.1.0` recorded in all three `Cargo.tomls`
-  (2026-12-11: `grep -c '^version'` gives 0 root / 1 core / 1 cli — the root
-  virtual manifest has no version line, so the check's `grep -q 3` fails
-  until one is added); NOTES.md contains pasted real evidence output per
-  milestone. (check: `./verify.sh && ! grep -rn unsafe --include='*.rs'
-  chip8-core chip8-cli && grep -c '^version' Cargo.toml chip8-core/Cargo.toml
-  chip8-cli/Cargo.toml | grep -q 3`)
+  (2026-12-11 run 20 correction: root has no version line — `grep -c '^version'`
+  gives 0 root / 1 core / 1 cli — and the OLD check was unsatisfiable as
+  written: `grep -c` on multiple files emits per-file `file:count` lines
+  (1/1/1), so `| grep -q 3` never matches even after the line is added
+  (verified by simulation in /tmp/opencode/vtest); and `! grep -rn unsafe
+  --include='*.rs'` fails on the existing doc comments that say "no unsafe" —
+  the criterion is "no unsafe outside comments", which
+  `scripts/checks/m8.sh` grades correctly today. Cargo accepts a top-level
+  `version` key in a virtual manifest (build verified), so the M8 work is:
+  add `version = "0.1.0"` to the root Cargo.toml and correct m8.sh's version
+  leg the same way. NOTES.md contains pasted real evidence output per
+  milestone. (check: `./verify.sh && sh scripts/checks/m8.sh && grep -q
+  '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"'
+  chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`
+  exits 0)
 - [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
   runs `./verify.sh` offline (zero deps), the workspace builds from a clean
   clone of committed state (nothing untracked required), `Cargo.lock`
