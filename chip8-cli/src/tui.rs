@@ -64,6 +64,41 @@ pub fn key_from_byte(b: u8) -> Option<u8> {
     }
 }
 
+/// Pending auto-release bookkeeping for TUI key taps, extracted from the
+/// run loop so the scheduling is unit-testable
+/// (chip8-cli/tests/tui_hold_key.rs). One key byte = a press whose
+/// auto-release is due KEY_TAP_FRAMES frames later.
+#[derive(Default)]
+pub struct PendingReleases {
+    pending: Vec<(u32 /*due frame*/, u8 /*key*/)>,
+}
+
+impl PendingReleases {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Record a press of `key` at `frame`; its auto-release is due at
+    /// frame + KEY_TAP_FRAMES.
+    pub fn press(&mut self, frame: u32, key: u8) {
+        self.pending.push((frame + KEY_TAP_FRAMES, key));
+    }
+
+    /// Remove and return the keys whose release is due at `frame`.
+    pub fn take_due(&mut self, frame: u32) -> Vec<u8> {
+        let mut due = Vec::new();
+        self.pending.retain(|&(d, k)| {
+            if d <= frame {
+                due.push(k);
+                false
+            } else {
+                true
+            }
+        });
+        due
+    }
+}
+
 /// Run the TUI until Esc. The terminal is saved with `stty -g` and restored
 /// on every exit path.
 pub fn run_tui(rom: &[u8], q: Quirks) -> io::Result<()> {
@@ -96,7 +131,7 @@ fn run_loop(rom: &[u8], q: Quirks) -> io::Result<()> {
 
     let mut stdout = io::stdout();
     let mut frame: u32 = 0;
-    let mut releases: Vec<(u32, u8)> = Vec::new();
+    let mut releases = PendingReleases::new();
     loop {
         while let Ok(b) = rx.try_recv() {
             if b == 0x1B {
@@ -104,17 +139,12 @@ fn run_loop(rom: &[u8], q: Quirks) -> io::Result<()> {
             }
             if let Some(k) = key_from_byte(b) {
                 cpu.set_key(k, true);
-                releases.push((frame + KEY_TAP_FRAMES, k));
+                releases.press(frame, k);
             }
         }
-        releases.retain(|&(due, k)| {
-            if due <= frame {
-                cpu.set_key(k, false);
-                false
-            } else {
-                true
-            }
-        });
+        for k in releases.take_due(frame) {
+            cpu.set_key(k, false);
+        }
         cpu.tick(FRAME_MS);
         write!(stdout, "\x1b[H{}", half_block_lines(&cpu.framebuffer()))?;
         stdout.flush()?;
