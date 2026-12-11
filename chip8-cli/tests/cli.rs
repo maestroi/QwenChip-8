@@ -88,7 +88,9 @@ fn parse_keys_file() {
     );
 }
 
-/// Netpbm P6: header `P6\n64 32\n255\n`, then 64*32 bytes, one per pixel.
+/// Netpbm P6 (T2, re-recorded): header `P6\n64 32\n255\n`, then one RGB
+/// triplet per pixel — the real P6 binary format (the old 1-byte/px 2061-byte
+/// golden was our own invalid output; spec values in tests/ppm_valid.rs).
 #[test]
 fn ppm_is_p6_64x32() {
     let mut screen = [[false; 64]; 32];
@@ -96,10 +98,26 @@ fn ppm_is_p6_64x32() {
     let bytes = ppm_bytes(&screen);
     let header = b"P6\n64 32\n255\n";
     assert_eq!(&bytes[..header.len()], header, "PPM header");
-    assert_eq!(bytes.len(), header.len() + 64 * 32, "one byte per pixel");
-    assert_eq!(bytes[header.len()], 0xFF, "lit pixel is white");
-    assert_eq!(bytes[header.len() + 1], 0x00, "unlit pixel is black");
-    assert_eq!(bytes[header.len() + 64], 0x00, "pixel (0,1) is black");
+    assert_eq!(
+        bytes.len(),
+        header.len() + 64 * 32 * 3,
+        "P6 stores RGB triplets (3 bytes per pixel)"
+    );
+    assert_eq!(
+        &bytes[header.len()..header.len() + 3],
+        &[0xFF, 0xFF, 0xFF],
+        "lit pixel is white RGB"
+    );
+    assert_eq!(
+        &bytes[header.len() + 3..header.len() + 6],
+        &[0x00, 0x00, 0x00],
+        "unlit pixel is black RGB"
+    );
+    assert_eq!(
+        &bytes[header.len() + 3 * 64..header.len() + 3 * 64 + 3],
+        &[0x00, 0x00, 0x00],
+        "pixel (0,1) is black RGB"
+    );
 }
 
 /// ROM metadata table: titles from the chip8Archive, speeds per GOAL.md.

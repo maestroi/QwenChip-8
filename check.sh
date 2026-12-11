@@ -95,8 +95,14 @@ m6) # headless contract: valid run exits 0 writing a P6 64 32 PPM; a bogus
     printf 'P6\n64 32\n255\n' >"$SCRATCH/m6.hdr"
     head -c 13 "$SCRATCH/m6.ppm" >"$SCRATCH/m6.head"
     cmp -s "$SCRATCH/m6.hdr" "$SCRATCH/m6.head" || fail "screenshot header is not P6 64 32 255"
-    size=$(wc -c <"$SCRATCH/m6.ppm" | tr -d ' ')
-    [ "$size" -eq 2061 ] || fail "screenshot is $size bytes, expected 2061 (13+64*32)"
+    # T2: real-reader contract — ImageMagick must open it as a 64x32 PPM
+    # (the old 2061-byte pin was a golden of our own invalid 1-byte/px output).
+    identify "$SCRATCH/m6.ppm" >/dev/null 2>&1 || fail "identify cannot open the screenshot (invalid P6)"
+    info=$(identify "$SCRATCH/m6.ppm" 2>/dev/null)
+    case "$info" in
+        *PPM*64x32*) ;;
+        *) fail "identify reports '$info', expected a 64x32 PPM" ;;
+    esac
     one_line_error "bogus ROM path" "$BIN" --headless --frames 5 \
         --screenshot "$SCRATCH/m6b.ppm" "$SCRATCH/definitely-missing.ch8"
     : >"$SCRATCH/empty.ch8"

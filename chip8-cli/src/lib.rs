@@ -191,13 +191,17 @@ pub fn parse_keys(text: &str) -> Result<Vec<KeyInput>, String> {
 }
 
 /// Render the framebuffer as Netpbm P6 bytes: header `P6\n64 32\n255\n`,
-/// then one byte per pixel (0xFF lit, 0x00 off), row by row.
+/// then one RGB triplet per pixel (lit = FF FF FF, off = 00 00 00), row by
+/// row — the real P6 binary format (3 bytes/pixel, 6157 bytes total), which
+/// standard readers (`identify`, PIL) open. (T2: the old writer emitted one
+/// byte per pixel under the P6 header — 2061 bytes — which no reader accepts.)
 pub fn ppm_bytes(screen: &[[bool; 64]; 32]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(13 + 64 * 32);
+    let mut out = Vec::with_capacity(13 + 64 * 32 * 3);
     out.extend_from_slice(b"P6\n64 32\n255\n");
     for row in screen {
         for &px in row.iter() {
-            out.push(u8::from(px) * 0xFF);
+            let v = u8::from(px) * 0xFF;
+            out.extend_from_slice(&[v, v, v]);
         }
     }
     out

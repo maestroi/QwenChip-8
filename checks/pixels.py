@@ -43,9 +43,10 @@ def run_cli(rom, frames, screenshot, keys=None):
 
 def load_ppm(path):
     d = open(path, "rb").read()
-    if d[:13] != b"P6\n64 32\n255\n" or len(d) != 2061:
-        raise SystemExit(f"FAIL: {path} is not a 64x32 P6 PPM")
-    return [[d[13 + y * 64 + x] > 127 for x in range(64)] for y in range(32)]
+    # Real P6: 13-byte header + one RGB triplet per pixel (6157 bytes total).
+    if d[:13] != b"P6\n64 32\n255\n" or len(d) != 13 + 64 * 32 * 3:
+        raise SystemExit(f"FAIL: {path} is not a 64x32 P6 PPM (real RGB format)")
+    return [[d[13 + (y * 64 + x) * 3] > 127 for x in range(64)] for y in range(32)]
 
 
 def mismatches(grid, ref_png):

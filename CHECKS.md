@@ -63,7 +63,7 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   Seen failing on deliberately wrong input: same comparison against
   1-chip8-logo's screen gives `mismatches: 546`, exit 1.
   Command:
-  `./target/debug/chip8-cli --headless --frames 10 --screenshot /tmp/opencode/ibm.ppm roms/2-ibm-logo.ch8 && python3 -c "from PIL import Image; d=open('/tmp/opencode/ibm.ppm','rb').read(); ours=Image.frombytes('L',(64,32),bytes(d[13:])); ref=Image.open('.git/openloop-ref/ibm-logo.png').convert('L').resize((64,32),Image.BOX); m=sum(1 for x,y in zip(ref.getdata(),ours.getdata()) if (x>127)!=(y>127)); print('ibm mismatches:',m); raise SystemExit(1 if m else 0)"`
+  `./target/debug/chip8-cli --headless --frames 10 --screenshot /tmp/opencode/ibm.ppm roms/2-ibm-logo.ch8 && python3 -c "from PIL import Image; ours=Image.open('/tmp/opencode/ibm.ppm').convert('L'); ref=Image.open('.git/openloop-ref/ibm-logo.png').convert('L').resize((64,32),Image.BOX); m=sum(1 for x,y in zip(ref.getdata(),ours.getdata()) if (x>127)!=(y>127)); print('ibm mismatches:',m); raise SystemExit(1 if m else 0)"`
 - **flags-reference** (M5): `python3 checks/pixels.py check-screen roms/4-flags.ch8 2000 flags.png`
   — renders the flags ROM headless and compares it against flags.png fetched at
   runtime from the REFERENCES.md URL (box-downscale the 12x picture to 64x32,
@@ -149,13 +149,16 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   losses). Evidence: `.git/openloop-evidence/ball-loss.txt` (incl. the tmux
   100x40 play: banner at row 20 ~6 s in, 8 brick rows redrawn after).
 - **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
-  and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
-  ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit
-  0 = all of it (real output: `m6 ok: headless contract holds (valid run, bogus
-  path, empty ROM)`). WEAK (T2, 2026-12-11): the 2061-byte size pin is a golden
-  recorded from our own output, and the stream is not a valid P6 (1 byte/px under
-  a P6 header — `identify` rejects it); the T2 fix: increment replaces the pin
-  with a real-reader assertion.
+  and writes a real Netpbm P6 PPM: `P6\n64 32\n255\n` header + RGB triplets
+  (6157 bytes), which ImageMagick `identify` must open as a 64x32 PPM (T2 fix
+  2026-12-11: the old 2061-byte 1-byte/px pin was a golden of our own invalid
+  output — `identify` rejected it; the pin is replaced by this real-reader
+  assertion); a bogus path and an empty ROM each give one `chip8-cli:`-prefixed
+  line, exit 1, never "panicked". Exit 0 = all of it (real output: `m6 ok:
+  headless contract holds (valid run, bogus path, empty ROM)`). Seen failing
+  on deliberately wrong input: an old-format file (P6 header + 2048 bytes)
+  gives `identify-im6.q16: unable to read image data` rc=1, so the assertion
+  fails closed on the invalid stream.
 - **navigation-pty** (M7): `./check.sh m7` — python3-pty drives the real binary:
   Esc in a game returns to the list, Esc in the list quits, and the terminal is
   clean after both (cursor visible, echo on, prompt on a clean line). Exit 0 =
