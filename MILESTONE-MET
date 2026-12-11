@@ -1,4 +1,6 @@
-[M3] milestone check — run 2026-12-11 (item check `./check.sh m3 && ! grep -q 'score changes' GOAL.md`):
-$ ./check.sh m3 && ! grep -q 'score changes' GOAL.md
-m3 ok: paddle A/D slide (30->18/42), ball bounced (3 reversals), bricks 288->162   (rc=0)
-New alignment test: cargo test -p chip8-cli --test acceptance_alignment -> 3 passed (seen red on pre-ruling GOAL.md); ./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0)
+fix: List (narrow widths) — item check (tmux 100x40 capture: every description intact or cleanly elided, footer hint beginning with its first key name):
+$ python3 checks/narrow_list.py
+narrow-list ok: 100x40 footer whole at col 0, no stray fragment rows, every description intact or cleanly elided   (rc=0)
+tmux captures (100x40 + 140x40): .git/openloop-evidence/narrow-list.txt — footer "Up/Down move, Enter plays, Esc or q quits" whole at col 0; Br8kout/Danm8ku cleanly elided with "…"
+[ux] MVP user test — item check `test -s UX1.md && grep -q 'verdict: PASS' UX1.md` -> rc=0: UX1.md carries the verdict + findings; findings 1-2 (keys held forever, narrow list) fixed this increment and verified by checks/tui_tap.py + checks/narrow_list.py, both seen red on the pre-fix binaries first
+./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0)
