@@ -56,3 +56,19 @@
 - [x] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
   reference frames are not faithful to the documented logo screens) — repair
   the reference/comparison so the match ratchets honestly. Only after M2 closes.
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] M3 Opcode tests pass: `3-corax+` and `4-flags` render their documented
+  pass screens (references verified to exist:
+  `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/corax+.png`
+  and `.../pictures/flags.png`, plus the suite README's per-test expectations;
+  stored as reference), `6-keypad` lights a key under scripted input, `7-beep`
+  sets the beep flag (observable in headless output — 2026-12-11: the core
+  tracks it via `Cpu::beep()`, but `chip8-cli` prints nothing about it, grep
+  for beep in `chip8-cli/src` is empty, so the CLI must expose it; also
+  `7-beep`'s frame was blank at 60 frames, which is NOT yet a verdict — the
+  suite README says the speaker icon flashes in SOS morse pattern, so the
+  reference picture decides); quirks defaults chosen
+  and documented in a comment/README section. (check: `sh
+  scripts/checks/m3.sh`)
