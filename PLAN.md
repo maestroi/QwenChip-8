@@ -147,7 +147,7 @@ post-MVP polish, not an MVP blocker
 
 ## Urgent — T1 (user bug, 2026-12-11; ABOVE all other unchecked work)
 
-- [ ] re-verify: M6 "Br8kout playable in the TUI over SSH" (T1, urgent) — the
+- [x] re-verify: M6 "Br8kout playable in the TUI over SSH" (T1, urgent) — the
   user ran `chip8-cli --tui roms/br8kout.ch8` in a real terminal over SSH: the
   screen is NEVER cleared, so bricks are drawn on top of the old shell text,
   rows land in the wrong places, and the shell is left with pieces after
