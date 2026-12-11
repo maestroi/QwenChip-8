@@ -1,6 +1,6 @@
-(T1) TUI playable over SSH again — screen takeover landed (increment 6b13cda).
-$ sh scripts/checks/t1-screen.sh && cargo test -p chip8-cli --test tui_pty   (exit 0)
-t1-screen: game region matches the headless reference (8 cell diffs within the 16-cell capture-jitter tolerance, 301 lit cells) and no shell text remains outside it
-t1-screen: Esc restored a clean, working shell prompt (echo OK, no glyph leftovers)
-t1-screen: PASS
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+M8 Done — first unchecked PLAN item, commit b42a5fe (+ docs).
+
+Check (PLAN.md M8, run exactly):
+`./verify.sh && sh scripts/checks/m8.sh && grep -q '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"' chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`
+-> M8_FULL_EXIT=0; verify.sh prints "== PASS: format, build, tests, clippy, evidence ratchet" + "evidence: ok (6157 bytes, 1573 non-zero)"; m8.sh prints "m8: version recorded / m8: PASS"; `python3 -m unittest discover -s tests` -> "Ran 29 tests ... OK".
+TDD: tests/test_m8_version.py RED on pre-change tree (root Cargo.toml lacks version; m8.sh `grep -q 3` leg), GREEN after.
