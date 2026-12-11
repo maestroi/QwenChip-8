@@ -1,4 +1,4 @@
-fix: Br8kout "score changes" — ruling recorded (ROM draws no score), check passes:
-$ sh scripts/checks/m6.sh -> "m5: PASS / m6: frames at 30, 60 and 90 all differ — Br8kout is alive headless / m6: PASS" exit 0
-$ ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0; python3 -m unittest discover -s tests -> "Ran 24 tests ... OK"
-Ruling evidence: roms/br8kout.ch8 byte-identical to the chip8Archive reference (cmp IDENTICAL, sha256 a1589caa...), whose Octo source draws only paddle/ball/brick sprites — no score rendering; rows 0-1 measured max 4 px ball trail over f30..f2400 (digits need >=8). ACCEPTANCE M6 edited; pinned by tests/test_br8kout_score_ruling.py (RED seen: doctored ROM -> wrong hash; 1-chip8-logo -> "15 not less than 8").
+prerequisite: stale working-tree binary rebuilt so --help tells the truth (target/ is gitignored; no tracked file changed):
+$ rm -f target/debug/chip8-cli && cargo build -p chip8-cli -> relinked, mtime 2026-12-11 06:51:38 (predates: source 06:45:16)
+$ cargo build -p chip8-cli && ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q 'Esc exits' && ! ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q paddle -> exit 0; --tui line now: "interactive half-block TUI (Esc exits)" ("paddle" appears nowhere; the stale binary had printed "; paddle moves with keys")
+$ ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0
