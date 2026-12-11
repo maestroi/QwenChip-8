@@ -120,7 +120,7 @@ evidence pasted) comes last, in M8.
   equals the baseline and (b) fails), then restore and run it green on the
   repo. (check: `python3 tests/test_tui_paddle_keys.py` exits 0 and
   `./verify.sh` exits 0)
-- [ ] fix: TUI paddle key '7' response is durable and reproducible — extend
+- [x] fix: TUI paddle key '7' response is durable and reproducible — extend
   tests/test_tui_paddle_keys.py with three assertions: (a) the shifted row-30
   span persists >=1s after the burst ends (no snap-back to baseline), (b) a
   fresh second pty session reproduces the shift, (c) a 15-press burst shifts
