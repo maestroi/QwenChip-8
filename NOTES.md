@@ -92,3 +92,22 @@ ECHO restored: True ICANON restored: True; frame shows Br8kout brick wall
 (full report: .git/openloop-evidence/tui-pty.txt; CHECKS.md bullet: tui-pty)
 ```
 - [qa] QA pass (skeleton + TUI-on-real-terminal fix): ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet", exit 0; sh scripts/evidence.sh -> "evidence: ok (6157 bytes, 1573 non-zero)", exit 0. | Headless/--help/error paths real: --frames 30 --screenshot writes 6157-byte PPM exit 0; --help prints usage exit 0; missing ROM -> "cannot read roms/does-not-exist.ch8" exit 1; --tui </dev/null -> graceful "stty failed" exit 1, no panic. | TUI fix real: cargo test -p chip8-cli --test tui_pty -> 1 passed; my own python3 pty run of `chip8-cli --tui roms/br8kout.ch8` with 'a','d',Esc -> exit 0, ECHO+ICANON restored, 34184 U+2580 glyphs; final frame rendered to /tmp/qa-frame.png shows the Br8kout brick wall (not blank/garbage). | Modules match ARCHITECTURE.md (chip8-core: cpu/quirks; chip8-cli: lib/main/render/tui/input); no unsafe outside comments. | Note (not a rejection): 60-frame PPMs with --input keys.txt vs without are byte-identical; the paddle-moved proof is M5, which NOTES explicitly lists as not done. My pty byte counts (213509) differ from NOTES' (100424) — timing-dependent, same behaviour.
+- [re-verify] danm8ku blank frame: root cause was NOT a missing opcode but the
+  load/store-increment quirk default. danm8ku's startup grid (0x02CA) draws
+  mem[I] per iteration and advances I only via Fx55 LOAD under VIP behavior;
+  with the modern default I stayed at 0x203 (byte 0x00) and the loop drew
+  nothing for ~600 steps, so the 60-frame window ended inside it (measured:
+  first px step 604, 30px step 738 = frame 82 at 600 ips). Ground truth:
+  masks for rows 0x0B-0x14 extracted from the chip8Archive reference
+  title.gif frame 0 (downloaded as data, never committed); our frame-60 band
+  matches 9/10 rows pixel-exact (row 0x14 = 5 px needs ~8 steps more than the
+  window gives) -> test ratchet mismatch <= 8. Fix: Quirks::game_defaults()
+  load_store_inc = true; all 8 other ROMs render byte-identical frames under
+  both settings (measured), br8kout unaffected (diff30-60=122 both ways).
+  TDD: chip8-core/tests/danm8ku_title.rs seen red on old code ("frame 60 too
+  sparse: 0 px"). Dead end: instruction-rate theory (archive programs.json
+  gives danm8ku tickrate 1000 vs br8kout 7); at 600-700 ips a rate-only fix
+  still misses frame 60, and the quirk fix alone passes it, so the GOAL rate
+  stays 600. Real output: PLAN check nonzero=919 > 100; cargo test -p
+  chip8-core --test danm8ku_title -> 1 passed; ./verify.sh -> "== PASS:
+  format, build, tests, clippy, evidence ratchet" (exit 0).
