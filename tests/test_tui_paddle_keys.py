@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""End-to-end proof: typing '7' in the TUI visibly moves the Br8kout paddle.
+"""End-to-end proof: typing 'a' in the TUI visibly moves the Br8kout paddle.
+
+T2 (urgent user bug, TICKETS.md): the TUI must use the exact COSMAC VIP map
+(ASDF -> 7/8/9/E), so the Br8kout paddle (hex 7/9) is driven with the
+keyboard keys 'a' (LEFT) and 'd' (RIGHT) — the digit-key arms are gone. The
+headless `--input` path keeps the hex keys (unaffected by T2); this test only
+drives the TUI.
 
 Drives the real binary `chip8-cli --tui roms/br8kout.ch8` under a python3 pty
 (TERM set, 80x24, absolute-deadline idle drain — the two harness gotchas the
@@ -9,12 +15,12 @@ asserts:
   (a) stability control — two consecutive no-key captures give the IDENTICAL
       lit row-30 span (a spuriously drifting span is exactly how the earlier
       trivially-green pty attempts passed on the pre-change code);
-  (b) after a '7' burst the row-30 span DIFFERS from the baseline — never
+  (b) after a 'a' burst the row-30 span DIFFERS from the baseline — never
       "moves and comes back", which would also hold for an inert key;
   (c) the shifted span PERSISTS >=1s after the burst ends (no snap-back to
       baseline);
   (d) a fresh second pty session reproduces the shift on a single tap;
-  (e) session 3: six '7' repeats from a fresh baseline drive the paddle
+  (e) session 3: six 'a' repeats from a fresh baseline drive the paddle
       >= 22 px from baseline into a WALL region (either wall) — repeats keep
       the key down, so the paddle is driven continuously (headless ground
       truth: a held key drives the paddle to a wall, hold 7 -> x58-63 /
@@ -22,11 +28,11 @@ asserts:
       8 frames and six repeats drifted it only ~14-18 px. Deliberately
       direction-agnostic: a later item corrects the TUI key-to-direction
       mapping, and this must not lock in the current direction;
-  (f) session 4: six '9' repeats from a fresh baseline likewise drive the
+  (f) session 4: six 'd' repeats from a fresh baseline likewise drive the
       paddle into a wall region (the other paddle key).
 
 Negative control (required before trusting this test): copy the repo to
-/tmp, delete the `b'7' => Some(0x7),` arm from chip8-cli/src/tui.rs, rebuild
+/tmp, delete the `b'a' => Some(0x7),` arm from chip8-cli/src/tui.rs, rebuild
 and run this file there — (a) stays stable and (b) FAILS, because the burst
 then does nothing. Run: python3 tests/test_tui_paddle_keys.py  (exit 0 = pass)
 """
@@ -86,7 +92,9 @@ def decode_last_frame(data):
         grid = [set() for _ in range(32)]
         bad = False
         for i in range(16):
-            cells = parse_line(lines[i])
+            # T1 landed "\r\n" row endings (raw mode has no ONLCR); the
+            # trailing \r is not a cell — strip it before parsing.
+            cells = parse_line(lines[i].rstrip(b"\r"))
             if cells is None:
                 bad = True
                 break
@@ -213,21 +221,21 @@ def main():
     baseline = span(ctrl)
     assert baseline, "row %d is blank in the control frame — not br8kout" % PADDLE_ROW
 
-    # (b) '7' burst: taps every 100 ms for 2 s, then the span must differ.
+    # (b) 'a' burst: taps every 100 ms for 2 s, then the span must differ.
     for _ in range(20):
-        os.write(fd, b"7")
+        os.write(fd, b"a")
         data += drain(time.time() + 0.1)
     data += drain(time.time() + 0.4)
     after = decode_last_frame(data)
-    assert after is not None, "no decodable frame after the '7' burst"
+    assert after is not None, "no decodable frame after the 'a' burst"
     moved = span(after)
     assert moved != baseline, (
-        "row %d span unchanged after a '7' burst (%r) — the TUI paddle key "
+        "row %d span unchanged after a 'a' burst (%r) — the TUI paddle key "
         "does nothing end to end" % (PADDLE_ROW, moved)
     )
     print("(a) stability control OK: no-key row-%d span identical (%d px)"
           % (PADDLE_ROW, len(baseline)))
-    print("(b) '7' burst moved row %d: %r -> %r" % (PADDLE_ROW, baseline, moved))
+    print("(b) 'a' burst moved row %d: %r -> %r" % (PADDLE_ROW, baseline, moved))
 
     # (c) durability: the shifted span must persist >=1s after the burst.
     data += drain(time.time() + 1.2)
@@ -235,7 +243,7 @@ def main():
     assert persist is not None, "no decodable frame in the 1.2s persistence window"
     assert span(persist) != baseline, (
         "row %d snapped back to baseline %r within 1.2s after the burst "
-        "(saw %r) — the '7' response is not durable"
+        "(saw %r) — the 'a' response is not durable"
         % (PADDLE_ROW, baseline, span(persist))
     )
     print("(c) shift persists 1.2s after burst: row %d still %r"
@@ -255,13 +263,13 @@ def main():
     baseline2 = span(base2)
     assert baseline2, "session 2: row %d blank — not br8kout" % PADDLE_ROW
 
-    os.write(fd, b"7")  # single tap
+    os.write(fd, b"a")  # single tap
     data += drain(time.time() + 0.5)
     tap = decode_last_frame(data)
     assert tap is not None, "session 2: no decodable frame after the tap"
     tap_span = span(tap)
     assert tap_span != baseline2, (
-        "session 2 (fresh pty): row %d unchanged after a single '7' tap "
+        "session 2 (fresh pty): row %d unchanged after a single 'a' tap "
         "(%r) — the shift does not reproduce" % (PADDLE_ROW, tap_span)
     )
     print("(d) fresh session reproduces the shift: %r -> %r"
@@ -272,7 +280,7 @@ def main():
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
 
-    # (e) session 3: six '7' repeats from a fresh baseline must drive the
+    # (e) session 3: six 'a' repeats from a fresh baseline must drive the
     # paddle >= 22 px from baseline into a WALL region (either wall). With
     # the release-scheduling fix a repeat cancels the pending release, so a
     # held/repeated key stays down and the paddle is driven continuously to
@@ -290,7 +298,7 @@ def main():
     baseline3 = span(base3)
     assert baseline3, "session 3: row %d blank — not br8kout" % PADDLE_ROW
     for _ in range(6):
-        os.write(fd, b"7")
+        os.write(fd, b"a")
         data += drain(time.time() + 0.1)
     # sample immediately: the paddle is clamped at the wall while the key
     # is held (8 frames after the last press); a later sample can catch the
@@ -299,14 +307,14 @@ def main():
     assert seven is not None, "session 3: no decodable frame after the burst"
     seven_span = span(seven)
     assert seven_span and (seven_span[0] <= 8 or seven_span[0] >= 52), (
-        "6x '7' repeats did not drive row %d >= 22 px from baseline %r to "
+        "6x 'a' repeats did not drive row %d >= 22 px from baseline %r to "
         "a wall region (span %r) — repeats do not keep the key down"
         % (PADDLE_ROW, baseline3, seven_span)
     )
-    print("(e) 6x '7' repeats drove row %d to a wall region: %r -> %r"
+    print("(e) 6x 'a' repeats drove row %d to a wall region: %r -> %r"
           % (PADDLE_ROW, baseline3, seven_span))
 
-    # (f) session 4: six '9' repeats from a fresh baseline must drive the
+    # (f) session 4: six 'd' repeats from a fresh baseline must drive the
     # paddle >= 22 px from baseline into a WALL region — the other documented
     # paddle key (headless ground truth: hold 7 -> x58-63, hold 9 -> x2-7;
     # the two keys push the paddle to walls). Direction-agnostic for the
@@ -320,24 +328,24 @@ def main():
     baseline4 = span(base4)
     assert baseline4, "session 4: row %d blank — not br8kout" % PADDLE_ROW
     for _ in range(6):
-        os.write(fd, b"9")
+        os.write(fd, b"d")
         data += drain(time.time() + 0.1)
     nine = decode_last_frame(data)
     assert nine is not None, "session 4: no decodable frame after the burst"
     nine_span = span(nine)
     assert nine_span and (nine_span[0] <= 8 or nine_span[0] >= 52), (
-        "6x '9' repeats did not drive row %d >= 22 px from baseline %r to "
+        "6x 'd' repeats did not drive row %d >= 22 px from baseline %r to "
         "a wall region (span %r) — repeats do not keep the key down"
         % (PADDLE_ROW, baseline4, nine_span)
     )
-    print("(f) 6x '9' repeats drove row %d to a wall region: %r -> %r"
+    print("(f) 6x 'd' repeats drove row %d to a wall region: %r -> %r"
           % (PADDLE_ROW, baseline4, nine_span))
 
     status, attrs = close_tui(pid, fd, drain)
     assert status == 0, "session 2: TUI must exit 0 on Esc, got %s" % status
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
-    print("exit 0, terminal restored — tui paddle keys '7'/'9': PASS")
+    print("exit 0, terminal restored — tui paddle keys 'a'/'d': PASS")
 
 
 if __name__ == "__main__":

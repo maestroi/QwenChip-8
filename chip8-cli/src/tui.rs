@@ -8,10 +8,11 @@
 //! Raw mode has no ONLCR, so every rendered row is carriage-returned; a bare
 //! '\n' would wrap rows and misplace them.
 //!
-//! Key mapping: hex-keypad characters pass through per the 4x4 matrix
-//! ('1'..'4' -> 1,2,3,C; 'q'..'r' -> 4,5,6,D; 's','f' -> 8,E; 'z','x','c','v'
-//! -> A,0,B,F), plus aliases 'a' -> key 0xA and 'd' -> key 0xD (the paddle
-//! keys Br8kout and Danm8ku use). Esc (0x1B) exits.
+//! Key mapping: the EXACT COSMAC VIP key map (TICKETS T2) — keyboard
+//! 1 2 3 4 -> hex 1/2/3/C, Q W E R -> 4/5/6/D, A S D F -> 7/8/9/E,
+//! Z X C V -> A/0/B/F, both cases; no digit keys, no extra aliases.
+//! Br8kout's paddle (hex 7/9) is played with A/D and Danm8ku's keys
+//! (hex 5/7/8/9) with W/A/S/D. Esc (0x1B) exits.
 
 use std::io::{self, Read, Write};
 use std::process::{Command, Stdio};
@@ -46,28 +47,43 @@ fn stty(args: &[&str]) -> io::Result<String> {
 }
 
 /// Map a stdin byte to a CHIP-8 key index (Esc handled by the caller).
+///
+/// The EXACT COSMAC VIP key map (TICKETS T2, urgent user bug 2026-12-11):
+/// the VIP's 4x4 hex pad reproduced on a keyboard, both cases —
+///
+/// ```text
+/// 1 2 3 4   ->  1 2 3 C
+/// Q W E R   ->  4 5 6 D
+/// A S D F   ->  7 8 9 E
+/// Z X C V   ->  A 0 B F
+/// ```
+///
+/// So Br8kout's paddle (hex 7/9) is played with A/D and Danm8ku's keys
+/// (hex 5/7/8/9) with W/A/S/D. No digit keys, no extra aliases: the old
+/// b'a' => 0xA / b'd' => 0xD paddle aliases, the b'5'/'8' digit arms and
+/// the b'r' => 0x7 alias are gone (contract: chip8-cli/tests/tui_key_map.rs).
 pub fn key_from_byte(b: u8) -> Option<u8> {
     match b {
-        b'a' => Some(0xA), // Br8kout/Danm8ku paddle aliases
-        b'd' => Some(0xD),
-        b'1' => Some(0x0),
-        b'2' => Some(0x1),
-        b'3' => Some(0x2),
-        b'4' => Some(0x3),
-        b'5' => Some(0x5), // Danm8ku control digit (up); 'w' alias kept
-        b'8' => Some(0x8), // Danm8ku control digit (down); 's' alias kept
-        b'q' => Some(0x4),
-        b'w' => Some(0x5),
-        b'e' => Some(0x6),
-        b'7' => Some(0x7), // documented hex paddle key (roms/LICENSES.md)
-        b'r' => Some(0x7),
-        b'9' => Some(0x9), // documented hex paddle key (roms/LICENSES.md)
-        b's' => Some(0x8),
-        b'f' => Some(0xB),
-        b'z' => Some(0xC),
-        b'x' => Some(0xD),
-        b'c' => Some(0xE),
-        b'v' => Some(0xF),
+        // Row 1: 1 2 3 4 -> 1 2 3 C
+        b'1' => Some(0x1),
+        b'2' => Some(0x2),
+        b'3' => Some(0x3),
+        b'4' => Some(0xC),
+        // Row 2: Q W E R -> 4 5 6 D
+        b'q' | b'Q' => Some(0x4),
+        b'w' | b'W' => Some(0x5),
+        b'e' | b'E' => Some(0x6),
+        b'r' | b'R' => Some(0xD),
+        // Row 3: A S D F -> 7 8 9 E (Br8kout paddle: A = 7, D = 9)
+        b'a' | b'A' => Some(0x7),
+        b's' | b'S' => Some(0x8),
+        b'd' | b'D' => Some(0x9),
+        b'f' | b'F' => Some(0xE),
+        // Row 4: Z X C V -> A 0 B F
+        b'z' | b'Z' => Some(0xA),
+        b'x' | b'X' => Some(0x0),
+        b'c' | b'C' => Some(0xB),
+        b'v' | b'V' => Some(0xF),
         _ => None,
     }
 }

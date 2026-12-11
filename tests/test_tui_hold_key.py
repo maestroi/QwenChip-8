@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""End-to-end proof: a HELD '7' in the TUI moves the Br8kout paddle smoothly,
+"""End-to-end proof: a HELD 'a' in the TUI moves the Br8kout paddle smoothly,
+
+T2 (urgent user bug, TICKETS.md): the TUI uses the exact COSMAC VIP map
+(ASDF -> 7/8/9/E), so the paddle (hex 7/9) is held with keyboard 'a'/'d';
+the headless `--input` reference below still uses the hex keys (that path is
+unaffected by T2 and is the known-good direction ground truth).
 in the same direction as the headless key-7 hold, with no stalls.
 
 The 2026-12-11 [ux] M6 diagnosis: each stdin byte scheduled its own release
 8 frames later and a re-press never cancelled it, so a held/repeated key
 toggled off every 8 frames — jerky steps with stalls. The scheduling fix
 (chip8-cli/tests/tui_hold_key.rs) keeps a re-pressed key down; this test
-proves the e2e behaviour: ~30Hz '7' repeats drive the paddle continuously.
+proves the e2e behaviour: ~30Hz 'a' repeats drive the paddle continuously.
 
 Direction ground truth is MEASURED IN-TEST, not assumed: the headless
 `--input` path (press 7 held at frame 40) is sampled at two deterministic
@@ -87,7 +92,9 @@ def decode_last_frame(data):
         grid = [set() for _ in range(32)]
         bad = False
         for i in range(16):
-            cells = parse_line(lines[i])
+            # T1 landed "\r\n" row endings (raw mode has no ONLCR); the
+            # trailing \r is not a cell — strip it before parsing.
+            cells = parse_line(lines[i].rstrip(b"\r"))
             if cells is None:
                 bad = True
                 break
@@ -253,7 +260,7 @@ def main():
     print("(b) headless hold-7 reference: f60 %r -> f70 %r (direction %s)"
           % (hs60, hs70, hname))
 
-    # (c) ~30Hz '7' repeats for 2s; sample row 30 every 250ms. The ROM's
+    # (c) ~30Hz 'a' repeats for 2s; sample row 30 every 250ms. The ROM's
     # paddle-movement window opens ~f52 after session start (measured), so a
     # 2s press phase from t=0.75s covers it with margin (a 1s phase measured
     # to sometimes miss the window entirely).
@@ -264,7 +271,7 @@ def main():
     while time.time() < end:
         now = time.time()
         if now >= next_press:
-            os.write(fd, b"7")
+            os.write(fd, b"a")
             next_press += 1.0 / 30
         if now >= next_sample:
             data += drain(min(now + 0.03, next_sample + 0.01))
@@ -282,7 +289,7 @@ def main():
             break
     assert i0 is not None, (
         "row %d never moved >=4px toward %s (headless direction) during a "
-        "2s 30Hz '7' hold (samples %r) — the held key does not drive the "
+        "2s 30Hz 'a' hold (samples %r) — the held key does not drive the "
         "paddle" % (PADDLE_ROW, hname, samples)
     )
 
@@ -303,15 +310,15 @@ def main():
         else:
             break
     assert len(run) >= 4, (
-        "held '7' movement stalls or reverses: only %d consecutive same-"
+        "held 'a' movement stalls or reverses: only %d consecutive same-"
         "direction windows (%r), expected >=4 — the key toggles off "
         "mid-hold" % (len(run), [samples[i] for i in run])
     )
     assert total >= 8, (
-        "held '7' moved only %.0fpx total (<8px) in %d windows (%r)"
+        "held 'a' moved only %.0fpx total (<8px) in %d windows (%r)"
         % (total, len(run), [samples[i] for i in run])
     )
-    print("(c) TUI 30Hz '7' hold: %d consecutive %s-direction windows, "
+    print("(c) TUI 30Hz 'a' hold: %d consecutive %s-direction windows, "
           "%.0fpx total: %r" % (len(run), hname, total,
                                 [samples[i] for i in run]))
 
@@ -319,7 +326,7 @@ def main():
     assert status == 0, "TUI must exit 0 on Esc, got %s" % status
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
-    print("exit 0, terminal restored — tui held key '7' smooth %s movement: PASS"
+    print("exit 0, terminal restored — tui held key 'a' smooth %s movement: PASS"
           % hname)
 
 
