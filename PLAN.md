@@ -56,22 +56,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
-- [x] fix: TUI paddle key '7' visibly moves the paddle — end-to-end leg. Write
-  tests/test_tui_paddle_keys.py: a python3 pty harness (TERM set, 80x24,
-  absolute-deadline idle drain — the two gotchas the ux report records) that
-  builds and drives `chip8-cli --tui roms/br8kout.ch8`, decodes half-block
-  frames into a 64x32 grid, and asserts TWO things: (a) a stability control —
-  two consecutive no-key captures give the IDENTICAL lit row-30 span (a
-  spuriously drifting span is exactly how the earlier trivially-green test
-  passed on the pre-change code), and (b) after a '7' burst the row-30 span
-  DIFFERS from the baseline — never assert "moves and comes back" or any form
-  that holds when the key is inert. The increment above already maps '7', so
-  prove the test is not trivially green before landing it: copy it into a
-  /tmp clone with the `b'7'` arm temporarily removed, run it there and see it
-  RED (by (a) the spans are stable, so with the arm removed the burst span
-  equals the baseline and (b) fails), then restore and run it green on the
-  repo. (check: `python3 tests/test_tui_paddle_keys.py` exits 0 and
-  `./verify.sh` exits 0)
 - [x] fix: TUI paddle key '7' response is durable and reproducible — extend
   tests/test_tui_paddle_keys.py with three assertions: (a) the shifted row-30
   span persists >=1s after the burst ends (no snap-back to baseline), (b) a
