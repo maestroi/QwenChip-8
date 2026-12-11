@@ -175,7 +175,7 @@ post-MVP polish, not an MVP blocker
   exits 0)
 ## Phase 4 — Milestone M7: Danm8ku
 
-- [ ] M7 Danm8ku headless proof (proxy for the human check): title frame
+- [x] M7 Danm8ku headless proof (proxy for the human check): title frame
   non-blank and shows its title; a frame after a scripted key press differs
   from the title frame — play starts, craft moves and fires. (2026-12-11:
   `m7.sh` passes on the input-changes-frame leg alone — the post-start screen
