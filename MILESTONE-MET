@@ -1,6 +1,6 @@
-check: sh scripts/checks/m7.sh — input vs no-input at matched 600-frame counts on danm8ku (key 5 press@100/release@110)
+check: ./verify.sh && ./target/debug/chip8-cli --help   (PLAN.md M1; also sh scripts/checks/m1.sh)
 Real output:
-  m7: input changes the frame at matched frame counts (600)
-  m7: PASS   (exit 0)
-Inert-input proof: M7_KEYS_FILE=<key-1 script> sh scripts/checks/m7.sh -> "m7: 600-frame run with scripted input identical to no-input — input inert" (exit 1)
-Gate: ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" (exit 0); python3 -m unittest tests.test_m7_input 2/2 OK (RED on pre-fix tree: "m7 graded inert scripted input as PASS")
+  ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" (exit 0)
+  ./target/debug/chip8-cli --help -> "usage: chip8-cli [--frames N] [--screenshot out.ppm] [--input keys.txt] ROM" + flag docs (exit 0)
+  sh scripts/checks/m1.sh -> "m1: PASS" (exit 0)
+No source code changed in this increment: M1 was already implemented and green (DIRECTION: "Close M1 for free"); this increment records the milestone and adds the m1-help exact-usage ground-truth bullet to CHECKS.md.
