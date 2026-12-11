@@ -34,14 +34,28 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   GOAL.md it fails with `GOAL success #1 must not demand the unsourcable
   'score changes'`, exit 1 (real red run before the GOAL.md edit).
 - **danm8ku-play** (M4): `./check.sh m4` — headless danm8ku pixel facts: the
-  title screen shows, a key press starts the game, the ship moves with W A S D
-  (hex 5 7 8 9), bullet waves appear. Exit 0 = all of it (real output:
-  `m4 ok: title 345px, key starts game (66px), WASD moves ship, bullets 4->44
-  mid-field px`). WEAK (T1, 2026-12-11): the title assertion counts pixels —
-  the animated border alone reaches 345 px, so this check passed while the
-  DANM8KU logo was never drawn (FX55/FX65 leave I unchanged; danm8ku needs
-  I += x+1). The top PLAN.md fix: increment converts it to a comparison against
-  the danm8ku.8o title bitmap (ratchet: mismatches may not grow, 0 when fixed).
+  title matches the danm8ku.8o bitmap, a key press starts the game, the ship
+  moves with W A S D (hex 5 7 8 9), bullet waves appear. Exit 0 = all of it
+  (real output 2026-12-11, after the T1 core fix: `m4 ok: title vs danm8ku.8o
+  bitmap mismatches=0, key starts game (74px), WASD moves ship, bullets 0->26
+  mid-field px over f30..f600`). The former weak title assertion (self-counted
+  "345px" — the border alone reached it, hiding T1's missing logo) is now the
+  bitmap comparison below; the bullet-growth threshold was likewise re-grounded:
+  the pre-fix game mis-cleared its bullet table (the .8o clear loop writes
+  32×8 bytes only when I advances), leaving 31 phantom bullets, so the old
+  "growth" numbers described a corrupted state — the new assertion samples the
+  mid field over f30..f600 (>= 12 px = >= 2-3 bullets per the .8o 4-6 px bullet
+  sprites, and range >= 16 = waves move).
+- **danm8ku-title-bitmap** (T1, 2026-12-11): `python3 checks/pixels.py m4-title`
+  — danm8ku's title rows (f30, no keys) vs the known-good DANM8KU bitmap:
+  parses the 10x8-byte `: title` block from danm8ku.8o (REFERENCES.md URL;
+  never vendored) and maps it the way the ROM's own title_screen loop draws it
+  (disassembly-verified: roms/danm8ku.ch8 0x2CA..0x2E2 — byte k to row
+  11 + k//8, x = 56 - 8*(k%8), MSB leftmost). Exit 0 = 0 mismatching pixels of
+  the 307 lit ones. Seen failing on the pre-fix binary (FX55/FX65 left I
+  unchanged, logo never drawn): `FAIL: m4: title rows 11-20 differ from the
+  danm8ku.8o bitmap: 307 mismatching pixels (e.g. [(2, 11), (3, 11), (4, 11),
+  (5, 11)])`, rc=1.
 - **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
   reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
   never vendored). Box-downscale the 12x reference to 64x32 and count mismatching

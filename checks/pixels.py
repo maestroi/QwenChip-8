@@ -9,7 +9,7 @@ Every assertion is grounded outside this program's own output:
   REFERENCES.md (not vendored), and the 6-keypad cursor boxes are read from
   the ROM's own keypad-coordinates table.
 
-Usage: pixels.py m3|m4|m5|compare SCREEN.ppm REF.png
+Usage: pixels.py m3|m4|m4-title|m5|compare SCREEN.ppm REF.png
 """
 import os
 import re
@@ -67,10 +67,10 @@ def fetch(url, dest):
 
 
 def ref_urls():
-    """The picture URLs listed in REFERENCES.md (ground truth, not vendored)."""
+    """The reference URLs listed in REFERENCES.md (ground truth, not vendored)."""
     text = open(os.path.join(ROOT, "REFERENCES.md")).read()
     urls = {}
-    for name in ("ibm-logo.png", "corax+.png", "flags.png"):
+    for name in ("ibm-logo.png", "corax+.png", "flags.png", "danm8ku.8o"):
         m = re.search(r"(https://\S*" + re.escape(name) + r")", text)
         if not m:
             raise SystemExit(f"FAIL: REFERENCES.md lists no URL for {name}")
@@ -134,14 +134,55 @@ def m3():
           f"bricks {c200}->{c900}")
 
 
+def danm8ku_title_bitmap():
+    """The known-good DANM8KU title bitmap from the danm8ku.8o source (the
+    URL in REFERENCES.md; never vendored): the 10 rows x 8 bytes of the
+    `: title` data block, mapped to the screen the way the ROM's own
+    title_screen loop draws them — disassembly-verified 2026-12-11 against
+    roms/danm8ku.ch8 0x2CA..0x2E2: CLS / LD VA,56 / LD VB,11 / LD I,title /
+    loop: DRW VA,VB,1 / FX65 x=0 (I += 1) / ADD VA,-8 / SE VB,0x15 / JP loop.
+    Byte k lands at row 11 + k//8, x = 56 - 8*(k % 8), MSB = leftmost pixel."""
+    path = os.path.join(ROOT, ".git", "openloop-ref", "danm8ku.8o")
+    if not os.path.exists(path):
+        fetch(ref_urls()["danm8ku.8o"], f"{SCRATCH}/danm8ku.8o")
+        path = f"{SCRATCH}/danm8ku.8o"
+    text = open(path, encoding="utf-8-sig").read()
+    m = re.search(r"^: title\n((?:[ \t]+0x[0-9A-Fa-f]{2}[^\n]*\n)+)", text, re.M)
+    if not m:
+        raise SystemExit("FAIL: danm8ku.8o lists no `: title` data block")
+    data = bytes(int(t, 16) for t in re.findall(r"0x([0-9A-Fa-f]{2})", m.group(1)))
+    if len(data) != 80:
+        raise SystemExit(f"FAIL: title block has {len(data)} bytes, want 80")
+    screen = [[False] * 64 for _ in range(32)]
+    for k, b in enumerate(data):
+        r, c = divmod(k, 8)
+        y, x0 = 11 + r, 56 - 8 * c
+        for j in range(8):
+            screen[y][x0 + j] = bool(b & (0x80 >> j))
+    return screen
+
+
+def m4_title():
+    """danm8ku title rows vs the danm8ku.8o bitmap (T1 ratchet, threshold 0):
+    the pre-fix core (FX55/FX65 leave I unchanged) redraws title[0] = 0x00
+    eighty times, so the title rows come out blank and this fails with 307."""
+    ROM = "roms/danm8ku.ch8"
+    want = danm8ku_title_bitmap()
+    nokey = run_cli(ROM, frames=30, screenshot=f"{SCRATCH}/d-nokey.ppm")
+    bad = [(x, y) for y in range(11, 21) for x in range(64)
+           if nokey[y][x] != want[y][x]]
+    if bad:
+        raise SystemExit(
+            f"FAIL: m4: title rows 11-20 differ from the danm8ku.8o bitmap: "
+            f"{len(bad)} mismatching pixels (e.g. {bad[:4]})")
+    print("danm8ku title rows 11-20 vs danm8ku.8o bitmap: mismatches=0")
+
+
 def m4():
-    """danm8ku: title pixels, a key starts the game, WASD moves the ship,
+    """danm8ku: title bitmap, a key starts the game, WASD moves the ship,
     bullet pixels appear (GOAL.md: keys hex 5/7/8/9 = W A S D, 1000 inst/frame)."""
     ROM = "roms/danm8ku.ch8"
-    nokey = run_cli(ROM, frames=30, screenshot=f"{SCRATCH}/d-nokey.ppm")
-    n_nokey = sum(map(sum, nokey))
-    if n_nokey < 200:
-        raise SystemExit(f"FAIL: m4: title screen has too few pixels at f30: {n_nokey}")
+    m4_title()
     with open(f"{SCRATCH}/d-w.txt", "w") as f:
         f.write("2 w press\n")
     started = run_cli(ROM, frames=30, screenshot=f"{SCRATCH}/d-w30.ppm", keys="d-w.txt")
@@ -165,14 +206,26 @@ def m4():
         if ships[k] == ships["w"]:
             raise SystemExit(f"FAIL: m4: ship did not move with {k}")
 
-    # bullets appear: enemy bullet pixels fill the mid field over time.
-    mid30 = sum(started[y][x] for y in range(32) for x in range(20, 56))
-    late = run_cli(ROM, frames=300, screenshot=f"{SCRATCH}/d-w300.ppm", keys="d-w.txt")
-    mid300 = sum(late[y][x] for y in range(32) for x in range(20, 56))
-    if mid300 < 20 or mid300 <= mid30 + 15:
-        raise SystemExit(f"FAIL: m4: no bullets appeared (mid field {mid30} -> {mid300})")
-    print(f"m4 ok: title {n_nokey}px, key starts game ({n_started}px), "
-          f"WASD moves ship, bullets {mid30}->{mid300} mid-field px")
+    # Bullets appear: waves cross the mid field (x 20..55) over time. Ground
+    # truth: the .8o bullet sprites light 4-6 px each (bul_r/bul_l/bul/bul_d
+    # = 4 px, bul_dr/bul_dl/bul_ur/bul_ul = 6 px), so >= 12 mid-field px is
+    # >= 2-3 bullets ("waves") and the count must vary — bullets fly and are
+    # destroyed at the walls. (The old growth threshold was calibrated on the
+    # pre-fix game, which mis-cleared its bullet table: the .8o clear loop
+    # relies on FX65/FX55 advancing I to write 32x8 bytes; with I frozen all
+    # saves hit one slot and 31 phantom bullets stayed "active".)
+    samples = {}
+    for n in range(30, 601, 30):
+        g = run_cli(ROM, frames=n, screenshot=f"{SCRATCH}/d-bul{n}.ppm",
+                    keys="d-w.txt")
+        samples[n] = sum(g[y][x] for y in range(32) for x in range(20, 56))
+    lo, hi = min(samples.values()), max(samples.values())
+    if hi < 12 or hi - lo < 16:
+        raise SystemExit(f"FAIL: m4: no bullet waves in the mid field over "
+                         f"f30..f600 (min {lo}, max {hi})")
+    print(f"m4 ok: title vs danm8ku.8o bitmap mismatches=0, key starts game "
+          f"({n_started}px), WASD moves ship, bullets {lo}->{hi} mid-field px "
+          f"over f30..f600")
 
 
 def keypad_table():
@@ -263,10 +316,10 @@ def main():
         changed = keypad_grid()
         print(f"keypad-grid ok: all 16 boxes light ({changed} px, none outside)")
         return
-    if len(sys.argv) == 2 and sys.argv[1] in ("m3", "m4", "m5"):
-        {"m3": m3, "m4": m4, "m5": m5}[sys.argv[1]]()
+    if len(sys.argv) == 2 and sys.argv[1] in ("m3", "m4", "m4-title", "m5"):
+        {"m3": m3, "m4": m4, "m4-title": m4_title, "m5": m5}[sys.argv[1]]()
         return
-    raise SystemExit("usage: pixels.py m3|m4|m5|keypad-grid|"
+    raise SystemExit("usage: pixels.py m3|m4|m4-title|m5|keypad-grid|"
                      "compare SCREEN.ppm REF.png|check-screen ROM FRAMES ref.png")
 
 

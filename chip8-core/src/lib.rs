@@ -10,10 +10,13 @@
 //! instruction is `JP 0x29F`, which only lands inside a 199-byte file when
 //! the file starts at 0x200; see NOTES.md).
 //!
-//! Quirks: load/store (FX55/FX65 leave I unchanged) and vF-order quirks are
-//! OFF (reference-verified against the flags/corax+ screens). 8XY6/8XYE shift
-//! VY into VX — the original CHIP-8 behaviour danm8ku.8o requires (its `8316`
-//! must give v3 = v1 >> 1); the shifted-out bit becomes VF, written last.
+//! Quirks: FX55/FX65 follow the Octo default — I advances by x+1 after the
+//! transfer (danm8ku.8o's title_screen steps its 80-byte bitmap with
+//! `load v0`; leaving I unchanged drew the title blank, ticket T1) — and
+//! vF-order quirks are OFF (reference-verified against the flags/corax+
+//! screens). 8XY6/8XYE shift VY into VX — the original CHIP-8 behaviour
+//! danm8ku.8o requires (its `8316` must give v3 = v1 >> 1); the shifted-out
+//! bit becomes VF, written last.
 
 /// Address where the ROM is loaded (no header — fixtures start with code).
 pub const ROM_START: u16 = 0x0200;
@@ -358,16 +361,18 @@ impl Chip8 {
                     self.mem[(self.i as usize + k) & 0xFFF] = *d as u8;
                 }
             }
-            // Quirks off (Octo default): I is left unchanged.
+            // Octo default (quirks off): I advances by x+1 after the transfer.
             0x55 => {
                 for k in 0..=x {
                     self.mem[(self.i as usize + k) & 0xFFF] = self.v[k];
                 }
+                self.i = (self.i + x as u16 + 1) & 0xFFF;
             }
             0x65 => {
                 for k in 0..=x {
                     self.v[k] = self.mem[(self.i as usize + k) & 0xFFF];
                 }
+                self.i = (self.i + x as u16 + 1) & 0xFFF;
             }
             _ => return Err(RomError::Invalid),
         }
