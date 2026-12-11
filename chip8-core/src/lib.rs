@@ -238,6 +238,13 @@ impl Chip8 {
         self.pc
     }
 
+    /// One 60 Hz frame tick: decrement the delay and sound timers
+    /// (saturating at 0). The frontend calls this once per frame.
+    pub fn tick(&mut self) {
+        self.delay = self.delay.saturating_sub(1);
+        self.sound = self.sound.saturating_sub(1);
+    }
+
     // -- internals ---------------------------------------------------------
 
     fn skip(&mut self) {

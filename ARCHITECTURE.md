@@ -27,6 +27,7 @@ impl Chip8 {
     pub fn set_key(&mut self, key: u8, pressed: bool);   // hex 0..F
     pub fn delay_timer(&self) -> u8;
     pub fn sound_timer(&self) -> u8;
+    pub fn tick(&mut self);                              // added: one 60 Hz timer tick (frontend drives)
     pub fn regs(&self) -> &[u8; 16];                     // added for tests (opcode results)
     pub fn pc(&self) -> u16;                             // added for tests (skips)
 }
