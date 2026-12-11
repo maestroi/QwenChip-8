@@ -47,6 +47,18 @@ Progress must be measured, not claimed. Before milestone work begins, build the
 checks that will grade each ACCEPTANCE.md milestone, so every session can run
 the real command and see pass/fail.
 
+- [ ] re-verify: Skeleton end-to-end claim ("every ROM goes input → core →
+  framebuffer → user-visible output") — the real ROM `roms/danm8ku.ch8`
+  renders a BLANK frame: probe `./target/debug/chip8-cli --frames 60
+  --screenshot /tmp/opencode/danm8ku.ppm roms/danm8ku.ch8` exits 0 but the
+  PPM holds only the 13-byte header (13 non-zero bytes; same at 20 frames),
+  while its title screen must show. Diagnose which opcodes/timers danm8ku
+  needs that the CPU lacks, fix the core, and confirm Br8kout (already
+  alive: frames differ at 30 vs 60) is unaffected. (check: `./target/debug/
+  chip8-cli --frames 60 --screenshot /tmp/opencode/danm8ku.ppm
+  roms/danm8ku.ch8 && test "$(tr -d '\000' < /tmp/opencode/danm8ku.ppm |
+  wc -c)" -gt 100`)
+
 - [ ] Checks harness: `scripts/checks.sh` plus `scripts/checks/m1.sh` …
   `m8.sh`, one per ACCEPTANCE.md milestone, each running that milestone's
   check command and exiting non-zero on failure; milestone sessions run the
@@ -85,7 +97,12 @@ evidence pasted) comes last, in M8.
   `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/corax+.png`
   and `.../pictures/flags.png`, plus the suite README's per-test expectations;
   stored as reference), `6-keypad` lights a key under scripted input, `7-beep`
-  sets the beep flag (observable in headless output); quirks defaults chosen
+  sets the beep flag (observable in headless output — 2026-12-11: the core
+  tracks it via `Cpu::beep()`, but `chip8-cli` prints nothing about it, grep
+  for beep in `chip8-cli/src` is empty, so the CLI must expose it; also
+  `7-beep`'s frame was blank at 60 frames, which is NOT yet a verdict — the
+  suite README says the speaker icon flashes in SOS morse pattern, so the
+  reference picture decides); quirks defaults chosen
   and documented in a comment/README section. (check: `sh
   scripts/checks/m3.sh`)
 - [ ] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
@@ -102,9 +119,13 @@ evidence pasted) comes last, in M8.
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
-- [ ] M5 Br8kout headless proof: title frame non-blank; with `--input
+- [ ] M5 Br8kout headless proof: create `keys.txt` (frame number + key
+  press/release per GOAL.md, paddle A/D — no such file exists in the repo
+  yet, 2026-12-11); title frame non-blank; with `--input
   keys.txt` the frame after scripted paddle input differs from the frame before
-  it *in the paddle region* (bottom rows), not merely anywhere. (check: `sh
+  it *in the paddle region* (bottom rows), not merely anywhere. QA noted
+  2026-12-11 that br8kout PPMs with and without `--input keys.txt` were
+  byte-identical — input may not reach the core; prove it does. (check: `sh
   scripts/checks/m5.sh`)
 - [ ] fix: M5 closed but its check is weak (frame diff proves "something
   moved", not "the paddle moved") — sharpen the check to isolate the paddle
@@ -125,8 +146,9 @@ evidence pasted) comes last, in M8.
 
 - [ ] M7 Danm8ku headless proof (proxy for the human check): title frame
   non-blank and shows its title; a frame after a scripted key press differs
-  from the title frame — play starts, craft moves and fires. (check: `sh
-  scripts/checks/m7.sh`)
+  from the title frame — play starts, craft moves and fires. Depends on the
+  re-verify item (2026-12-11 probe: danm8ku frame blank at 20/60 frames —
+  core fix comes first). (check: `sh scripts/checks/m7.sh`)
 - [ ] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
   press starts play, craft sits low and shoots upward while bullets descend.
   Findings written. (check: `test -s reports/ux-after-m7.md`)

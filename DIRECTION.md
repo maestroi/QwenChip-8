@@ -1,22 +1,22 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** Build the Phase 0 skeleton — the thinnest end-to-end path: root
-`Cargo.toml` (chip8-core + chip8-cli), `chip8-core/src/cpu.rs` (00E0, DXYN,
-plus the minimal ops to boot a ROM) and `quirks.rs`, `chip8-cli/src/main.rs`
-(`--frames/--screenshot/--input/--tui`), `render.rs`, `input.rs`, `tui.rs`, and
-`scripts/evidence.sh`. Proof: `cargo build --workspace &&
-./target/debug/chip8-cli --frames 30 --screenshot /tmp/opencode/skeleton.ppm
-roms/1-chip8-logo.ch8 && test -s /tmp/opencode/skeleton.ppm && sh
-scripts/evidence.sh` exits 0 with real output pasted into NOTES.md.
+**Focus:** Fix the one failing ROM: `danm8ku.ch8` renders a blank frame
+(header-only PPM at 20 and 60 frames) while its title must show — diagnose the
+CPU gap it exposes and fix the core (re-verify item, top of PLAN.md). Proof:
+`./target/debug/chip8-cli --frames 60 --screenshot /tmp/opencode/danm8ku.ppm
+roms/danm8ku.ch8 && test "$(tr -d '\000' < /tmp/opencode/danm8ku.ppm | wc -c)"
+-gt 100` exits 0, then the Phase 0.5 checks harness lands so every milestone is
+measured. Br8kout is alive (frames differ 30 vs 60) — protect that.
 
-**Parked:** Danm8ku (M7), M8 polish, the CI pipeline item (moved to Phase 5 —
-devops, not in GOAL/ACCEPTANCE, must not queue ahead of the MVP), and any
-chasing of `5-quirks.ch8` (explicit non-goal). Nothing reference-comparison
-(M2/M3) until the skeleton binary exists.
+**Parked:** Danm8ku *playability* (M7 — waits for the core fix and the MVP);
+M2/M3 reference compares until `scripts/checks/` + the reference pictures
+under `scripts/checks/refs/` exist; `5-quirks.ch8` (non-goal); M8/CI polish.
 
-**Watch:** No failure pattern yet — first build session. The bootstrap left
-stale `target/debug/*.rlib` with no source (ignored build output, harmless);
-verify.sh fails closed as designed, so "nothing passes" is the honest baseline.
+**Watch:** Pattern: increments green (skeleton, QA, verify PASS) while a
+shipped ROM's ground-truth probe fails — attack the cause, don't add more
+green items. QA also saw br8kout PPMs identical with/without `--input` —
+input may not reach the core; M5 must prove the paddle moves. The CLI has no
+beep output at all (M3 must expose the core's `beep()` flag).
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -32,7 +32,15 @@ verify.sh fails closed as designed, so "nothing passes" is the honest baseline.
 - Evidence naming follows GOAL.md (`frame.ppm` + `evidence.txt` in
   `.git/openloop-evidence/`); GOAL outranks LESSONS' per-check naming — per-check
   naming applies when a check produces multiple artifacts.
-- CHECKS.md starts with zero passing bullets: on the bootstrap branch no
-  ground-truth check passes (verify.sh fails closed: no Cargo.toml).
 - Stale `target/debug/*.rlib` files from the pre-bootstrap experiment are
   ignored build output; never commit them, keep `/target/` ignored.
+- CHECKS.md starts with zero passing bullets — SUPERSEDED 2026-12-11: skeleton,
+  tui-pty, verify-gate (M1) and evidence-ratchet (M4) now pass and are recorded.
+- (2026-12-11) The blank danm8ku frame contradicts the skeleton's `[x]`
+  end-to-end claim, so it becomes a `- [ ] re-verify:` item ABOVE the checks
+  harness; it is core correctness, not M7 playability — the MVP ruling stands.
+- (2026-12-11) 7-beep's blank frame at 60 frames is inconclusive (the suite
+  README: the icon flashes in SOS morse, gaps are normal); the M3 reference
+  picture decides — no separate fix item; the CLI must expose the beep flag.
+- (2026-12-11) No `keys.txt` exists in the repo; creating it (paddle A/D
+  script) is part of the M5 milestone, not a separate increment.
