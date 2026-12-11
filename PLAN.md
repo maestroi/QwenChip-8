@@ -131,6 +131,22 @@ post-MVP polish, not an MVP blocker
   the red and the fix land in this one increment so verify.sh passes
   afterwards. (check: `cargo build -p chip8-cli && python3
   tests/test_paddle_docs.py` exits 0)
+- [ ] fix: the --help paddle assertion exists, red-first, and is wired into
+  tests/test_paddle_docs.py (prerequisite for the durability item below —
+  the `- [!]` part 1a item above never landed, so the durability item has no
+  assertion to prove durable and its test passes on pre-change code) — extend
+  tests/test_paddle_docs.py with a test that FIRST runs
+  `cargo build -p chip8-cli` via subprocess with check=True and NEVER trusts
+  the checked-in ./target/debug/chip8-cli (measured 2026-12-11 stale — that
+  trap is what made every prior attempt's test pass on pre-change code),
+  captures `./target/debug/chip8-cli --help` via subprocess, and asserts the
+  line starting with "--tui" contains "paddle"; run it on the current tree
+  FIRST and paste its RED (the USAGE constant in chip8-cli/src/main.rs says
+  only "interactive half-block TUI (Esc exits)" — "paddle" appears nowhere in
+  the file); then edit the USAGE constant in chip8-cli/src/main.rs so the
+  --tui line says the paddle moves with keys — red and fix land in this one
+  increment so verify.sh passes afterwards. (check: `cargo build -p
+  chip8-cli && python3 tests/test_paddle_docs.py` exits 0)
 - [ ] fix: the --help paddle assertion is proven able to fail and to reject
   staleness (part 1a durability) — extend tests/test_paddle_docs.py with (a)
   a freshness guard: after the subprocess `cargo build -p chip8-cli`, fail
