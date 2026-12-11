@@ -112,7 +112,7 @@ evidence pasted) comes last, in M8.
   scheduling fix the e2e direction still disagrees with headless, fix
   chip8-cli/src/tui.rs until it does. (check:
   `python3 tests/test_tui_hold_key.py && ./verify.sh` both exit 0)
-- [ ] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
+- [x] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
   never been observed — the 2026-12-11 [ux] M6 report measured rows 0-1
   lit=0 for the whole TUI session and ruled "score rises CANNOT TELL"
   (evidence .git/openloop-evidence/ux-m6-tui/harness-report.txt), and no
