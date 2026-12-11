@@ -109,9 +109,11 @@ fn run_inner(roms_dir: &Path, start: Option<PathBuf>) -> Result<(), String> {
             Event::Key(key) if key.kind != KeyEventKind::Release => match key.code {
                 KeyCode::Up => {
                     selected = (selected + roms.len() - 1) % roms.len();
+                    continue; // move only: redraw the list, do not play
                 }
                 KeyCode::Down => {
                     selected = (selected + 1) % roms.len();
+                    continue; // move only: redraw the list, do not play
                 }
                 KeyCode::Enter => {}
                 KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q') => return Ok(()),
