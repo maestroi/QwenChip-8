@@ -94,7 +94,7 @@ evidence pasted) comes last, in M8.
   from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
   /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
   with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
-- [ ] fix: roms/LICENSES.md line 9 documents the br8kout paddle as "A and D",
+- [x] fix: roms/LICENSES.md line 9 documents the br8kout paddle as "A and D",
   but the 2026-12-11 ux probe (.git/openloop-evidence/ux-clone-smoke/step5-
   allkeys-probe.txt) measured that only hex keys 7 and 9 move the paddle (hold
   7 -> paddle row 30 x58-63, hold 9 -> x2-7; a/d byte-identical to no-input).
