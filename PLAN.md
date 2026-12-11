@@ -53,13 +53,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 2 — Milestones M1–M4: buildable, correct core, measured
 
-- [x] M2 Logo test ROMs render: `chip8-cli --frames 30 --screenshot out.ppm`
-  on `roms/1-chip8-logo.ch8` and `roms/2-ibm-logo.ch8` exits 0, frames are
-  non-blank, and pixel-match the documented logo screens. References (verified
-  to exist, upstream suite's own pictures):
-  `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/chip-8-logo.png`
-  and `.../pictures/ibm-logo.png`, stored under `scripts/checks/refs/`; match
-  ratcheted (see REFERENCES.md). (check: `sh scripts/checks/m2.sh`)
 - [x] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
   reference frames are not faithful to the documented logo screens) — repair
   the reference/comparison so the match ratchets honestly. Only after M2 closes.

@@ -40,3 +40,13 @@
 - [x] M1 Workspace builds and the CLI exists: `cargo build --workspace`
   compiles chip8-cli and `chip8-cli --help` prints usage. (check: `./verify.sh
   && ./target/debug/chip8-cli --help`)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] M2 Logo test ROMs render: `chip8-cli --frames 30 --screenshot out.ppm`
+  on `roms/1-chip8-logo.ch8` and `roms/2-ibm-logo.ch8` exits 0, frames are
+  non-blank, and pixel-match the documented logo screens. References (verified
+  to exist, upstream suite's own pictures):
+  `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/chip-8-logo.png`
+  and `.../pictures/ibm-logo.png`, stored under `scripts/checks/refs/`; match
+  ratcheted (see REFERENCES.md). (check: `sh scripts/checks/m2.sh`)
