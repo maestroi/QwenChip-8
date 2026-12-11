@@ -112,12 +112,21 @@ post-MVP polish, not an MVP blocker
   (check: `python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
   NOTES.md`)
-- [ ] fix: `chip8-cli --help` and the tui.rs module doc comment name the keys
-  the TUI actually accepts — extend tests/test_paddle_docs.py FIRST with an
-  assertion that the --help output names the TUI paddle keys '7'/'9' (RED on
-  the current --help), then update the USAGE text and the module doc comment
-  in chip8-cli/src/tui.rs so a player following roms/LICENSES.md sees which
-  keys work. Polish, moved below the MVP-blocking key/score fixes (run 16).
+- [ ] fix: `chip8-cli --help` names the TUI paddle keys — extend
+  tests/test_paddle_docs.py FIRST with an assertion that the freshly built
+  `./target/debug/chip8-cli --help` output names '7'/'9' as the --tui paddle
+  keys (RED on the current USAGE in chip8-cli/src/main.rs, whose --tui line
+  only says "Esc exits"; `cargo build -p chip8-cli` BEFORE the assertion so a
+  stale binary from a reverted attempt cannot pass it — a stale binary already
+  fooled one probe), then update the USAGE line in chip8-cli/src/main.rs so a
+  player running --help sees which keys move the paddle.
+  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py` exits 0)
+- [ ] fix: the tui.rs module doc comment names the keys — extend
+  tests/test_paddle_docs.py with an assertion that the module doc comment in
+  chip8-cli/src/tui.rs names '7'/'9' as the paddle keys and no longer calls
+  'a'/'d' "the paddle keys Br8kout and Danm8ku use" (RED on the current
+  comment, which also omits '7'/'9' from its key-mapping list), then update
+  that doc comment so the source matches roms/LICENSES.md.
   (check: `python3 tests/test_paddle_docs.py` exits 0)
 
 ## Phase 4 — Milestone M7: Danm8ku
