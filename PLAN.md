@@ -99,7 +99,7 @@ running its `(check: ...)` command and seeing its real output.
   skeleton's first-cut code is brought to gate quality.
   (check: `./verify.sh`)
 
-- [ ] [M2] The ROM list: a person runs `chip8-cli` with no arguments and sees a
+- [x] [M2] The ROM list: a person runs `chip8-cli` with no arguments and sees a
   full-screen list of the ROMs in `roms/`, each with title + one-line
   how-to-play; arrow keys move, Enter starts one, Esc/q quits leaving the
   terminal exactly as before (cursor visible, echo on, prompt on a clean line).
