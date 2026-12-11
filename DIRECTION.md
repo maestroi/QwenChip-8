@@ -1,28 +1,24 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** T1 (urgent user bug; the two "Urgent — T1" items sit ABOVE all
-other unchecked work): the TUI never clears the screen over SSH, so GOAL #1
-("Br8kout plays in the terminal over SSH") is broken in the intended frontend.
-Increment 1 reproduces it RED with scripts/checks/t1-screen.sh (tmux
-capture-pane compared row by row against a headless --screenshot reference);
-increment 2 lands the screen takeover. Proof both close: `sh
-scripts/checks/t1-screen.sh && cargo test -p chip8-cli --test tui_pty` exits 0.
-M8 (root Cargo.toml version line + m8.sh version-leg fix) follows immediately
-after — still the only failing ground-truth check (runs 20–26, exit 1 solely on
-the version leg).
+**Focus:** the ONE unchecked `fix:` item — the consolidated `--help`/tui.rs
+paddle-docs item (first in PLAN.md; M1–M8 and T1 are all closed and every
+ground-truth check ran green in run 27). Prove it with `cargo build -p
+chip8-cli && python3 tests/test_paddle_docs.py` exiting 0, assertions RED
+against the pre-change tree FIRST, asserting the EXACT --tui line content,
+never a substring.
 
-**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked
-`fix:` item, below M8 — run 26 ruling: the urgent T1 ticket outranks it and the
-"finish fix items first" cap does not queue a user-reported broken frontend
-behind docs polish), the [devops]/[ux] clone items and the final regression
-stay parked; do not retry the blocked part-1a assertion shape as-is; 5-quirks
-is a non-goal.
+**Parked:** the [devops] CI item, the four [ux] clone items and the final
+regression (post-MVP polish — do not queue ahead of the docs fix); do not
+retry the blocked `- [!]` part-1a assertion shape as-is; 5-quirks is a
+non-goal; add no new fix/re-verify/[ux] items while unchecked ones of those
+kinds exist (the docs fix is the one).
 
-**Watch:** the raw-bytes pty checks passed while the user saw a broken screen —
-a frontend check that cannot observe the actual screen state proves little
-(tui-pty ruled WEAK in CHECKS.md run 26); T1's tmux-vs-headless-reference
-comparison is the strengthener and must compare against the reference, never
-our own output. Harness: read exit codes via redirection, never through a pipe.
+**Watch:** 8+ attempts on the docs item were rejected on TDD ("tests pass on
+the code from before this change") — the defect is the assertion SHAPE, not
+the stale binary (fixed and QA-PASSed); harness: read exit codes via
+redirection, never through a pipe. tui-pty raw bytes remain WEAK as frontend
+proof (run 26 ruling); t1-screen (tmux capture vs headless reference) is the
+frontend ground truth — it PASSED in run 27, closing T1.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -64,24 +60,20 @@ our own output. Harness: read exit codes via redirection, never through a pipe.
   chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
   pinned by tests/test_br8kout_score_ruling.py and ACCEPTANCE M6) is the final
   word — no further reconciliation work; PLAN's MVP wording now drops it.
-- (2026-12-11, run 20; AMENDED run 26) MVP (M6) is CLOSED: the [ux] M6 re-check
-  went green + QA-PASS (commit 434dc84, archived) — do not reopen M6. Also
-  settled: the old M8 check was unsatisfiable as written — `grep -c` on multiple
-  files emits per-file counts, so `| grep -q 3` never matches even after the
-  version line is added (verified by simulation; re-confirmed run 22), and
-  `! grep -rn unsafe` fails on doc comments that say "no unsafe" — PLAN's M8
-  item carries the corrected check. SUPERSEDED run 26: the "do not reopen M6"
-  clause no longer applies — the urgent T1 ticket (user: TUI never clears the
-  screen over SSH) contradicts M6's SSH-playability claim; the two "Urgent —
-  T1" items re-verify and fix it, and the raw-bytes tui-pty check is ruled WEAK
-  for the frontend (it cannot observe screen state) — T1's tmux-vs-headless-
-  reference check replaces it as the frontend ground truth.
-- (2026-12-11, run 24) The m8 version-leg failure is owned by the open M8 item
-  (no new increment); run 23's placement directive is CONSUMED — the docs fix
-  item sits below M8 in PLAN.md as written, and the consolidated docs item
-  remains the ONE docs fix (subsumes the blocked `- [!]` part-1a items). New:
-  ACCEPTANCE M7's "craft sits low and shoots upward while bullets descend" is
-  ruled out — contradicted by the unmodified CC0 ROM (two QA-PASSed [ux] M7
-  reports: craft y=7..11, bullets horizontal/left, no player-fire code, 2-frame
-  XOR blink ROM-faithful); ACCEPTANCE.md M7 is rewritten to the ROM's real
-  behaviour — do not re-litigate.
+- (2026-12-11, run 24; m8 clause consumed) ACCEPTANCE M7's "craft sits low and
+  shoots upward while bullets descend" is ruled out — contradicted by the
+  unmodified CC0 ROM (two QA-PASSed [ux] M7 reports: craft y=7..11, bullets
+  horizontal/left, no player-fire code, 2-frame XOR blink ROM-faithful);
+  ACCEPTANCE.md M7 is rewritten to the ROM's real behaviour — do not
+  re-litigate.
+- (2026-12-11, run 27) T1 is CLOSED: both PLAN increments are green + QA-PASS
+  and the ticket check `sh scripts/checks/t1-screen.sh && cargo test -p
+  chip8-cli --test tui_pty` ran exit 0 this run, so TICKETS T1 is marked
+  `- [x]`; M8 is verified closed by its full check (verify.sh + m8.sh + the
+  three version greps, all exit 0) — do not reopen either. The run-20/26
+  ruling is dropped as no longer applying: its "do not reopen M6" clause was
+  superseded by T1, whose resolution now PROVES M6's SSH claim (t1-screen
+  passes), and its m8 version-leg ownership clause is consumed (M8 closed);
+  its factual content (the old m8 check was unsatisfiable as written; the
+  corrected per-file check) is preserved verbatim in PLAN.md's `- [x]` M8 item
+  and CHECKS.md runs 20–25.

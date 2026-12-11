@@ -201,3 +201,22 @@ scripts/checks/t1-screen.sh (tmux capture-pane compared row by row against a
 headless `--screenshot` reference, never our own output) as the frontend
 strengthener — it does not exist yet and MUST exit 1 (RED) on today's tree by
 design.
+
+Run 27 (2026-12-11, lead; every ground-truth check run exactly once, exit
+codes read via redirection, never pipes): ALL GREEN — evidence.sh ("ok
+(6157 bytes, 1573 non-zero)"), ./verify.sh (full "PASS: format, build,
+tests, clippy, evidence ratchet"), m1.sh, m2.sh (both logos 0 mismatch px
+vs scripts/checks/refs), m3.sh (corax+ 2 px <= 2, flags 0 px, keypad cursor
+block, beep, quirks), m4.sh (raise-only spot check), m5.sh (36 bytes bottom
+6 rows), m6.sh (frames 30/60/90 all differ), m7.sh (title band 5 px, craft
+moves x2->8, bullets fire), m8.sh (version leg passes — root Cargo.toml
+version line landed, increment b42a5fe) and the three `grep -q '^version =
+"0.1.0"'` legs all exit 0. T1 CLOSED: `sh scripts/checks/t1-screen.sh &&
+cargo test -p chip8-cli --test tui_pty` -> exit 0 ("7 cell diffs within the
+16-cell tolerance, 301 lit cells, no shell text remains outside it; Esc
+restored a clean, working shell prompt"; tui_pty 1 passed) — TICKETS.md T1
+marked `- [x]`. No failing or contradicting checks this run; the only
+unchecked PLAN items are post-MVP polish (the consolidated --help/tui.rs
+docs fix first, then [devops]/[ux] items, final regression last). Weak-check
+notes above stand unchanged (marker-grep [ux] checks are strengthened by QA
+reviewing pasted output).
