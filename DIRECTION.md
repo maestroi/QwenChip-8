@@ -1,27 +1,29 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** the MVP's last blocking defect: TUI key handling. The first two
-unchecked items map typed '7'/'9' to CHIP-8 keys 0x7/0x9 and fix held-key
-release scheduling in chip8-cli/src/tui.rs; proof commands
-`python3 tests/test_tui_paddle_keys.py && python3 tests/test_tui_hold_key.py`
-(both exit 0), then the [ux] re-check item. Until they land, a player
-following roms/LICENSES.md cannot move the paddle in the TUI at all — GOAL
-success item 1 is unmet in the real frontend even though every headless check
-is green.
+**Focus:** TUI paddle keys — the MVP's last blocking defect. Prove typed '7'
+moves the paddle end to end (first unchecked item: `python3
+tests/test_tui_paddle_keys.py` exits 0, with the stability control and the
+negative control — RED in a /tmp clone with the `b'7'` arm removed), then the
+'9' mapping and the held-key release fix (`python3
+tests/test_tui_hold_key.py` exits 0), then the [ux] re-check; GOAL success
+item 1 is unmet in the real frontend until then, although every headless
+check is green.
 
-**Parked:** M7 Danm8ku and all of Phase 5 (M8 version line, CI, clone polish)
-stay after the MVP; m8.sh's single failure (missing root `version` line) has
-an equivalent unchecked Phase-5 item naming it — do not pull it forward and do
-not add a duplicate. 5-quirks is a non-goal. Conditional `fix:` items stay
-shut until their milestone's check is actually failing or weak.
+**Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP; m8.sh's single
+failure (missing root `version` line, run 13 again) has an equivalent unchecked
+Phase-5 item — do not pull it forward and do not add a duplicate. 5-quirks is
+a non-goal. Conditional `fix:` items stay shut until their milestone's check
+is actually failing or weak. No wiring increment is owed: the ROMs run end to
+end headless and the TUI draws and exits cleanly (m2–m7, tui-pty green).
 
-**Watch:** All headless ground truth green while the real frontend is broken —
-every repeat failure is in tui.rs key handling (7/9 unmapped, held keys toggle
-off every 8 frames, TUI key-7 direction opposite to headless): a frontend gap,
-not a core gap, so do not touch the CPU for it. Second pattern: score rendering
-never observed (rows 0-1 empty all session) and no automated check covers
-brick-vanish/score — the new score fix item must decide whether ACCEPTANCE M6's
-score clause is achievable before anyone polishes M6 claims.
+**Watch:** run 13, each ground truth once: evidence.sh, verify.sh, m2–m7 exit
+0; m8 exit 1 solely on the version lines (open item exists). Pattern: all
+headless ground truth green while the TUI frontend key handling is the open
+defect, and three attempts were rejected as trivially green (pty test passed on
+the pre-change code) — only the deterministic unit-test red-green (tui_key_map)
+landed. So: never touch the CPU for a frontend gap, and require stability
+controls plus a negative control (or a deterministic unit test) in every pty
+test before trusting it.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
