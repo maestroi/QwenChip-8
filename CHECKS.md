@@ -6,6 +6,16 @@ acceptance-harness increment):
 - **verify** (M1): `./verify.sh` — exits 0 printing `PASS: fmt, build, tests, clippy`.
   Seen failing for real: `no Cargo.toml` on the fresh bootstrap, and a clippy
   `-D warnings` failure (unnecessary_lazy_evaluations) during the skeleton work.
+- **rom-list-pty** (M2): `./check.sh m2` — python3-pty drives the real binary:
+  the list shows every `roms/*.ch8` with title + how-to line (compared against
+  the roms/ directory contents, nothing hardcoded), arrows move the selection,
+  Enter shows half-block game pixels, Esc returns to the list, q quits leaving
+  the cursor visible, echo on, prompt on a clean line. Exit 0 = all of it
+  (real output: `m2 ok: list (all ROMs, title+how-to), arrows, Enter, Esc/q,
+  cursor shown, echo on, prompt back`). Seen failing on deliberately wrong
+  input: the same script pointed at a stub binary with no list gives
+  `FAIL: timeout waiting for b'Up/Down move, Enter plays, Esc or q quits'`,
+  exit 1. Evidence: `.git/openloop-evidence/m2.txt`.
 - **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
   reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
   never vendored). Box-downscale the 12x reference to 64x32 and count mismatching
