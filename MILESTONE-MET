@@ -1,5 +1,5 @@
-fix: M7 conditional-defect item — report re-run + ROM-faithful blink proof (no source change; the report's real defect, inert '5'/'8', was fixed in 5a0a65b).
-$ python3 .git/openloop-evidence/m7-ux-rerun/harness.py    (TERM=xterm 80x24 pty, real binary)
-s2-key5: band 307->19 craft=(2,7) ('5' starts play; frame pixel-identical to headless gt-craft200, changed_px=0); s4-hold8 craft (2,7)->(2,11) DOWN; s5-hold9 RIGHT; s6-hold7 LEFT; s7-bullets play=12 > craft 6 px; Esc EXIT=0 ECHO=True ICANON=True
+fix: T1 RED-first reproduction — scripts/checks/t1-screen.sh (tmux real-screen harness vs headless reference; no source change).
+$ sh scripts/checks/t1-screen.sh    (exit 1 on the pre-fix tree — REQUIRED by the PLAN "Urgent — T1" item 1)
+t1-screen: FAIL — screen not taken over (T1): game region: 388 of 1024 cells differ from the headless reference (rows wrap/offset in raw mode); shell leftovers outside the game region: 26 rows
 $ ./verify.sh
 == PASS: format, build, tests, clippy, evidence ratchet   (exit 0)
