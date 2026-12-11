@@ -180,3 +180,23 @@ Owned by the open M8 item; no new increment. Run 24's dead mid-attempt M8
 leftovers (root Cargo.toml, m8.sh edits, tests/test_m8_version.py) were
 discarded by the harness — `git status` empty before these checks, so the M8
 increment must land fresh.
+
+Run 26 (2026-12-11, every ground-truth check run exactly once, exit codes read
+via redirection): evidence.sh ("ok (6157 bytes, 1573 non-zero)"), ./verify.sh
+("== PASS: format, build, tests, clippy, evidence ratchet"), m1.sh, m2.sh (both
+logos 0 mismatch px vs scripts/checks/refs), m3.sh (corax+ 2 px <= 2, flags 0 px,
+keypad cursor block, beep, quirks legs), m4.sh, m5.sh (36 bytes bottom 6 rows),
+m6.sh (frames 30/60/90 all differ), m7.sh (title band 5 px, craft moves x2->8,
+bullets fire) — all exit 0, identical to runs 23–25. `sh scripts/checks/m8.sh`
+still exits 1 solely on the version leg ("version lines missing (PLAN M8 check)");
+root Cargo.toml still has no version line — owned by the open M8 item, no new
+increment. NEW — T1 (urgent user bug): the TUI is NOT playable over SSH — it
+never clears the screen (bricks over shell text, rows misplaced, leftover shell
+after exit; tmux 3.4 is installed, and one grep of chip8-cli/src/tui.rs shows no
+clear/alternate-screen handling). WEAK-CHECK ruling: `tui-pty` reads raw bytes
+only and cannot observe the real screen state, so it proved little about the
+frontend the user reported broken; the T1 re-verify item adds
+scripts/checks/t1-screen.sh (tmux capture-pane compared row by row against a
+headless `--screenshot` reference, never our own output) as the frontend
+strengthener — it does not exist yet and MUST exit 1 (RED) on today's tree by
+design.

@@ -145,6 +145,32 @@ post-MVP polish, not an MVP blocker
 - [x] fix: M7 closed but the ux report found a real defect in Danm8ku play or
   rendering — fix that one defect and re-run the report. Only after M7 closes.
 
+## Urgent — T1 (user bug, 2026-12-11; ABOVE all other unchecked work)
+
+- [ ] re-verify: M6 "Br8kout playable in the TUI over SSH" (T1, urgent) — the
+  user ran `chip8-cli --tui roms/br8kout.ch8` in a real terminal over SSH: the
+  screen is NEVER cleared, so bricks are drawn on top of the old shell text,
+  rows land in the wrong places, and the shell is left with pieces after
+  exit. The QA-PASSed tui-pty check cannot see this (it reads raw bytes only,
+  not screen state — ruled WEAK in CHECKS.md run 26), so the closed M6 claim
+  is unproven against a real screen. Reproduce FIRST: create
+  scripts/checks/t1-screen.sh — tmux harness exactly per TICKETS T1:
+  `tmux new-session -d -s ui -x 100 -y 40 'ls -la /; seq 30; exec bash'`,
+  send the TUI command, read `tmux capture-pane -p -t ui`, compare it row by
+  row with the headless `--frames N --screenshot` reference of the same frame
+  (a known-good reference, never the TUI's own bytes), then send Esc and
+  require a clean, working prompt. On today's tree this check MUST exit 1 and
+  the RED output (screen not cleared / rows misplaced) must be pasted into
+  NOTES.md. (check: `sh scripts/checks/t1-screen.sh` exits 1 on the pre-fix
+  tree with the exact RED output pasted into NOTES.md)
+- [ ] (T1) TUI playable over SSH again: the TUI takes over the whole screen —
+  alternate screen (or a full clear) on start, every framebuffer row drawn at
+  its exact terminal position, and on Esc the terminal is restored with a clean,
+  working shell prompt and no leftover pieces. This restores GOAL success #1
+  (the intended frontend); the raw-bytes tui_pty test must stay green.
+  (check: `sh scripts/checks/t1-screen.sh && cargo test -p chip8-cli --test
+  tui_pty` exits 0)
+
 ## Phase 5 — Milestone M8: polish and exact conformance (last)
 
 - [ ] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,

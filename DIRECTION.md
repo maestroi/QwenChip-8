@@ -1,23 +1,28 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M8 (first unchecked item; the ONLY failing ground-truth check, runs 20–25) —
-add `version = "0.1.0"` to the root Cargo.toml and fix m8.sh's version leg (the multi-file
-`grep -c '^version' ... | grep -q 3` shape is unsatisfiable — check each file's line
-individually); proof: `./verify.sh && sh scripts/checks/m8.sh && grep -q '^version = "0.1.0"'
-Cargo.toml && grep -q '^version = "0.1.0"' chip8-core/Cargo.toml && grep -q '^version =
-"0.1.0"' chip8-cli/Cargo.toml` exits 0 (run 25 verified core/cli already carry the line,
-root has none, and the tree is clean — land the increment fresh, nothing partial exists).
+**Focus:** T1 (urgent user bug; the two "Urgent — T1" items sit ABOVE all
+other unchecked work): the TUI never clears the screen over SSH, so GOAL #1
+("Br8kout plays in the terminal over SSH") is broken in the intended frontend.
+Increment 1 reproduces it RED with scripts/checks/t1-screen.sh (tmux
+capture-pane compared row by row against a headless --screenshot reference);
+increment 2 lands the screen takeover. Proof both close: `sh
+scripts/checks/t1-screen.sh && cargo test -p chip8-cli --test tui_pty` exits 0.
+M8 (root Cargo.toml version line + m8.sh version-leg fix) follows immediately
+after — still the only failing ground-truth check (runs 20–26, exit 1 solely on
+the version leg).
 
-**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked `fix:` item, below
-M8 — no other fix/re-verify/ux item may be added while it is open), the [devops]/[ux] clone
-items and the final regression stay parked until M8 closes; do not retry the blocked
-part-1a assertion shape as-is; 5-quirks is a non-goal and the M6 no-score ruling, the M7
-wording ruling, the TUI key area and held-key scheduling are closed.
+**Parked:** the consolidated `--help`/tui.rs docs fix (the ONE unchecked
+`fix:` item, below M8 — run 26 ruling: the urgent T1 ticket outranks it and the
+"finish fix items first" cap does not queue a user-reported broken frontend
+behind docs polish), the [devops]/[ux] clone items and the final regression
+stay parked; do not retry the blocked part-1a assertion shape as-is; 5-quirks
+is a non-goal.
 
-**Watch:** m8's version leg has been the sole failing check for runs 20–25 while other
-increments went green — small, owned, do it first, nothing queues ahead; run 24's M8
-attempt died mid-run (leftovers discarded) so do not assume any of its work exists.
-Harness: read exit codes via redirection, never through a pipe.
+**Watch:** the raw-bytes pty checks passed while the user saw a broken screen —
+a frontend check that cannot observe the actual screen state proves little
+(tui-pty ruled WEAK in CHECKS.md run 26); T1's tmux-vs-headless-reference
+comparison is the strengthener and must compare against the reference, never
+our own output. Harness: read exit codes via redirection, never through a pipe.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -59,13 +64,18 @@ Harness: read exit codes via redirection, never through a pipe.
   chip8Archive reference, no digit sprites, rows 0-1 max 4 lit px = ball trail,
   pinned by tests/test_br8kout_score_ruling.py and ACCEPTANCE M6) is the final
   word — no further reconciliation work; PLAN's MVP wording now drops it.
-- (2026-12-11, run 20) MVP (M6) is CLOSED: the [ux] M6 re-check went green +
-  QA-PASS (commit 434dc84, archived) — do not reopen M6. Also settled: the old
-  M8 check was unsatisfiable as written — `grep -c` on multiple files emits
-  per-file counts, so `| grep -q 3` never matches even after the version line
-  is added (verified by simulation; re-confirmed run 22), and `! grep -rn
-  unsafe` fails on doc comments that say "no unsafe" — PLAN's M8 item carries
-  the corrected check.
+- (2026-12-11, run 20; AMENDED run 26) MVP (M6) is CLOSED: the [ux] M6 re-check
+  went green + QA-PASS (commit 434dc84, archived) — do not reopen M6. Also
+  settled: the old M8 check was unsatisfiable as written — `grep -c` on multiple
+  files emits per-file counts, so `| grep -q 3` never matches even after the
+  version line is added (verified by simulation; re-confirmed run 22), and
+  `! grep -rn unsafe` fails on doc comments that say "no unsafe" — PLAN's M8
+  item carries the corrected check. SUPERSEDED run 26: the "do not reopen M6"
+  clause no longer applies — the urgent T1 ticket (user: TUI never clears the
+  screen over SSH) contradicts M6's SSH-playability claim; the two "Urgent —
+  T1" items re-verify and fix it, and the raw-bytes tui-pty check is ruled WEAK
+  for the frontend (it cannot observe screen state) — T1's tmux-vs-headless-
+  reference check replaces it as the frontend ground truth.
 - (2026-12-11, run 24) The m8 version-leg failure is owned by the open M8 item
   (no new increment); run 23's placement directive is CONSUMED — the docs fix
   item sits below M8 in PLAN.md as written, and the consolidated docs item
