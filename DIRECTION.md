@@ -1,24 +1,27 @@
 # DIRECTION.md — qwenchip-8
 
 **Focus:** the ONE unchecked `fix:` item — the consolidated `--help`/tui.rs
-paddle-docs item (first in PLAN.md; M1–M8 and T1 are all closed and every
-ground-truth check ran green in run 27). Prove it with `cargo build -p
-chip8-cli && python3 tests/test_paddle_docs.py` exiting 0, assertions RED
-against the pre-change tree FIRST, asserting the EXACT --tui line content,
-never a substring.
+paddle-docs item (first unchecked item in PLAN.md; M1–M8 and T1 are all closed
+and every ground-truth check ran green in run 28). Prove it with `cargo build
+-p chip8-cli && python3 tests/test_paddle_docs.py` exiting 0, assertions RED
+against the pre-change tree FIRST, asserting the EXACT --tui line content (both
+keys '7'/'9' and their directions), never a substring that can pass on
+pre-change code.
 
-**Parked:** the [devops] CI item, the four [ux] clone items and the final
-regression (post-MVP polish — do not queue ahead of the docs fix); do not
-retry the blocked `- [!]` part-1a assertion shape as-is; 5-quirks is a
-non-goal; add no new fix/re-verify/[ux] items while unchecked ones of those
-kinds exist (the docs fix is the one).
+**Parked:** the [devops] CI item, the three [ux] clone items and the final
+regression (post-MVP polish — do not queue ahead of the docs fix); do not retry
+the blocked `- [!]` part-1a assertion shape as-is (the consolidated item
+subsumes it); 5-quirks is a non-goal; add no new fix/re-verify/[ux] items while
+unchecked ones of those kinds exist (the docs fix is the one).
 
 **Watch:** 8+ attempts on the docs item were rejected on TDD ("tests pass on
 the code from before this change") — the defect is the assertion SHAPE, not
 the stale binary (fixed and QA-PASSed); harness: read exit codes via
 redirection, never through a pipe. tui-pty raw bytes remain WEAK as frontend
 proof (run 26 ruling); t1-screen (tmux capture vs headless reference) is the
-frontend ground truth — it PASSED in run 27, closing T1.
+frontend ground truth — it PASSED in run 27 and re-verified green in run 28,
+where all 11 checks (evidence.sh, verify.sh, m1–m8.sh, t1-screen.sh) ran once
+each, all exit 0.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
