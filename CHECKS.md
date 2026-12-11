@@ -177,6 +177,12 @@ Weak-check notes (checks to strengthen or not trust as sole proof):
   pixels move between screenshots) and M5 (test-ROM screens vs the REFERENCES.md pictures).
   Any milestone whose only check is of this class gets a strengthening increment (compare
   against a known-good reference, assert exact values) before it is trusted.
+- The **tap-release** check (`python3 checks/tui_tap.py`) is weak for the 6-keypad
+  claim: it drives a SINGLE tap only (br8kout 'd' nudges and stops; the 6-keypad
+  view keeps animating after one '1' tap) and never sends a SECOND or subsequent
+  tap, so it passes while the open 6-keypad `fix:` item (multi-key taps dead after
+  the first) stands. The fix must extend this check to multi-key taps and be seen
+  red on the current binary before 6-keypad is trusted in the real frontend.
 - Evidence files, when produced, must be named per check: `<check>.png/.ppm` (our frame),
   `<check>.ref.png` (reference), `<check>.txt` (text report), under the git dir's
   `openloop-evidence/` — overwrite, never numbered copies (LESSONS.md).
