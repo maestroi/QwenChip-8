@@ -47,7 +47,7 @@ Progress must be measured, not claimed. Before milestone work begins, build the
 checks that will grade each ACCEPTANCE.md milestone, so every session can run
 the real command and see pass/fail.
 
-- [ ] re-verify: Skeleton end-to-end claim ("every ROM goes input → core →
+- [x] re-verify: Skeleton end-to-end claim ("every ROM goes input → core →
   framebuffer → user-visible output") — the real ROM `roms/danm8ku.ch8`
   renders a BLANK frame: probe `./target/debug/chip8-cli --frames 60
   --screenshot /tmp/opencode/danm8ku.ppm roms/danm8ku.ch8` exits 0 but the
