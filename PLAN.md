@@ -111,12 +111,6 @@ evidence pasted) comes last, in M8.
   x2-7), seen RED on the previous increment's code ('9' still unmapped), then
   map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
-- [ ] fix: `chip8-cli --help` and the tui.rs module doc comment name the keys
-  the TUI actually accepts — extend tests/test_paddle_docs.py FIRST with an
-  assertion that the --help output names the TUI paddle keys '7'/'9' (RED on
-  the current --help), then update the USAGE text and the module doc comment
-  in chip8-cli/src/tui.rs so a player following roms/LICENSES.md sees which
-  keys work. (check: `python3 tests/test_paddle_docs.py` exits 0)
 - [ ] fix: TUI held-key handling is jerky and contradicts headless — each
   stdin byte schedules its own release 8 frames later and a re-press never
   cancels the pending release, so a held/repeated key toggles off every 8
@@ -129,15 +123,6 @@ evidence pasted) comes last, in M8.
   the headless keys.txt direction. (check: `python3 tests/test_tui_hold_key.py`
   exits 0 — pty test sending key repeats at ~30Hz asserts the paddle moves
   monotonically >=8px within 1s in the same direction as `--input` key-7 held)
-- [ ] [ux] re-check: after both key fixes land, re-run the M6 TUI play
-  session over SSH (pty, harness like
-  .git/openloop-evidence/ux-m6-tui/ux-m6-harness.py): documented '7'/'9' move
-  the paddle (direction matching the headless ground truth), a held key moves
-  it smoothly, ball/bricks still animate, Esc restores the terminal; append
-  the real output to NOTES.md as a bullet starting "- [ux] M6 TUI re-check".
-  (check: `python3 tests/test_tui_paddle_keys.py && python3
-  tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
-  NOTES.md`)
 - [ ] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
   never been observed — the 2026-12-11 [ux] M6 report measured rows 0-1
   lit=0 for the whole TUI session and ruled "score rises CANNOT TELL"
@@ -151,6 +136,22 @@ evidence pasted) comes last, in M8.
   increment's NOTES.md bullet pastes either a measured score-region pixel
   change after a scripted brick hit or the accepted ROM-data ruling —
   closed by QA-PASS)
+- [ ] [ux] re-check: after both key fixes land, re-run the M6 TUI play
+  session over SSH (pty, harness like
+  .git/openloop-evidence/ux-m6-tui/ux-m6-harness.py): documented '7'/'9' move
+  the paddle (direction matching the headless ground truth), a held key moves
+  it smoothly, ball/bricks still animate, Esc restores the terminal; append
+  the real output to NOTES.md as a bullet starting "- [ux] M6 TUI re-check".
+  (check: `python3 tests/test_tui_paddle_keys.py && python3
+  tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
+  NOTES.md`)
+- [ ] fix: `chip8-cli --help` and the tui.rs module doc comment name the keys
+  the TUI actually accepts — extend tests/test_paddle_docs.py FIRST with an
+  assertion that the --help output names the TUI paddle keys '7'/'9' (RED on
+  the current --help), then update the USAGE text and the module doc comment
+  in chip8-cli/src/tui.rs so a player following roms/LICENSES.md sees which
+  keys work. Polish, moved below the MVP-blocking key/score fixes (run 16).
+  (check: `python3 tests/test_paddle_docs.py` exits 0)
 
 ## Phase 4 — Milestone M7: Danm8ku
 

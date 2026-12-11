@@ -1,24 +1,25 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** The MVP's last blocking defect: TUI paddle key '9' and held-key
-release. Next increments, in order: map '9' with a RED-on-clone negative
-control (`python3 tests/test_tui_paddle_keys.py` exits 0), then held-key
-release (`python3 tests/test_tui_hold_key.py` exits 0), then the [ux] re-check.
-GOAL success item 1 is unmet in the real frontend until these land, although
-every headless check is green.
+**Focus:** The MVP's last blocking defect: TUI held-key release. Next increment
+(first unchecked item): `python3 tests/test_tui_hold_key.py` exits 0 — held '7'
+moves the paddle monotonically >=8px in 1s, same direction as headless
+key-7 held. Then the score item (GOAL #1 "score changes"), then the [ux] M6
+re-check. GOAL success item 1 is unmet in the real frontend until the key
+fix lands, although every headless check is green.
 
 **Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP; m8.sh's single
-failure (missing root `version` line, run 15 again) already has an equivalent
-unchecked M8 item — do not pull it forward, do not duplicate it. 5-quirks is a
-non-goal. Conditional `fix:` items stay shut until their milestone's check is
-actually failing or weak. No wiring increment is owed: the ROMs run end to end
-headless and the TUI draws and exits cleanly.
+failure (missing root `version` line, run 16 again) already has an equivalent
+unchecked M8 item — do not pull it forward, do not duplicate it. The --help /
+tui.rs docs item is polish and now sits below all MVP-blocking work — do not
+pull it forward. 5-quirks is a non-goal. No wiring increment is owed: the ROMs
+run end to end headless and the TUI draws and exits cleanly.
 
-**Watch:** run 15, each ground truth once: evidence.sh, verify.sh, m2–m7 exit
+**Watch:** run 16, each ground truth once: evidence.sh, verify.sh, m1–m7 exit
 0; m8 exit 1 solely on the version lines (open item exists). Pattern unchanged:
-all headless ground truth green while TUI key handling ('9' unmapped; held keys
-toggle off every 8 frames; TUI key-7 direction opposite headless) is the only
-open MVP defect. PLAN.md needed no change this run.
+all headless ground truth green while TUI key handling (held keys toggle off
+every 8 frames; TUI key-7 direction opposite headless) is the only open MVP
+defect. Plan change this run: Phase 3 reordered so the two GOAL #1 defects
+(held-key, score) precede the [ux] re-check and the docs polish is last.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -49,31 +50,24 @@ open MVP defect. PLAN.md needed no change this run.
   [ux] items now grep NOTES.md marker bullets instead (marker existence is a
   weak check — QA reviewing the pasted output is the strengthener, noted in
   CHECKS.md). The Phase-5 clone-based checks now bootstrap the clone + build
-  when /tmp/opencode/ux-clone is missing. Run 11 ground truth unchanged from
-  run 10 (m1–m7/evidence/verify exit 0, m8 exit 1 on the version lines, no new
-  increment). Next work: the M6 [ux] leg, then M7.
-- (2026-12-11, run 12) Ground truth re-run once each: evidence.sh, verify.sh
-  and m1–m7 all exit 0; m8 exits 1 solely on the missing root Cargo.toml
-  version line — equivalent unchecked Phase-5 item exists, no new increment.
-  Carried from run 10: the lead does not self-mark increments — sessions close
-  items via the green/QA flow. Settled this run: the generic "- [ ] fix: M6
-  closed but the ux report found a real defect" item was deleted as a
-  duplicate (its key defects are already the two specific fix items atop the
-  queue) and replaced by a specific score item, because GOAL #1's "score
+  when /tmp/opencode/ux-clone is missing.
+- (2026-12-11, run 12) The lead does not self-mark increments — sessions close
+  items via the green/QA flow. The generic "M6 closed but ux found a defect"
+  item was replaced by the specific score item, because GOAL #1's "score
   changes" was never observed ("CANNOT TELL" in the ux report) and no
   automated check covers it; that item decides whether br8kout draws score
   and either fixes the rendering or edits ACCEPTANCE M6 — do not chase
   pixel-exact score proof beyond its ruling. The TUI key fixes are ruled
   MVP-blocking: they sit above M7 and all Phase-5 work.
-- (2026-12-11, run 14) Ground truth re-run once each: evidence.sh, verify.sh,
+- (2026-12-11, run 14) Invocation form is part of a check — bare
+  `scripts/evidence.sh` exits 126 (not executable) and bare `verify.sh` exits
+  127; run `sh scripts/evidence.sh` and `./verify.sh` exactly as CHECKS.md
+  names them; invocation failures are harness artifacts, never product
+  failures (same family as the SIGPIPE ruling).
+- (2026-12-11, run 16) Ground truth re-run once each: evidence.sh, verify.sh,
   m1–m7 exit 0; m8 exits 1 solely on the version lines — equivalent item
-  exists, no new increment, PLAN.md unchanged (dependency order still holds).
-  Settled: dropped the M2 "do not reopen" ruling — its fix item is archived in
-  PLAN-archive.md and no longer referenced in PLAN.md (no referent left;
-  CHECKS.md already documents the audit that closed it). Settled: invocation
-  form is part of a check — bare `scripts/evidence.sh` exits 126 (not
-  executable) and bare `verify.sh` exits 127; run `sh scripts/evidence.sh` and
-  `./verify.sh` exactly as CHECKS.md names them; invocation failures are
-  harness artifacts, never product failures (same family as the SIGPIPE
-  ruling). Next work: the durability '7' item, then '9', then held-key
-  release.
+  exists, no new increment. Settled: Phase 3 reordered by GOAL #1
+  dependency — held-key fix, then score fix (both MVP-blocking defects of
+  GOAL success item 1), then the [ux] M6 re-check (so it observes the fixed
+  product once), and the --help/tui.rs docs item demoted below them as polish.
+  Next work: held-key release, then score, then the re-check.
