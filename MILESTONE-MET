@@ -1,6 +1,7 @@
-fix: Danm8ku title never shows the DANM8KU logo (T1) — item check `./check.sh m4`:
-$ ./check.sh m4
-danm8ku title rows 11-20 vs danm8ku.8o bitmap: mismatches=0
-m4 ok: title vs danm8ku.8o bitmap mismatches=0, key starts game (74px), WASD moves ship, bullets 0->26 mid-field px over f30..f600
-rc=0. Red before the core fix (9c68c49 binary): `FAIL: m4: title rows 11-20 differ from the danm8ku.8o bitmap: 307 mismatching pixels`, rc=1.
-./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0); ./check.sh m2/m3/m5/m6/m7 all ok — no regressions. Evidence: .git/openloop-evidence/danm8ku-title-bitmap.txt
+fix: --screenshot writes a real Netpbm P6 (T2) — commit b435530.
+$ ./target/debug/chip8-cli --headless --frames 60 --screenshot /tmp/opencode/x.ppm roms/br8kout.ch8 && identify /tmp/opencode/x.ppm
+/tmp/opencode/x.ppm PPM 64x32 64x32+0+0 8-bit sRGB 6157B 0.000u 0:00.000   (rc=0)
+$ ./check.sh m6
+m6 ok: headless contract holds (valid run, bogus path, empty ROM)          (rc=0)
+Old-format control fails the new reader assertion: identify -> "unable to read image data" rc=1.
+./verify.sh -> "== PASS: fmt, build, tests, clippy" rc=0; m2-m7 all ok.
