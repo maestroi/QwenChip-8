@@ -1,23 +1,31 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** close the first unchecked item — the docs fix: `chip8-cli --help`
-and the tui.rs module doc must name the TUI paddle keys 7/9 (extend
-tests/test_paddle_docs.py FIRST with the --help assertion, RED on current
---help); proof: `python3 tests/test_paddle_docs.py` exits 0. Then M7: sharpen
-`sh scripts/checks/m7.sh` so it proves play actually starts (craft moves/fires),
-not just that input changes the frame. MVP (M6) is CLOSED — do not reopen it.
+**Focus:** close the first unchecked item — `fix: the --help paddle assertion
+exists, red-first, and is wired into tests/test_paddle_docs.py`: extend the
+test with a mandatory subprocess `cargo build -p chip8-cli` (never trust the
+checked-in binary), assert the fresh `--help` --tui line contains "paddle",
+paste the RED on the current tree first, then fix the USAGE constant in
+chip8-cli/src/main.rs so red and fix land together; proof:
+`cargo build -p chip8-cli && python3 tests/test_paddle_docs.py` exits 0. The
+red-first path is unblocked: working tree clean, the test has no --help
+assertion yet, USAGE says no "paddle" (run 21 verified). Then M7: sharpen
+`sh scripts/checks/m7.sh` so it proves play actually starts (craft moves /
+fires), not just that input changes the frame. MVP (M6) is CLOSED — do not
+reopen it.
 
-**Parked:** M8/CI/Phase-5 ux items stay after M7. m8.sh's version-lines
-failure is owned by the open M8 item (its check was corrected this run; the
-item names the m8.sh version-leg fix) — do not add a duplicate fix item or
-pull it forward. TUI '7'/'9' mapping, held-key scheduling, direction and the
-no-score ruling are closed; 5-quirks is a non-goal.
+**Parked:** M8/CI/Phase-5 [ux] items stay after M7. The m8 version-lines
+failure (root Cargo.toml has no `version = "0.1.0"`; m8.sh reports
+"version lines missing") is owned by the open M8 item, which names both the
+root version line and the m8.sh version-leg fix — do not add a duplicate fix
+item or pull it forward. TUI '7'/'9' mapping, held-key scheduling, direction
+and the no-score ruling are closed; 5-quirks is a non-goal.
 
-**Watch:** run 20, each check once: evidence.sh/verify.sh/m1–m7 all PASS; m8
-fails solely on the version lines (owned). No repeated failure pattern. New
-defect class found this run: the M8 check itself was unsatisfiable as written
-(version grep) and wrong on comments (unsafe grep) — corrected in PLAN.
-Audit other check commands for the same class before closing their items.
+**Watch:** run 21, each check once: evidence.sh/verify.sh/m1–m7 all PASS; m8
+fails solely on the version lines (owned). The run-20 log pattern — 8 failed
+attempts on the --help docs items, all "the new test passes on pre-change
+code" — had the stale checked-in binary as its cause; that prerequisite is
+closed + QA-PASSed, so if the next attempt is TDD-rejected again, suspect the
+harness reading a stale binary and enforce the subprocess build.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
