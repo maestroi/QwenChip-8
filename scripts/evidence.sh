@@ -3,9 +3,10 @@
 # record frame.ppm + evidence.txt into .git/openloop-evidence/. Fails if the
 # CLI fails, the PPM is not exactly the documented 6157 bytes (13-byte P6
 # header for 64x32 + 64*32*3 pixel bytes), or the frame is solid blank
-# (non-zero bytes below evidence.min — a raise-only floor; M4 turns this into
-# the full ratchet). Never record a golden from our own output beyond this
-# floor: M2 compares against the suite's reference picture.
+# (non-zero bytes below evidence.min — a raise-only floor, M4: 1500 against
+# the logo frame's measured 1573 non-zero bytes; never lower it). Never
+# record a golden from our own output beyond this floor: M2 compares against
+# the suite's reference picture.
 set -eu
 cd "$(dirname "$0")/.."
 
