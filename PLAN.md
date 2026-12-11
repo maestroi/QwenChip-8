@@ -116,7 +116,7 @@ evidence pasted) comes last, in M8.
   green. This deterministic red-then-green unit test is the guard against the
   rejection that killed attempts 1-3 (a new test passing on the pre-change
   code). (check: `cargo test -p chip8-cli` exits 0 and `./verify.sh` exits 0)
-- [ ] fix: TUI paddle key '7' visibly moves the paddle — end-to-end leg. Write
+- [x] fix: TUI paddle key '7' visibly moves the paddle — end-to-end leg. Write
   tests/test_tui_paddle_keys.py: a python3 pty harness (TERM set, 80x24,
   absolute-deadline idle drain — the two gotchas the ux report records) that
   builds and drives `chip8-cli --tui roms/br8kout.ch8`, decodes half-block
