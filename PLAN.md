@@ -74,7 +74,7 @@ running its `(check: ...)` command and seeing its real output.
   6-keypad ROM responds to a tap, the 100-col list shows whole descriptions and an
   intact footer, and ball loss shows feedback. (check: manual tmux play, captures in
   .git/openloop-evidence)
-- [ ] fix: Danm8ku title never shows the DANM8KU logo (T1, urgent — CPU correctness ahead
+- [x] fix: Danm8ku title never shows the DANM8KU logo (T1, urgent — CPU correctness ahead
   of features that depend on it): in the TUI only the animated border appears. Root cause
   confirmed in chip8-core/src/lib.rs (FX55/FX65 leave I unchanged, lines ~362-370, doc
   line 13): plain CHIP-8 / Octo defaults advance I by x+1, and danm8ku.8o steps its title
