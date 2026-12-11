@@ -150,9 +150,19 @@ evidence pasted) comes last, in M8.
   (check: `python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
   NOTES.md`)
-- [ ] fix: M6 closed but the ux report found a real defect (rendering, keys,
-  terminal restore, game behaviour) — fix that one defect and re-run the
-  report. Only after M6 closes.
+- [ ] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
+  never been observed — the 2026-12-11 [ux] M6 report measured rows 0-1
+  lit=0 for the whole TUI session and ruled "score rises CANNOT TELL"
+  (evidence .git/openloop-evidence/ux-m6-tui/harness-report.txt), and no
+  automated check mentions score (grep m5.sh/m6.sh). Decide what
+  roms/br8kout.ch8 (199 B) actually draws — inspect its data against the
+  chip8Archive reference for this ROM — then either make score digits
+  appear (if the ROM draws them: a rendering/quirks defect) or record the
+  ruling that the ROM has no visible score and edit ACCEPTANCE.md M6
+  accordingly. (check: `sh scripts/checks/m6.sh` exits 0, and the
+  increment's NOTES.md bullet pastes either a measured score-region pixel
+  change after a scripted brick hit or the accepted ROM-data ruling —
+  closed by QA-PASS)
 
 ## Phase 4 — Milestone M7: Danm8ku
 

@@ -1,26 +1,27 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** the MVP's last leg — the first unchecked PLAN item, "[ux] Tester
-plays Br8kout in the real TUI over SSH". The tester runs `chip8-cli --tui
-roms/br8kout.ch8` (pty/SSH-style run is fine), plays with hex keys 7/9, breaks
-a brick, sees the score, presses Esc, and appends the real observed output to
-NOTES.md as a bullet starting "- [ux] M6 TUI-over-SSH report". Proof command:
-`grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md && grep -A25
-'^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`. Then M7.
+**Focus:** the MVP's last blocking defect: TUI key handling. The first two
+unchecked items map typed '7'/'9' to CHIP-8 keys 0x7/0x9 and fix held-key
+release scheduling in chip8-cli/src/tui.rs; proof commands
+`python3 tests/test_tui_paddle_keys.py && python3 tests/test_tui_hold_key.py`
+(both exit 0), then the [ux] re-check item. Until they land, a player
+following roms/LICENSES.md cannot move the paddle in the TUI at all — GOAL
+success item 1 is unmet in the real frontend even though every headless check
+is green.
 
-**Parked:** M8 + all of Phase 5 (m8 exits 1 solely on the missing root version
-line — the equivalent unchecked M8 item names it; stays after the MVP);
-5-quirks (non-goal); conditional `fix:` items stay shut until their
-milestone's check is actually failing or weak; M7 playability sharpening is the
-M7 item's own scope, not separate work.
+**Parked:** M7 Danm8ku and all of Phase 5 (M8 version line, CI, clone polish)
+stay after the MVP; m8.sh's single failure (missing root `version` line) has
+an equivalent unchecked Phase-5 item naming it — do not pull it forward and do
+not add a duplicate. 5-quirks is a non-goal. Conditional `fix:` items stay
+shut until their milestone's check is actually failing or weak.
 
-**Watch:** Run 11 ground truth: evidence.sh, verify.sh and m1–m7 all exit 0;
-m8 exits 1 on the known one-line version fix — no new increment (equivalent
-unchecked item exists). Contradiction caught and ruled: the [ux] items' old
-`test -s reports/*.md` checks were unreachable (the [ux] role may only write
-NOTES.md/PLAN.md — proven by the failed M1–M4 ux attempt); all three rewritten
-to NOTES.md marker greps. Do not read m7's PASS as playability proof — it
-proves input reaches the core, not that play starts.
+**Watch:** All headless ground truth green while the real frontend is broken —
+every repeat failure is in tui.rs key handling (7/9 unmapped, held keys toggle
+off every 8 frames, TUI key-7 direction opposite to headless): a frontend gap,
+not a core gap, so do not touch the CPU for it. Second pattern: score rendering
+never observed (rows 0-1 empty all session) and no automated check covers
+brick-vanish/score — the new score fix item must decide whether ACCEPTANCE M6's
+score clause is achievable before anyone polishes M6 claims.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -48,19 +49,6 @@ proves input reaches the core, not that play starts.
   `frame.ppm` — no rename increment; the generic `.png` evidence convention
   yields to GOAL. Dropped the stale-`*.rlib` ruling: the pre-bootstrap
   artifacts are gone and `/target/` stays ignored via .gitignore.
-- (2026-12-11, run 10) Ground truth re-run once each: evidence.sh, verify.sh
-  and m1–m7 all exit 0; m8 exits 1 (root Cargo.toml has no version line).
-  Decisions: m6.sh passes end-to-end now (keys.txt landed with M5) — the M6
-  item stays unchecked until a session re-runs the check and closes it via the
-  green/QA flow; the lead does not self-mark increments. The stale
-  "- [ ] fix: M5 check weak / isolate the paddle region" item was deleted —
-  m5.sh already diffs the bottom 6 rows only (36 bytes, row 30 x30-35 ->
-  x38-43, QA-verified), so its condition was met. m8's single failure has an
-  equivalent unchecked M8 item naming the version lines — no new increment;
-  M8 stays after the MVP per the first ruling. Dropped the run-9 bullet (its
-  m5/m6-fail status and doc-fix decisions are stale) and the M5 keys.txt
-  ruling (keys.txt exists and QA-verified). Next work: M6 close, then the [ux]
-  M6 leg, then M7. (Run 11: M6 close has since happened via the green/QA flow.)
 - (2026-12-11, run 11) The [ux] role cannot create `reports/` (may only write
   NOTES.md/PLAN.md — proven by the failed M1–M4 ux attempt), so the three
   `test -s reports/*.md` checks were unreachable: the M6/M7/Final-regression
@@ -70,3 +58,16 @@ proves input reaches the core, not that play starts.
   when /tmp/opencode/ux-clone is missing. Run 11 ground truth unchanged from
   run 10 (m1–m7/evidence/verify exit 0, m8 exit 1 on the version lines, no new
   increment). Next work: the M6 [ux] leg, then M7.
+- (2026-12-11, run 12) Ground truth re-run once each: evidence.sh, verify.sh
+  and m1–m7 all exit 0; m8 exits 1 solely on the missing root Cargo.toml
+  version line — equivalent unchecked Phase-5 item exists, no new increment.
+  Carried from run 10: the lead does not self-mark increments — sessions close
+  items via the green/QA flow. Settled this run: the generic "- [ ] fix: M6
+  closed but the ux report found a real defect" item was deleted as a
+  duplicate (its key defects are already the two specific fix items atop the
+  queue) and replaced by a specific score item, because GOAL #1's "score
+  changes" was never observed ("CANNOT TELL" in the ux report) and no
+  automated check covers it; that item decides whether br8kout draws score
+  and either fixes the rendering or edits ACCEPTANCE M6 — do not chase
+  pixel-exact score proof beyond its ruling. The TUI key fixes are ruled
+  MVP-blocking: they sit above M7 and all Phase-5 work.

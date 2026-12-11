@@ -21,7 +21,12 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   "frames at 30, 60 and 90 all differ — Br8kout is alive headless / m6:
   PASS". Can fail: keys.txt missing or inert -> exits at the m5 leg
   ("bottom-6-rows identical ... input may not reach the core", exit 1); a
-  frozen framebuffer -> the all-differ leg fails.)
+  frozen framebuffer -> the all-differ leg fails.
+  Weak: proves the paddle region and frame liveness only — brick vanishing
+  and score change (GOAL #1 "score changes") are covered by no automated
+  check; the 2026-12-11 [ux] report saw bricks vanish but ruled score
+  "CANNOT TELL" (rows 0-1 never lit). The PLAN score fix item decides
+  whether that leg is achievable at all.)
 
 - **m2-logo** (M2): `sh scripts/checks/m2.sh` (2026-12-11; renders
   `roms/1-chip8-logo.ch8` + `roms/2-ibm-logo.ch8` 30 headless frames, both
