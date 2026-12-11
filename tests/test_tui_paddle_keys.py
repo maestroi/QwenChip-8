@@ -4,13 +4,18 @@
 Drives the real binary `chip8-cli --tui roms/br8kout.ch8` under a python3 pty
 (TERM set, 80x24, absolute-deadline idle drain — the two harness gotchas the
 M6 ux report records), decodes every half-block redraw into a 64x32 grid and
-asserts TWO things:
+asserts:
 
   (a) stability control — two consecutive no-key captures give the IDENTICAL
       lit row-30 span (a spuriously drifting span is exactly how the earlier
       trivially-green pty attempts passed on the pre-change code);
   (b) after a '7' burst the row-30 span DIFFERS from the baseline — never
-      "moves and comes back", which would also hold for an inert key.
+      "moves and comes back", which would also hold for an inert key;
+  (c) the shifted span PERSISTS >=1s after the burst ends (no snap-back to
+      baseline);
+  (d) a fresh second pty session reproduces the shift on a single tap;
+  (e) a 15-press burst shifts the span FURTHER from baseline than a single
+      tap (centre displacement, both measured in session 2).
 
 Negative control (required before trusting this test): copy the repo to
 /tmp, delete the `b'7' => Some(0x7),` arm from chip8-cli/src/tui.rs, rebuild
@@ -91,6 +96,69 @@ def span(grid, row=PADDLE_ROW):
     return tuple(sorted(grid[row]))
 
 
+def center(s):
+    """Centre of a lit span (displacement metric for (e))."""
+    return sum(s) / len(s) if s else 0.0
+
+
+def open_tui():
+    """Fork a fresh TUI session under a pty; return (pid, fd)."""
+    os.environ["TERM"] = "xterm"
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.execv(BIN, [BIN, "--tui", ROM])
+        os._exit(127)
+    try:
+        import fcntl
+
+        fcntl.ioctl(
+            fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0)
+        )
+    except OSError:
+        pass
+    return pid, fd
+
+
+def make_drain(fd):
+    def drain(deadline):
+        """Read until an ABSOLUTE deadline (a timer reset on every redraw
+        chunk would hang the harness — the ux report's first gotcha)."""
+        buf = b""
+        while time.time() < deadline:
+            r, _, _ = select.select([fd], [], [], 0.05)
+            if fd in r:
+                try:
+                    d = os.read(fd, 65536)
+                except OSError:
+                    break
+                if not d:
+                    break
+                buf += d
+        return buf
+    return drain
+
+
+def close_tui(pid, fd, drain):
+    """Send Esc, drain until the child exits; return (exit_status, tty
+    attrs captured before closing the fd)."""
+    os.write(fd, b"\x1b")  # Esc
+    status = None
+    deadline = time.time() + 2.0
+    while time.time() < deadline:
+        p, st = os.waitpid(pid, os.WNOHANG)
+        if p == pid:
+            status = os.waitstatus_to_exitcode(st)
+            break
+        drain(time.time() + 0.05)
+    if status is None:
+        os.kill(pid, 9)
+        os.waitpid(pid, 0)
+        status = -1
+    attrs = termios.tcgetattr(fd)
+    os.close(fd)
+    return status, attrs
+
+
 def main():
     if not os.path.isfile(BIN):
         subprocess.run(["cargo", "build", "--workspace"], cwd=ROOT, check=True)
@@ -158,22 +226,65 @@ def main():
           % (PADDLE_ROW, len(baseline)))
     print("(b) '7' burst moved row %d: %r -> %r" % (PADDLE_ROW, baseline, moved))
 
-    os.write(fd, b"\x1b")  # Esc
-    status = None
-    deadline = time.time() + 2.0
-    while time.time() < deadline:
-        p, st = os.waitpid(pid, os.WNOHANG)
-        if p == pid:
-            status = os.waitstatus_to_exitcode(st)
-            break
-        data += drain(time.time() + 0.05)
-    if status is None:
-        os.kill(pid, 9)
-        os.waitpid(pid, 0)
-        status = -1
-    attrs = termios.tcgetattr(fd)
-    os.close(fd)
-    assert status == 0, "TUI must exit 0 on Esc, got %s" % status
+    # (c) durability: the shifted span must persist >=1s after the burst.
+    data += drain(time.time() + 1.2)
+    persist = decode_last_frame(data)
+    assert persist is not None, "no decodable frame in the 1.2s persistence window"
+    assert span(persist) != baseline, (
+        "row %d snapped back to baseline %r within 1.2s after the burst "
+        "(saw %r) — the '7' response is not durable"
+        % (PADDLE_ROW, baseline, span(persist))
+    )
+    print("(c) shift persists 1.2s after burst: row %d still %r"
+          % (PADDLE_ROW, span(persist)))
+
+    status, attrs = close_tui(pid, fd, drain)
+    assert status == 0, "session 1: TUI must exit 0 on Esc, got %s" % status
+    assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
+    assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
+
+    # Session 2: a fresh pty must reproduce the shift, and a 15-press burst
+    # must shift the span FURTHER than a single tap.
+    pid, fd = open_tui()
+    drain = make_drain(fd)
+    data = drain(time.time() + 1.4)
+    base2 = decode_last_frame(data)
+    assert base2 is not None, "session 2: no decodable frame in first 1.4s"
+    baseline2 = span(base2)
+    assert baseline2, "session 2: row %d blank — not br8kout" % PADDLE_ROW
+
+    os.write(fd, b"7")  # single tap
+    data += drain(time.time() + 0.5)
+    tap = decode_last_frame(data)
+    assert tap is not None, "session 2: no decodable frame after the tap"
+    tap_span = span(tap)
+    assert tap_span != baseline2, (
+        "session 2 (fresh pty): row %d unchanged after a single '7' tap "
+        "(%r) — the shift does not reproduce" % (PADDLE_ROW, tap_span)
+    )
+    print("(d) fresh session reproduces the shift: %r -> %r"
+          % (baseline2, tap_span))
+
+    for _ in range(15):
+        os.write(fd, b"7")
+        data += drain(time.time() + 0.1)
+    data += drain(time.time() + 0.5)
+    burst = decode_last_frame(data)
+    assert burst is not None, "session 2: no decodable frame after the burst"
+    burst_span = span(burst)
+    d_tap = abs(center(tap_span) - center(baseline2))
+    d_burst = abs(center(burst_span) - center(baseline2))
+    assert d_burst > d_tap, (
+        "15-press burst (%r, d=%.1f) did not shift row %d further than a "
+        "single tap (%r, d=%.1f)"
+        % (burst_span, d_burst, PADDLE_ROW, tap_span, d_tap)
+    )
+    print("(e) 15-press burst shifts further than a single tap: "
+          "tap d=%.1f (%r), burst d=%.1f (%r)"
+          % (d_tap, tap_span, d_burst, burst_span))
+
+    status, attrs = close_tui(pid, fd, drain)
+    assert status == 0, "session 2: TUI must exit 0 on Esc, got %s" % status
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
     print("exit 0, terminal restored — tui paddle key '7': PASS")
