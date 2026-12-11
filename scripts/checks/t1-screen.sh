@@ -91,18 +91,23 @@ for r in range(16, 40):
 if lit < 100:
     print(f"t1-screen: reference frame is near-blank ({lit} lit cells) — not a usable game reference", file=sys.stderr)
     sys.exit(1)
-if mism or leftover:
+# Tolerance 16 (documented above and in the FAIL message): the TUI captures at
+# wall-clock time (~f180 at the 3s mark), the ball moves between reference f60
+# and capture (measured up to 13 cells across f60..240); row wrap/offset — the
+# actual T1 defect — produces hundreds of differing cells, far above tolerance.
+TOL = 16
+if len(mism) > TOL or leftover:
     print(f"t1-screen: FAIL — screen not taken over (T1):", file=sys.stderr)
     print(f"  game region: {len(mism)} of 1024 cells differ from the headless reference"
-          f" (tolerance 16; rows wrap/offset in raw mode)", file=sys.stderr)
+          f" (tolerance {TOL}; rows wrap/offset in raw mode)", file=sys.stderr)
     for r, x, e, g in mism[:5]:
         print(f"    row {r} col {x}: expected {e!r} got {g!r}", file=sys.stderr)
     print(f"  shell leftovers outside the game region: {len(leftover)} rows", file=sys.stderr)
     for r, where, t in leftover[:5]:
         print(f"    row {r} ({where}): {t!r}", file=sys.stderr)
     sys.exit(1)
-print(f"t1-screen: game region matches the headless reference (0 mismatches > 16-cell tolerance,"
-      f" {lit} lit cells) and no shell text remains outside it")
+print(f"t1-screen: game region matches the headless reference ({len(mism)} cell diffs within the"
+      f" {TOL}-cell capture-jitter tolerance, {lit} lit cells) and no shell text remains outside it")
 EOF
 
 # Esc leg: the terminal must come back with a clean, working prompt and no

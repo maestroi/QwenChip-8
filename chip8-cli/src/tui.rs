@@ -2,6 +2,12 @@
 //! restores the terminal. Std-only: raw mode is set via `stty` (no external
 //! crates, per GOAL.md).
 //!
+//! Screen takeover (T1): the whole screen is taken over — the alternate
+//! screen buffer (`\x1b[?1049h`) plus a full clear (`\x1b[2J`) on start, and
+//! `\x1b[?1049l` on exit so the shell's screen and prompt come back clean.
+//! Raw mode has no ONLCR, so every rendered row is carriage-returned; a bare
+//! '\n' would wrap rows and misplace them.
+//!
 //! Key mapping: hex-keypad characters pass through per the 4x4 matrix
 //! ('1'..'4' -> 1,2,3,C; 'q'..'r' -> 4,5,6,D; 's','f' -> 8,E; 'z','x','c','v'
 //! -> A,0,B,F), plus aliases 'a' -> key 0xA and 'd' -> key 0xD (the paddle
@@ -111,7 +117,17 @@ impl PendingReleases {
 pub fn run_tui(rom: &[u8], q: Quirks) -> io::Result<()> {
     let saved = stty(&["-g"])?;
     stty(&["raw", "-echo"])?;
+    let mut out = io::stdout();
+    // T1 screen takeover: alternate screen buffer + full erase + home, so no
+    // shell text remains around or under the game (xterm(7): \x1b[?1049h
+    // enters the alternate screen, \x1b[2J erases the display).
+    out.write_all(b"\x1b[?1049h\x1b[2J\x1b[H")?;
+    out.flush()?;
     let result = run_loop(rom, q);
+    // Leave the alternate screen so the shell's own screen (prompt, no
+    // leftover glyphs) returns, then restore the saved terminal settings.
+    let _ = out.write_all(b"\x1b[?1049l");
+    let _ = out.flush();
     let _ = stty(&[saved.as_str()]);
     result
 }
@@ -153,7 +169,12 @@ fn run_loop(rom: &[u8], q: Quirks) -> io::Result<()> {
             cpu.set_key(k, false);
         }
         cpu.tick(FRAME_MS);
-        write!(stdout, "\x1b[H{}", half_block_lines(&cpu.framebuffer()))?;
+        // T1: raw mode has ONLCR off, so a bare '\n' does NOT return the
+        // cursor to column 0 and rows land wrapped/offset — carriage-return
+        // every rendered row so each framebuffer row sits at its exact
+        // terminal position.
+        let body = half_block_lines(&cpu.framebuffer()).replace('\n', "\r\n");
+        write!(stdout, "\x1b[H{body}")?;
         stdout.flush()?;
         frame += 1;
         thread::sleep(Duration::from_millis(u64::from(FRAME_MS)));
