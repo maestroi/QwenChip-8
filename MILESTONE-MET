@@ -1,8 +1,6 @@
-[checks] check (PLAN.md) — run 2026-12-11:
-$ ./check.sh --list
-m1 m2 m3 m4 m5 m6 m7 m8   (one per line; exit 0 — the eight milestone targets)
-Targets m1–m7 all pass for real (verify.sh green; pty-driven list/navigation;
-br8kout paddle/ball/bricks; danm8ku title/start/WASD/bullets; ibm/corax+/flags
-match pictures fetched from REFERENCES.md + 6-keypad lights all 16 keys;
-headless contract). m8 fails closed until [devops] lands (no .github/README
-yet) — that is the harness working as designed. ./verify.sh: PASS.
+[M1] milestone check — run 2026-12-11:
+$ ./verify.sh
+== PASS: fmt, build, tests, clippy   (rc=0)
+$ ./check.sh m1
+m1 ok: verify.sh printed the PASS line   (rc=0)
+Root Cargo.toml: members = ["chip8-core", "chip8-cli"], resolver 2; Cargo.lock committed (git ls-files).
