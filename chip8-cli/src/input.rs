@@ -68,6 +68,8 @@ pub fn parse_key_script(p: &Path) -> io::Result<KeyScript> {
 /// final framebuffer as a PPM screenshot.
 pub fn run_headless(rom: &[u8], frames: u32, s: Option<&KeyScript>, ppm: &Path) -> io::Result<()> {
     let mut cpu = Cpu::new(rom, Quirks::game_defaults());
+    let mut beep_frames = 0u32;
+    let mut peak_sound = 0u8;
     for frame in 0..frames {
         if let Some(script) = s {
             for &(f, key, pressed) in script.events() {
@@ -77,6 +79,20 @@ pub fn run_headless(rom: &[u8], frames: u32, s: Option<&KeyScript>, ppm: &Path) 
             }
         }
         cpu.tick(16);
+        if cpu.beep() {
+            beep_frames += 1;
+        }
+        peak_sound = peak_sound.max(cpu.sound_timer());
+    }
+    // M3: the beep flag must be observable in headless output (sound is a
+    // tracked flag only — GOAL.md makes audio output a non-goal). Reported
+    // only when the ROM actually set the sound timer, so a run that reports
+    // nothing proves the ROM never beeped (discriminative, per ACCEPTANCE M3).
+    if beep_frames > 0 {
+        println!(
+            "beep: sound timer set in {} of {} frames (peak {})",
+            beep_frames, frames, peak_sound
+        );
     }
     crate::render::write_ppm(ppm, &cpu.framebuffer())
 }
