@@ -1,3 +1,9 @@
 [workspace]
 members = ["chip8-core", "chip8-cli"]
 resolver = "2"
+
+# Single source of truth for the workspace version; members inherit it with
+# `version.workspace = true`. The release workflow checks pushed `v*` tags
+# against this version and CHANGELOG.md must carry a section per version.
+[workspace.package]
+version = "0.1.0"

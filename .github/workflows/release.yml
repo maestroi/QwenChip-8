@@ -1,0 +1,69 @@
+name: Release
+
+# On a pushed v* tag: the tag must match the workspace version (root
+# Cargo.toml [workspace.package] version), then build the linux x86_64
+# release binary (cargo build --release --locked) and publish it as a GitHub
+# Release whose notes are that version's section of CHANGELOG.md.
+
+on:
+  # Fires only for pushed tags matching refs/tags/v* (e.g. v0.1.0).
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish (linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify tag matches the workspace version
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME#v}"
+          ver=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
+          echo "pushed tag: ${GITHUB_REF_NAME} (version ${tag})"
+          echo "Cargo.toml workspace version: ${ver}"
+          if [ "${tag}" != "${ver}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${ver}"
+            exit 1
+          fi
+
+      - name: Build release binary (linux x86_64)
+        run: cargo build --release --locked
+
+      - name: Extract this version's CHANGELOG.md section
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v ver="${ver}" '
+            /^## / {
+              hdr = $0
+              sub(/^## v?/, "", hdr)
+              if (hdr == ver) { found = 1; next }
+              if (found) exit
+            }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for v${ver}"
+            exit 1
+          fi
+          cat release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/release/chip8-cli
+          body_path: release-notes.md
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false

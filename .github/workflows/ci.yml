@@ -1,0 +1,41 @@
+name: CI
+
+# GOAL.md "Done means": CI runs build, tests, clippy and fmt on every push and
+# pull request. ./verify.sh is the single gate and runs all four (fmt check,
+# build --all-targets, tests, clippy -D warnings); it fails closed. The cargo
+# registry and the target dir are cached between runs keyed on Cargo.lock.
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: fmt, build, tests, clippy (./verify.sh)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain (stable + rustfmt + clippy)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Verify (fmt, build, tests, clippy)
+        run: ./verify.sh
