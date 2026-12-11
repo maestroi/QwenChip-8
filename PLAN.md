@@ -163,7 +163,7 @@ post-MVP polish, not an MVP blocker
   the RED output (screen not cleared / rows misplaced) must be pasted into
   NOTES.md. (check: `sh scripts/checks/t1-screen.sh` exits 1 on the pre-fix
   tree with the exact RED output pasted into NOTES.md)
-- [ ] (T1) TUI playable over SSH again: the TUI takes over the whole screen —
+- [x] (T1) TUI playable over SSH again: the TUI takes over the whole screen —
   alternate screen (or a full clear) on start, every framebuffer row drawn at
   its exact terminal position, and on Esc the terminal is restored with a clean,
   working shell prompt and no leftover pieces. This restores GOAL success #1
