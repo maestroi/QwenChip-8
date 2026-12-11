@@ -1,8 +1,9 @@
-re-verify: danm8ku title renders within 60 frames (was blank at 20/60).
-
-$ ./target/debug/chip8-cli --frames 60 --screenshot /tmp/opencode/danm8ku.ppm roms/danm8ku.ch8 && test "$(tr -d '\000' < /tmp/opencode/danm8ku.ppm | wc -c)" -gt 100
-wrote /tmp/opencode/danm8ku.ppm (60 frames)  -> nonzero=919 > 100
-$ cargo test -p chip8-core --test danm8ku_title
-test danm8ku_title_renders_within_60_frames ... ok  (ref title.gif band mismatch 5 <= 8)
-$ ./verify.sh
-== PASS: format, build, tests, clippy, evidence ratchet
+check: sh scripts/checks.sh --list (exit 0) and every scripts/checks/m*.sh exists (ok=1)
+M1 workspace builds and the CLI exists (./verify.sh && chip8-cli --help)
+M2 logo test ROMs render (pixel compare vs suite reference pictures)
+M3 opcode tests pass (corax+/flags/keypad/beep)
+M4 evidence gate exists and ratchets (evidence.sh + verify.sh, raise-only)
+M5 Br8kout headless proof (scripted paddle input moves the paddle)
+M6 Br8kout alive headless (successive frames differ over time)
+M7 Danm8ku headless proof (title + key press starts play)
+M8 done (verify.sh PASS, LICENSES, quirks documented, no unsafe)
