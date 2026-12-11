@@ -53,18 +53,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 2 — Milestones M1–M4: buildable, correct core, measured
 
-- [x] fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places —
-  line 6 ("paddle keys A and D (per LICENSES.md)") and M6 ("paddle moves with
-  A/D") — while roms/LICENSES.md now documents the hex keys 7 and 9 (the ux
-  probe measured that only 7/9 move the paddle; a/d byte-identical to
-  no-input; QA noted the line-6 contradiction 2026-12-11). Rewrite BOTH lines
-  to name the hex keys 7 and 9 (rest unchanged) and extend
-  tests/test_paddle_docs.py to assert ACCEPTANCE.md contains no "A and D" and
-  no "paddle moves with A/D" and names "7 and 9" — the new assertions must be
-  seen failing on the old text before the edit, in the same increment.
-  (check: `python3 -m unittest tests.test_paddle_docs` exits 0 and
-  `! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D'
-  ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md`)
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
