@@ -50,3 +50,9 @@
   `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/chip-8-logo.png`
   and `.../pictures/ibm-logo.png`, stored under `scripts/checks/refs/`; match
   ratcheted (see REFERENCES.md). (check: `sh scripts/checks/m2.sh`)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
+  reference frames are not faithful to the documented logo screens) — repair
+  the reference/comparison so the match ratchets honestly. Only after M2 closes.

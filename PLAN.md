@@ -53,9 +53,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 2 — Milestones M1–M4: buildable, correct core, measured
 
-- [x] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
-  reference frames are not faithful to the documented logo screens) — repair
-  the reference/comparison so the match ratchets honestly. Only after M2 closes.
 - [x] M3 Opcode tests pass: `3-corax+` and `4-flags` render their documented
   pass screens (references verified to exist:
   `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/corax+.png`
