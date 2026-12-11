@@ -1,7 +1,5 @@
-fix: TUI maps digit keys '5'/'8' (Danm8ku's own control) — commit 5a0a65b.
-$ cargo test -p chip8-cli --test tui_key_map
-test result: ok. 6 passed; 0 failed (typed_five/typed_eight RED pre-change: left None)
+fix: M7 conditional-defect item — report re-run + ROM-faithful blink proof (no source change; the report's real defect, inert '5'/'8', was fixed in 5a0a65b).
+$ python3 .git/openloop-evidence/m7-ux-rerun/harness.py    (TERM=xterm 80x24 pty, real binary)
+s2-key5: band 307->19 craft=(2,7) ('5' starts play; frame pixel-identical to headless gt-craft200, changed_px=0); s4-hold8 craft (2,7)->(2,11) DOWN; s5-hold9 RIGHT; s6-hold7 LEFT; s7-bullets play=12 > craft 6 px; Esc EXIT=0 ECHO=True ICANON=True
 $ ./verify.sh
 == PASS: format, build, tests, clippy, evidence ratchet   (exit 0)
-e2e pty (harness3.py): digit '5' band 307->19, craft=(2,7), changed_px=0 vs
-headless gt-craft200; held '8' craft (2,7)->(2,11) DOWN; Esc EXIT=0 ECHO/ICANON restored.
