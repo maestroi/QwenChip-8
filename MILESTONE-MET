@@ -1,6 +1,5 @@
-M8 Done — first unchecked PLAN item, commit b42a5fe (+ docs).
+T2 reproduce (RED-first) — first unchecked PLAN item; scripts/checks/t2-keys.sh + CHECKS.md failing-section bullet + NOTES.md.
 
-Check (PLAN.md M8, run exactly):
-`./verify.sh && sh scripts/checks/m8.sh && grep -q '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"' chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`
--> M8_FULL_EXIT=0; verify.sh prints "== PASS: format, build, tests, clippy, evidence ratchet" + "evidence: ok (6157 bytes, 1573 non-zero)"; m8.sh prints "m8: version recorded / m8: PASS"; `python3 -m unittest discover -s tests` -> "Ran 29 tests ... OK".
-TDD: tests/test_m8_version.py RED on pre-change tree (root Cargo.toml lacks version; m8.sh `grep -q 3` leg), GREEN after.
+Check (PLAN.md "Urgent — T2" item 1, run exactly): `sh scripts/checks/t2-keys.sh` exits 1 on the pre-fix tree with the RED output pasted into NOTES.md — met (real run):
+"t2-keys: headless reference — held hex 7 drives the paddle LEFT (30, 35) -> (18, 23), hex 9 RIGHT (30, 35) -> (42, 47) (paddle row y30, f75) / t2-keys: FAIL (T2) — 'a' burst did NOT move the paddle LEFT: row y30 span unchanged/ambiguous ((30, 35) -> (30, 35), cyclic left shift 0 px, need 40..63) — b'a' maps to 0xA, inert for br8kout / 'd' burst did NOT move the paddle RIGHT: ... cyclic right shift 0 px ... b'd' maps to 0xD, inert for br8kout" -> exit 1.
+Discriminative (simulated panes, real exit codes): fixed-state sim -> 0 PASS; direction-swapped -> 1 ("cyclic left shift 4 px"); inert -> 1. `./verify.sh` -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0. Next per PLAN: T2 fix (item 2), which must flip this check to exit 0.

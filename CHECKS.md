@@ -75,6 +75,21 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
 
 **Failing / inconclusive ground truth (2026-12-11, run once each):**
 
+- `sh scripts/checks/t2-keys.sh` → exits 1 on the pre-fix tree by design
+  (RED-first T2 reproduction, 2026-12-11): the TUI paddle does not answer
+  'a'/'d' — key_from_byte maps b'a' => 0xA / b'd' => 0xD, inert for br8kout
+  (headless: held hex A/D frames byte-identical to no-input), so the tmux
+  capture-pane row-y30 span is unchanged after 20-tap bursts ((30,35) ->
+  (30,35) for both) against the known-good headless reference (held hex 7 =
+  LEFT (30,35)->(18,23), hex 9 = RIGHT (30,35)->(42,47) at f75 — never the
+  TUI's own bytes). Discriminative both ways (T2_BEFORE/T2_AFTER_A/T2_AFTER_D
+  pane overrides): a simulated fixed-state pane (a LEFT 60 px, d RIGHT 60 px,
+  calibrated from a real tmux '7'-burst run) exits 0; a direction-swapped pane
+  exits 1 ("cyclic left shift 4 px, need 40..63"); an inert pane exits 1.
+  Flips to exit 0 when the T2 key-map fix (PLAN "Urgent — T2" item 2) lands;
+  move the bullet to the passing section then. Evidence:
+  .git/openloop-evidence/t2-keys.txt + t2-before/after-a/after-d.txt +
+  t2-ref-*.ppm/t2-ref*.txt
 - `./target/debug/chip8-cli --frames 60 --screenshot f.ppm roms/danm8ku.ch8`
   → RESOLVED 2026-12-11 (was BLANK, 13 non-zero bytes): root cause was the
   load/store-increment quirk default, not a missing opcode; see the
