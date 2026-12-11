@@ -25,3 +25,12 @@
   chip8-cli --frames 60 --screenshot /tmp/opencode/danm8ku.ppm
   roms/danm8ku.ch8 && test "$(tr -d '\000' < /tmp/opencode/danm8ku.ppm |
   wc -c)" -gt 100`)
+
+## Phase 0.5 — Early increments: measurement and pipeline
+
+- [x] Checks harness: `scripts/checks.sh` plus `scripts/checks/m1.sh` …
+  `m8.sh`, one per ACCEPTANCE.md milestone, each running that milestone's
+  check command and exiting non-zero on failure; milestone sessions run the
+  matching script to measure their own progress. (check: `sh
+  scripts/checks.sh --list` exits 0 and lists M1–M8, and every
+  `scripts/checks/m*.sh` file exists)
