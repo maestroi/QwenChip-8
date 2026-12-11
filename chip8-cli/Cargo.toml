@@ -14,3 +14,4 @@ path = "src/main.rs"
 
 [dependencies]
 chip8-core = { path = "../chip8-core" }
+crossterm = "0.29"

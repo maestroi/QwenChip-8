@@ -1,6 +1,8 @@
 //! chip8-cli — frontend library: argument parsing, keys-file parsing, ROM
-//! metadata, PPM writer and the headless runner. The binary `chip8-cli`
-//! (src/main.rs) wires these together with the TUI.
+//! metadata, PPM writer, the headless runner and the TUI (`tui` module).
+//! The binary `chip8-cli` (src/main.rs) wires these together.
+
+pub mod tui;
 
 use std::path::{Path, PathBuf};
 

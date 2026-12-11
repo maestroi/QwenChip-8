@@ -14,11 +14,18 @@ fn main() {
     };
     match mode {
         chip8_cli::Mode::Help => print!("{}", chip8_cli::help_text()),
-        chip8_cli::Mode::List => tui::run_list(&[]),
+        chip8_cli::Mode::List => run_tui(None),
         chip8_cli::Mode::Play { rom, headless } => match headless {
             Some(h) => run_headless(&rom, &h),
-            None => tui::run_game(&rom),
+            None => run_tui(Some(rom)),
         },
+    }
+}
+
+fn run_tui(start: Option<std::path::PathBuf>) {
+    if let Err(msg) = chip8_cli::tui::run(std::path::Path::new("roms"), start) {
+        eprintln!("chip8-cli: {msg}");
+        exit(1);
     }
 }
 
@@ -42,21 +49,6 @@ fn run_headless(rom_path: &std::path::Path, h: &chip8_cli::Headless) {
             "chip8-cli: cannot write screenshot {}: {e}",
             h.screenshot.display()
         );
-        exit(1);
-    }
-}
-
-// The TUI module is added by the skeleton's TUI step; until then the binary
-// refuses interactive play with a one-line error instead of a panic.
-mod tui {
-    use std::process::exit;
-
-    pub fn run_list(_roms: &[std::path::PathBuf]) -> ! {
-        eprintln!("chip8-cli: terminal UI is not built yet");
-        exit(1);
-    }
-    pub fn run_game(_rom: &std::path::Path) -> ! {
-        eprintln!("chip8-cli: terminal UI is not built yet");
         exit(1);
     }
 }
