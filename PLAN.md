@@ -144,7 +144,7 @@ post-MVP polish, not an MVP blocker
   ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q 'Esc exits'
   && ! ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q paddle`
   exits 0)
-- [ ] fix: the --help paddle assertion exists, red-first, and is wired into
+- [!] fix: the --help paddle assertion exists, red-first, and is wired into
   tests/test_paddle_docs.py (prerequisite for the durability item below —
   the `- [!]` part 1a item above never landed, so the durability item has no
   assertion to prove durable and its test passes on pre-change code) — extend
