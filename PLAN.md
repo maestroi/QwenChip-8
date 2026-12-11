@@ -28,7 +28,7 @@ running its `(check: ...)` command and seeing its real output.
 
 ## Phase 1 — Walking skeleton: the product runs end to end early
 
-- [ ] [skeleton] The thinnest path through every module in ARCHITECTURE.md, from
+- [x] [skeleton] The thinnest path through every module in ARCHITECTURE.md, from
   ROM bytes in to what the user sees: root `Cargo.toml` workspace (members
   `chip8-core`, `chip8-cli`, resolver 2, edition 2021; `Cargo.lock` committed);
   `chip8-core` with the ARCHITECTURE interface (`Chip8::new` loading the ROM at
