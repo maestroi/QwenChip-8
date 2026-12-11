@@ -60,41 +60,6 @@ evidence pasted) comes last, in M8.
 re-check green + QA-PASS, commit 434dc84); the open `fix:` item below is
 post-MVP polish, not an MVP blocker
 
-- [x] fix: TUI held key '7' visibly moves the paddle the right way, smoothly —
-  write tests/test_tui_hold_key.py (pty harness like tests/test_tui_paddle_keys.py:
-  TERM=xterm 80x24, absolute-deadline drains, half-block frames decoded to the
-  64x32 grid): (a) stability control — no-key row-30 span unchanged; (b) ~30Hz key
-  repeats of '7' for 1s move row 30 >=8px in the same direction as headless key-7
-  held (`--input` ground truth: x30-35 -> x58-63, RIGHT) with no stalls (every
-  successive 250ms window moves the same way — the old code's jerky LEFT steps
-  with stalls fail this). Land it with the proven negative control (PLAN's
-  durability-item pattern): /tmp clone with the release-scheduling fix reverted ->
-  the test RED on a real wrong value, restore, then green on the repo; if after the
-  scheduling fix the e2e direction still disagrees with headless, fix
-  chip8-cli/src/tui.rs until it does. (check:
-  `python3 tests/test_tui_hold_key.py && ./verify.sh` both exit 0)
-- [x] fix: Br8kout "score changes" (GOAL success item 1 / ACCEPTANCE M6) has
-  never been observed — the 2026-12-11 [ux] M6 report measured rows 0-1
-  lit=0 for the whole TUI session and ruled "score rises CANNOT TELL"
-  (evidence .git/openloop-evidence/ux-m6-tui/harness-report.txt), and no
-  automated check mentions score (grep m5.sh/m6.sh). Decide what
-  roms/br8kout.ch8 (199 B) actually draws — inspect its data against the
-  chip8Archive reference for this ROM — then either make score digits
-  appear (if the ROM draws them: a rendering/quirks defect) or record the
-  ruling that the ROM has no visible score and edit ACCEPTANCE.md M6
-  accordingly. (check: `sh scripts/checks/m6.sh` exits 0, and the
-  increment's NOTES.md bullet pastes either a measured score-region pixel
-  change after a scripted brick hit or the accepted ROM-data ruling —
-  closed by QA-PASS)
-- [x] [ux] re-check: after both key fixes land, re-run the M6 TUI play
-  session over SSH (pty, harness like
-  .git/openloop-evidence/ux-m6-tui/ux-m6-harness.py): documented '7'/'9' move
-  the paddle (direction matching the headless ground truth), a held key moves
-  it smoothly, ball/bricks still animate, Esc restores the terminal; append
-  the real output to NOTES.md as a bullet starting "- [ux] M6 TUI re-check".
-  (check: `python3 tests/test_tui_paddle_keys.py && python3
-  tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
-  NOTES.md`)
 - [!] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
   mentions the paddle, from a binary built fresh inside the test) — extend
   tests/test_paddle_docs.py with a test that FIRST runs
@@ -114,25 +79,6 @@ post-MVP polish, not an MVP blocker
   the red and the fix land in this one increment so verify.sh passes
   afterwards. (check: `cargo build -p chip8-cli && python3
   tests/test_paddle_docs.py` exits 0)
-- [x] prerequisite: rebuild the stale working-tree binary so it tells the
-  truth about --help — target/debug/chip8-cli is stale (measured
-  2026-12-11: binary mtime 06:44:01 predates the chip8-cli/src/main.rs
-  revert at 06:45:16, and the binary's --help still prints "paddle moves
-  with keys" while the USAGE constant in chip8-cli/src/main.rs says only
-  "interactive half-block TUI (Esc exits)"); that stale binary is the
-  recorded trap that made every prior attempt's --help test pass on
-  pre-change code, so force a real relink from the current source (`touch
-  chip8-cli/src/main.rs && cargo build -p chip8-cli`, or rm -f
-  target/debug/chip8-cli first — cargo must not skip the relink) and paste
-  the resulting `./target/debug/chip8-cli --help` in NOTES.md: its --tui
-  line must say "interactive half-block TUI (Esc exits)" and "paddle" must
-  appear nowhere in the output. target/ is gitignored, so this repairs the
-  working-tree artifact the probe reads without changing any tracked file;
-  user-visible: the binary now matches the source, so the --help assertion
-  below can be honestly red-first. (check: `cargo build -p chip8-cli &&
-  ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q 'Esc exits'
-  && ! ./target/debug/chip8-cli --help | grep -- '--tui' | grep -q paddle`
-  exits 0)
 - [!] fix: the --help paddle assertion exists, red-first, and is wired into
   tests/test_paddle_docs.py (prerequisite for the durability item below —
   the `- [!]` part 1a item above never landed, so the durability item has no
