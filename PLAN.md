@@ -115,16 +115,33 @@ post-MVP polish, not an MVP blocker
 - [ ] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
   mentions the paddle, from a binary built fresh inside the test) — extend
   tests/test_paddle_docs.py with a test that FIRST runs
-  `cargo build -p chip8-cli` via subprocess (the binary must be built fresh
-  inside the test and then `./target/debug/chip8-cli --help` captured via
-  subprocess — a stale ./target/debug binary from a reverted attempt already
-  fooled one probe, per NOTES' failed attempts where the assertion passed on
-  the pre-change code), then asserts the --tui line mentions the paddle. Run
-  it on the current tree and paste its RED failure (the USAGE --tui line in
-  chip8-cli/src/main.rs says only "interactive half-block TUI (Esc exits)"),
-  then edit the USAGE constant in chip8-cli/src/main.rs so the --tui line says
-  the paddle moves with keys — the red and the fix land in this one increment
-  so verify.sh passes afterwards.
+  `cargo build -p chip8-cli` via subprocess with check=True and NEVER trusts
+  the checked-in ./target/debug/chip8-cli: measured 2026-12-11 that binary is
+  stale (built 06:24:38, before the 06:25:21 source revert) and its --help
+  says "paddle moves with the keys" while the word "paddle" appears nowhere in
+  chip8-cli/src/main.rs — that stale binary is the recorded trap that made
+  every attempt's test pass on pre-change code. The test then captures
+  `./target/debug/chip8-cli --help` via subprocess and asserts the line
+  starting with "--tui" contains "paddle". Run it on the current tree FIRST
+  and paste its RED failure (the source USAGE --tui line says only
+  "interactive half-block TUI (Esc exits)"); if it passes on the current tree
+  the harness still read the stale binary — make the subprocess build
+  mandatory and non-skippable. Then edit the USAGE constant in
+  chip8-cli/src/main.rs so the --tui line says the paddle moves with keys —
+  the red and the fix land in this one increment so verify.sh passes
+  afterwards. (check: `cargo build -p chip8-cli && python3
+  tests/test_paddle_docs.py` exits 0)
+- [ ] fix: the --help paddle assertion is proven able to fail and to reject
+  staleness (part 1a durability) — extend tests/test_paddle_docs.py with (a)
+  a freshness guard: after the subprocess `cargo build -p chip8-cli`, fail
+  loudly ("stale binary — the docs probe would be fooled") if
+  ./target/debug/chip8-cli is older than chip8-cli/src/main.rs, and (b) a
+  negative control (the durability-item pattern used for the paddle-key
+  items): clone the repo to /tmp/opencode, revert the --tui USAGE line to
+  "interactive half-block TUI (Esc exits)", build there, and run the --help
+  assertion against the clone's fresh binary — it must FAIL with the real
+  message (the --tui line does not mention the paddle); the in-repo test
+  stays green, so verify.sh passes after the increment.
   (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
   exits 0)
 - [ ] fix: `chip8-cli --help` names the TUI paddle keys '7' and '9' (part 1b:
