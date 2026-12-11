@@ -138,7 +138,7 @@ running its `(check: ...)` command and seeing its real output.
 - [x] fix: Losing the ball gives no feedback — the screen clears and bricks silently
   redraw. Show a brief "ball lost" indication before the restart. (check: tmux
   br8kout, let the ball drop -> a visible indication appears, then the game restarts)
-- [ ] [ux] re-check: re-run the blind play in tmux 100x40 after the fixes above — a
+- [x] [ux] re-check: re-run the blind play in tmux 100x40 after the fixes above — a
   single 'd' tap in br8kout stops the paddle within ~0.5 s (no 8 s slide/wrap), the
   6-keypad ROM responds to a tap, the 100-col list shows whole descriptions and an
   intact footer, and ball loss shows feedback. (check: manual tmux play, captures in
