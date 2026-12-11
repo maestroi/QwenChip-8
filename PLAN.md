@@ -111,7 +111,7 @@ evidence pasted) comes last, in M8.
   increment's NOTES.md bullet pastes either a measured score-region pixel
   change after a scripted brick hit or the accepted ROM-data ruling —
   closed by QA-PASS)
-- [ ] [ux] re-check: after both key fixes land, re-run the M6 TUI play
+- [x] [ux] re-check: after both key fixes land, re-run the M6 TUI play
   session over SSH (pty, harness like
   .git/openloop-evidence/ux-m6-tui/ux-m6-harness.py): documented '7'/'9' move
   the paddle (direction matching the headless ground truth), a held key moves
