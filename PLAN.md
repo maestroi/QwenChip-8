@@ -60,17 +60,6 @@ evidence pasted) comes last, in M8.
 re-check green + QA-PASS, commit 434dc84); the open `fix:` item below is
 post-MVP polish, not an MVP blocker
 
-- [x] fix: TUI held-key release scheduling is deterministic — diagnosis is
-  already recorded (NOTES 2026-12-11 [ux]): each stdin byte in chip8-cli/src/tui.rs
-  schedules its own release 8 frames later and a re-press never cancels the
-  pending release, so a held/repeated key toggles off every 8 frames. Extract
-  the pending-release bookkeeping into a pub/testable unit in chip8-cli/src/tui.rs
-  (no behaviour change, like the key_from_byte pub step), then write
-  chip8-cli/tests/tui_hold_key.rs FIRST and see it RED on the current code with a
-  real wrong value (press a key, re-press 4 frames later, assert the key is still
-  down at frame 8 — old scheduling releases it), then fix so a re-press
-  cancels/reschedules that key's pending release. (check:
-  `cargo test -p chip8-cli --test tui_hold_key && ./verify.sh` both exit 0)
 - [x] fix: TUI held key '7' visibly moves the paddle the right way, smoothly —
   write tests/test_tui_hold_key.py (pty harness like tests/test_tui_paddle_keys.py:
   TERM=xterm 80x24, absolute-deadline drains, half-block frames decoded to the

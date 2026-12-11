@@ -227,3 +227,17 @@
   x2-7), seen RED on the previous increment's code ('9' still unmapped), then
   map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP) — CLOSED 2026-12-11 (M6 [ux]
+
+- [x] fix: TUI held-key release scheduling is deterministic — diagnosis is
+  already recorded (NOTES 2026-12-11 [ux]): each stdin byte in chip8-cli/src/tui.rs
+  schedules its own release 8 frames later and a re-press never cancels the
+  pending release, so a held/repeated key toggles off every 8 frames. Extract
+  the pending-release bookkeeping into a pub/testable unit in chip8-cli/src/tui.rs
+  (no behaviour change, like the key_from_byte pub step), then write
+  chip8-cli/tests/tui_hold_key.rs FIRST and see it RED on the current code with a
+  real wrong value (press a key, re-press 4 frames later, assert the key is still
+  down at frame 8 — old scheduling releases it), then fix so a re-press
+  cancels/reschedules that key's pending release. (check:
+  `cargo test -p chip8-cli --test tui_hold_key && ./verify.sh` both exit 0)
