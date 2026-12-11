@@ -1,6 +1,6 @@
-fix: List (narrow widths) — item check (tmux 100x40 capture: every description intact or cleanly elided, footer hint beginning with its first key name):
-$ python3 checks/narrow_list.py
-narrow-list ok: 100x40 footer whole at col 0, no stray fragment rows, every description intact or cleanly elided   (rc=0)
-tmux captures (100x40 + 140x40): .git/openloop-evidence/narrow-list.txt — footer "Up/Down move, Enter plays, Esc or q quits" whole at col 0; Br8kout/Danm8ku cleanly elided with "…"
-[ux] MVP user test — item check `test -s UX1.md && grep -q 'verdict: PASS' UX1.md` -> rc=0: UX1.md carries the verdict + findings; findings 1-2 (keys held forever, narrow list) fixed this increment and verified by checks/tui_tap.py + checks/narrow_list.py, both seen red on the pre-fix binaries first
-./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0)
+fix: TUI holds keys forever — item check (automated pty proxy; the item names a tmux play):
+$ python3 checks/tui_tap.py
+tap ok: br8kout 'd' tap nudges then stops within ~0.5 s; 6-keypad keeps animating after a tap   (rc=0, 4 consecutive runs)
+Still red on deliberately wrong input — the pre-fix binary (5186d42 build via CHIP8_TUI_BIN): `FAIL: br8kout tap: the paddle kept sliding with no further input: (30, 35) -> (14, 19) -> (42, 47) (keys held forever)` rc=1
+./verify.sh -> == PASS: fmt, build, tests, clippy (rc=0); ./check.sh m2/m3/m7 -> all ok
+This increment hardened the item's ground-truth check (detection was single-sample and flaky-red on the FIXED binary: the ball-adjacent 7-block frame misread the paddle as (34,39)->(33,38)); the product behaviour itself was already correct and committed in e79e76d.

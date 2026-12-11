@@ -14,6 +14,7 @@ import fcntl
 import os
 import pty
 import re
+import signal
 import struct
 import subprocess
 import sys
@@ -22,7 +23,10 @@ import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BIN = os.path.join(ROOT, "target", "debug", "chip8-cli")
+# CHIP8_TUI_BIN lets a check run against a different build (e.g. a pre-fix
+# binary from a git worktree, to prove the check can still fail); the default
+# is the repo's current debug build.
+BIN = os.environ.get("CHIP8_TUI_BIN") or os.path.join(ROOT, "target", "debug", "chip8-cli")
 ANSI_RE = re.compile(rb"\x1b\[[0-9;]*[A-Za-z]")
 LIST_HINT = b"Up/Down move, Enter plays, Esc or q quits"
 GAME_STATUS = b"P pause  Esc back/quit"
@@ -35,7 +39,7 @@ class Pty:
         env = dict(os.environ, PS1="PROMPT> ", PS2="", TERM="xterm-256color")
         self.proc = subprocess.Popen(
             ["bash", "--norc", "-i"], stdin=slave, stdout=slave, stderr=slave,
-            env=env, cwd=ROOT, close_fds=True)
+            env=env, cwd=ROOT, close_fds=True, start_new_session=True)
         os.close(slave)
         self.buf = bytearray()
         self.lock = threading.Lock()
@@ -68,11 +72,29 @@ class Pty:
         raise AssertionError(f"timeout waiting for {pat!r}")
 
     def close(self):
-        self.proc.terminate()
+        # Kill the whole process group (start_new_session=True): terminating
+        # only bash leaves the chip8-cli child orphaned, still drawing at
+        # full speed — 31 such orphans piled up and drove the box to load
+        # 31, making every timing-based check flaky.
+        def kill_group(sig):
+            try:
+                os.killpg(os.getpgid(self.proc.pid), sig)
+            except OSError:
+                pass
+
+        kill_group(signal.SIGTERM)
         try:
             self.proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            self.proc.kill()
+            kill_group(signal.SIGKILL)
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+        try:
+            os.close(self.master)
+        except OSError:
+            pass
 
 
 def norm(name):

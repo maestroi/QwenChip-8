@@ -82,19 +82,38 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   green after).
 - **tap-release** (fix: TUI holds keys forever): `python3 checks/tui_tap.py` —
   drives the real binary on a pty: a single 'd' tap in br8kout moves the 6px
-  paddle off its start and holds it still (samples 1 s apart identical — it
-  must not keep sliding), and a '1' tap at 6-keypad leaves the view animating
-  (more than one distinct frame within 1.2 s — a frozen view means the held
-  key swallowed the tap). Exit 0 = both (real output: `tap ok: br8kout 'd' tap
-  nudges then stops within ~0.5 s; 6-keypad keeps animating after a tap`).
-  Seen failing on the pre-fix binary (deliberately wrong input):
-  `FAIL: br8kout tap: the paddle kept sliding with no further input: (30, 35)
-  -> (50, 55) -> (18, 23) (keys held forever)` and `FAIL: 6-keypad tap: the
-  6-keypad view froze after a tap — the held key swallowed it (no release
-  synthesised)`, exit 1. Evidence: `.git/openloop-evidence/tap.txt` (tmux
-  100x40: paddle 30 -> 38 on one tap, static at t+0.5/0.8/1.5 s; 6-keypad
-  menu -> grid on a '1' tap). Driven by `cargo test -p chip8-cli --test
-  tui_tap` (was red on the old play_game, green after).
+  paddle off its start and holds it still (a position is only reported after
+  5 consecutive identical reads — the ball momentarily beside the paddle
+  makes a 7-block row that a single sample misreads; a paddle that keeps
+  sliding never stabilises), and a '1' tap at 6-keypad leaves the view
+  animating (more than one distinct frame within 1.2 s — a frozen view means
+  the held key swallowed the tap). Exit 0 = both (real output: `tap ok:
+  br8kout 'd' tap nudges then stops within ~0.5 s; 6-keypad keeps animating
+  after a tap`). Seen failing on the pre-fix binary (deliberately wrong
+  input, re-run 2026-12-11 after the stability-filter rework via
+  `CHIP8_TUI_BIN=/tmp/opencode/prefix-wt/target/debug/chip8-cli`, a build of
+  5186d42 — the commit before the keys fix): `FAIL: br8kout tap: the paddle
+  kept sliding with no further input: (30, 35) -> (14, 19) -> (42, 47) (keys
+  held forever)`, exit 1 — the reworked filter did not neuter the check.
+  Original pre-fix failure: `(30, 35) -> (50, 55) -> (18, 23)` and
+  `FAIL: 6-keypad tap: the 6-keypad view froze after a tap — the held key
+  swallowed it (no release synthesised)`. Evidence:
+  `.git/openloop-evidence/tap.txt` (tmux 100x40: paddle 30 -> 38 on one tap,
+  static at t+0.5/0.8/1.5 s; 6-keypad menu -> grid on a '1' tap). Driven by
+  `cargo test -p chip8-cli --test tui_tap` (was red on the old play_game,
+  green after).
+- **tap-detection-self-test** (fix: TUI holds keys forever):
+  `cargo test -p chip8-cli --test tap_detection` (runs `python3
+  checks/tui_tap.py --self-test`) — the paddle-detection logic on synthetic
+  frames with observed real values: the clean 6px run reads as (30, 35), the
+  ball-adjacent 7-block row misreads as its first 6 columns (33, 38) and the
+  stability filter drops it, a sliding paddle never reports a stable run.
+  Exit 0 = all pass (real output: `tap self-test ok: 6px paddle run detected,
+  ball-adjacent misread filtered, sliding paddle never stabilises`). Seen
+  failing twice: the Rust test was red before the self-test mode existed,
+  and the first self-test draft failed its own case (`transient
+  ball-adjacent misread is filtered out: got None, want (30, 35)` — one feed
+  short of the streak).
 - **headless-contract** (M6): `./check.sh m6` — a valid headless run exits 0
   and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
   ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit

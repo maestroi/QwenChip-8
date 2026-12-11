@@ -13,14 +13,24 @@ rows in the output stream:
 
 A. br8kout (launched directly): a single 'd' byte (press, no release — the
    terminal's real behaviour) moves the 6px paddle run off its start
-   position, and the paddle then holds still (two samples 1 s apart are
-   identical) — it must not keep sliding.
+   position, and the paddle then holds still — it must not keep sliding.
 B. 6-keypad (through the list menu): a single '1' tap leaves the view
    animating (six samples over 1.2 s show more than one distinct frame) —
    a frozen screen means the held key swallowed the tap.
 
-Exit 0 = both behaviours hold. Ground: the paddle's 6px run width measured
-from the real ROM's frames, and the animation the ROM itself produces.
+Detection is a stability filter, not a single sample: when the ball
+momentarily sits beside the paddle the bottom row holds a 7-block run and a
+one-frame read misreports the paddle (observed on the fixed binary: a clean
+tap scored as "(34, 39) -> (33, 38) kept sliding"). StableRun therefore
+returns a paddle position only after k consecutive identical reads; a paddle
+that keeps sliding never stabilises, so the held-key failure still fails.
+
+Usage: tui_tap.py            run the pty check against the real binary
+       tui_tap.py --self-test  run the detection logic on synthetic frames
+
+Exit 0 = the behaviour holds (or, in --self-test, all detection cases pass).
+Ground: the paddle's 6px run width measured from the real ROM's frames, the
+animation the ROM itself produces, and the observed ball-adjacent misread.
 """
 import re
 import sys
@@ -75,18 +85,47 @@ def paddle_run(rows, status):
     return best
 
 
-def wait_paddle(p, timeout=5.0):
+class StableRun:
+    """Returns a value only after `k` consecutive identical feeds.
+
+    Transient misreads (the ball-adjacent 7-block frame) reset the streak;
+    a value that keeps changing (the paddle sliding under a held key) never
+    reaches the streak, so it is never reported."""
+
+    def __init__(self, k=5):
+        self.k = k
+        self.run = None
+        self.count = 0
+
+    def feed(self, value):
+        if value is None:
+            self.run, self.count = None, 0
+            return None
+        if value == self.run:
+            self.count += 1
+        else:
+            self.run, self.count = value, 1
+        return self.run if self.count >= self.k else None
+
+
+def stable_paddle(p, delay=0.0, k=5, interval=0.1, timeout=6.0):
+    """Sample the drawn frames until the paddle has held the same 6px run
+    for k consecutive reads; returns (min_col, max_col)."""
+    if delay:
+        time.sleep(delay)
+    tracker = StableRun(k)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         rows = last_frame(p.buf)
         st = status_row(rows)
-        if st:
-            pad = paddle_run(rows, st)
-            if pad:
-                return pad
-        time.sleep(0.05)
-    raise AssertionError("no clean 6px paddle frame seen (paddle sliding "
-                         "with no input, or ball merged with it)")
+        pad = paddle_run(rows, st) if st else None
+        got = tracker.feed(pad)
+        if got:
+            return got
+        time.sleep(interval)
+    raise AssertionError(
+        "no stable 6px paddle frame: the paddle is still sliding (a held "
+        "key?), the ball is merged with it, or the game view never drew")
 
 
 def frame_signature(buf, start=0):
@@ -104,13 +143,12 @@ def check_br8kout_tap():
         p.send(f"{BIN} {tui_pty.ROOT}/roms/br8kout.ch8\r")
         p.wait(GAME_STATUS)
         time.sleep(2.0)  # brick intro (~60 frames) done; ball in play
-        p0 = wait_paddle(p)
+        p0 = stable_paddle(p)
         # A single tap: one press, no release (the terminal's real behaviour).
         p.send(b"d")
-        time.sleep(0.5)
-        p1 = wait_paddle(p, timeout=3.0)
+        p1 = stable_paddle(p, delay=0.5)
         time.sleep(0.7)
-        p2 = wait_paddle(p, timeout=3.0)
+        p2 = stable_paddle(p)
         if p1 == p0:
             raise AssertionError("the 'd' tap never moved the paddle")
         if p1 != p2:
@@ -123,9 +161,9 @@ def check_br8kout_tap():
             p.send(b"d")
             time.sleep(0.05)
         time.sleep(0.3)  # release synthesised 150 ms after the last press
-        h1 = wait_paddle(p, timeout=3.0)
+        h1 = stable_paddle(p)
         time.sleep(1.0)
-        h2 = wait_paddle(p, timeout=3.0)
+        h2 = stable_paddle(p)
         if h1 == p2:
             raise AssertionError("a held key did not slide the paddle")
         if h1 != h2:
@@ -172,7 +210,78 @@ def check_keypad_tap():
         p.close()
 
 
+def _row(*runs):
+    """A 64-column game row: each run is (start_col, width) of lit blocks."""
+    cells = [" "] * 64
+    for start, width in runs:
+        for c in range(start, start + width):
+            cells[c] = "\u2580"
+    return "".join(cells).encode("utf-8")
+
+
+def self_test():
+    """The detection logic on synthetic frames — no binary, no pty.
+
+    Expected values are the observed real ones: the paddle is a 6px run
+    (cols 30-35 before a 'd' tap), and the ball-adjacent frame is the
+    7-block run (cols 33-39) seen on the fixed binary when a clean tap was
+    misreported as "kept sliding: (34, 39) -> (33, 38)"."""
+    ok = True
+
+    def check(name, got, want):
+        nonlocal ok
+        if got != want:
+            ok = False
+            print(f"FAIL: {name}: got {got!r}, want {want!r}", file=sys.stderr)
+
+    rows = {1: _row((30, 6))}
+    check("clean 6px run is the paddle", paddle_run(rows, 2), (30, 35))
+    check("row without a 6px run has no paddle",
+          paddle_run({1: _row((30, 1))}, 2), None)
+    # The ball-adjacent misread, documented: a 7-block run reports its first
+    # 6 columns — wrong on its own, which is why detection is a filter.
+    check("ball-adjacent 7-block run misreads as its first 6 columns",
+          paddle_run({1: _row((33, 7))}, 2), (33, 38))
+
+    # The stability filter drops the transient misread and reports the true
+    # run once five consecutive reads agree.
+    tracker = StableRun(5)
+    seen = [tracker.feed(pad) for pad in
+          [(30, 35), (30, 35), (33, 38), (30, 35), (30, 35), (30, 35),
+           (30, 35), (30, 35)]]
+    check("transient ball-adjacent misread is filtered out",
+          seen[-1], (30, 35))
+    check("the misread frame alone never stabilises",
+          StableRun(5).feed((33, 38)), None)
+
+    # A paddle sliding under a held key never stabilises — the held-key
+    # failure must still be caught by this check.
+    sliding = StableRun(5)
+    got = [sliding.feed(pad) for pad in
+           [(30, 35), (34, 39), (38, 43), (42, 47), (46, 51), (50, 55)]]
+    check("a sliding paddle never reports a stable run",
+          any(g is not None for g in got), False)
+
+    # A ball-merged frame (no clean run) resets the streak.
+    merged = StableRun(5)
+    merged.feed((30, 35))
+    merged.feed(None)
+    merged.feed((30, 35))
+    check("a None read resets the streak",
+          merged.feed((30, 35)), None)
+
+    if not ok:
+        sys.exit(1)
+    print("tap self-test ok: 6px paddle run detected, ball-adjacent "
+          "misread filtered, sliding paddle never stabilises")
+
+
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "--self-test":
+        self_test()
+        return
+    if len(sys.argv) != 1:
+        raise SystemExit("usage: tui_tap.py [--self-test]")
     try:
         check_br8kout_tap()
     except AssertionError as e:
