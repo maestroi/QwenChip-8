@@ -1,27 +1,26 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M3 — download the corax+/flags reference PNGs from REFERENCES.md
-(`pictures/corax+.png`, `pictures/flags.png`) into `scripts/checks/refs/`
-and wire `sh scripts/checks/m3.sh` to compare the rendered screens against
-them in the M2 pattern (luminance-binarised, mismatch ratchet from a real
-ceiling, never re-record a golden from our own output), plus the M3 item's
-other legs (6-keypad key under scripted input, beep flag observable in headless
-CLI output — grep 2026-12-11 confirms `beep` exists only in chip8-core).
-Proof: `sh scripts/checks/m3.sh` exits 0.
+**Focus:** M4 — raise `evidence.min` from 1 to a meaningful raise-only floor
+(logo frame measures 1573 non-zero bytes; e.g. >= 1000) and keep the
+raise-only spot check honest, so `evidence: ok` stops proving almost nothing.
+Proof: `sh scripts/evidence.sh && ./verify.sh` exits 0 with the PASS line
+containing ", evidence ratchet", `cat evidence.min` shows the raised floor, and
+a temporarily higher floor in a `/tmp/opencode` copy makes evidence.sh fail.
+Then M5: create `keys.txt` (paddle A/D press/release) and make m5/m6 prove the
+paddle moves in the bottom rows.
 
 **Parked:** M7 craft/shooting playability (m7.sh proves the headless input leg
 only); M8 polish, [devops] CI, the [ux] reports (each waits for its
 milestone); `5-quirks.ch8` (non-goal); conditional `fix:` items stay shut
 until their milestone's check is actually failing or weak.
 
-**Watch:** No repeat code-failure pattern — m3/m5/m6/m8 fail on missing
-fixtures (refs, keys.txt, version lines), not broken code; every failure has
-an equivalent unchecked item. Do not read "evidence: ok" as correctness:
-`evidence.min` is 1 until M4 raises it. m6.sh delegates to m5.sh, so M6's
-alive leg is unproven until m6.sh is sharpened (noted in the M6 item). New
-trap: capping verbose cargo output with `head` in a pipe can fake a cargo
-exit 101 (SIGPIPE) — confirm any such failure with output redirected to a
-file before adding a fix item.
+**Watch:** No repeat code-failure pattern — m5/m6/m8 fail on missing fixtures
+(keys.txt, version lines), not broken code, and each has an equivalent
+unchecked item. Do not read "m4: PASS" as a meaningful floor: `evidence.min`
+is still 1 until M4 raises it. m6.sh delegates to m5.sh, so M6's alive leg is
+unproven until m6.sh compares successive headless frames itself (noted in the
+M6 item). Trap: capping verbose cargo output with `head` in a pipe can fake a
+cargo exit 101 (SIGPIPE) — confirm with redirection before planning a fix.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -39,9 +38,6 @@ file before adding a fix item.
   naming applies when a check produces multiple artifacts.
 - Stale `target/debug/*.rlib` files from the pre-bootstrap experiment are
   ignored build output; never commit them, keep `/target/` ignored.
-- (2026-12-11) 7-beep's blank frame at 60 frames is inconclusive (the suite
-  README: the icon flashes in SOS morse, gaps are normal); the M3 reference
-  picture decides — no separate fix item; the CLI must expose the beep flag.
 - (2026-12-11) No `keys.txt` exists in the repo; creating it (paddle A/D
   script) is part of the M5 milestone, not a separate increment.
 - (2026-12-11) A check run under a `head`/pipe cap can report a spurious
@@ -49,7 +45,9 @@ file before adding a fix item.
   are harness artifacts — confirm with redirection before planning a fix.
 - (2026-12-11, run 4) M2's conditional fix item is closed ([x], commit
   015a5fb — the audit proved its check strong: 0-px ratchet, byte-identical
-  upstream refs, discriminative probes); do not reopen it. Ground truth re-run
-  once each: evidence/m1/m2/m4/m7/verify exit 0; m3/m5/m6/m8 exit 1 on missing
-  fixtures, each with an equivalent unchecked item — next work is M3's
-  reference fixtures.
+  upstream refs, discriminative probes); do not reopen it.
+- (2026-12-11, run 5) M3 closed and archived; ground truth re-run once each:
+  evidence/m1/m2/m3/m4/m7 exit 0 (both logos and corax+/flags pixel-match the
+  upstream refs), m5/m6 exit 1 on missing keys.txt and m8 exit 1 on missing
+  version lines — every failure has an equivalent unchecked item, so no new
+  increments were added; next work is M4 (raise the evidence floor), then M5.
