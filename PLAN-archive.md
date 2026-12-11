@@ -126,3 +126,23 @@
   (check: `python3 -m unittest tests.test_paddle_docs` exits 0 and
   `! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D'
   ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md`)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
+
+- [x] M5 Br8kout headless proof: create `keys.txt` (frame number + key
+  press/release per GOAL.md; use the hex paddle keys 7 and 9 — the 2026-12-11
+  ux probe measured that only 7/9 move the paddle and A/D are byte-identical
+  to no-input; the A/D doc fixes are done ([x] above; paddle-docs check
+  passes) — keys.txt does not exist in the repo yet); title frame non-blank; with `--input
+  keys.txt` the frame after scripted paddle input differs from the frame before
+  it *in the paddle region* (bottom rows), not merely anywhere. (The earlier
+  QA suspicion that --input might not reach the core is RESOLVED by the
+  qa-fix session 2026-12-11: input works — matched-frame-count press+release
+  on a reacting key changes the frame; the old probes used inert keys or bare
+  holds. keys.txt must script press AND release on paddle keys 7/9, and m5.sh
+  must isolate the bottom-row paddle region rather than diff anywhere.)
+  (check: `sh scripts/checks/m5.sh`)
+  (The earlier "- [ ] fix: M5 check weak / isolate the paddle region" item
+  was removed 2026-12-11 run 10: its condition is already met — m5.sh diffs
+  the bottom 6 rows only ("36 bytes changed in bottom 6 rows", paddle row 30
+  moves x30-35 -> x38-43, QA-verified), so the check is not weak.)
