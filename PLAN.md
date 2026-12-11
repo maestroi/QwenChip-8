@@ -111,7 +111,7 @@ evidence pasted) comes last, in M8.
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
-- [ ] M5 Br8kout headless proof: create `keys.txt` (frame number + key
+- [x] M5 Br8kout headless proof: create `keys.txt` (frame number + key
   press/release per GOAL.md; use the hex paddle keys 7 and 9 — the 2026-12-11
   ux probe measured that only 7/9 move the paddle and A/D are byte-identical
   to no-input; the A/D doc fixes are done ([x] above; paddle-docs check
