@@ -33,10 +33,13 @@ user sees:
 
 - [ ] Skeleton: every module in ARCHITECTURE.md exists and the thinnest
   end-to-end path runs — a ROM goes input → core → framebuffer → user-visible
-  output both headless (PPM) and in the TUI. (check: `cargo build --workspace &&
-  ./target/debug/chip8-cli --frames 30 --screenshot /tmp/opencode/skeleton.ppm
-  roms/1-chip8-logo.ch8 && test -s /tmp/opencode/skeleton.ppm && sh
-  scripts/evidence.sh`)
+  output both headless (PPM) and in the TUI. Files: root `Cargo.toml`
+  (members `chip8-core`, `chip8-cli`), `chip8-core/src/cpu.rs` +
+  `chip8-core/src/quirks.rs`, `chip8-cli/src/main.rs` + `render.rs` +
+  `input.rs` + `tui.rs`, `scripts/evidence.sh`. (check: `cargo build
+  --workspace && ./target/debug/chip8-cli --frames 30 --screenshot
+  /tmp/opencode/skeleton.ppm roms/1-chip8-logo.ch8 && test -s
+  /tmp/opencode/skeleton.ppm && sh scripts/evidence.sh`)
 
 ## Phase 0.5 — Early increments: measurement and pipeline
 
@@ -50,13 +53,6 @@ the real command and see pass/fail.
   matching script to measure their own progress. (check: `sh
   scripts/checks.sh --list` exits 0 and lists M1–M8, and every
   `scripts/checks/m*.sh` file exists)
-- [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
-  runs `./verify.sh` offline (zero deps), the workspace builds from a clean
-  clone of committed state (nothing untracked required), version `0.1.0` set in
-  all three `Cargo.toml`s, `Cargo.lock` committed. (check: `test -f
-  .github/workflows/ci.yml && grep -l '^version' Cargo.toml chip8-core/Cargo.toml
-  chip8-cli/Cargo.toml && rm -rf /tmp/opencode/fresh && git clone .
-  /tmp/opencode/fresh && cd /tmp/opencode/fresh && ./verify.sh`)
 
 ## Phase 1 — MVP (what "really usable" means here)
 
@@ -76,17 +72,22 @@ evidence pasted) comes last, in M8.
   && ./target/debug/chip8-cli --help`)
 - [ ] M2 Logo test ROMs render: `chip8-cli --frames 30 --screenshot out.ppm`
   on `roms/1-chip8-logo.ch8` and `roms/2-ibm-logo.ch8` exits 0, frames are
-  non-blank, and pixel-match the documented logo screens (reference frames
-  stored under `scripts/checks/refs/`, match ratcheted). (check: `sh
-  scripts/checks/m2.sh`)
+  non-blank, and pixel-match the documented logo screens. References (verified
+  to exist, upstream suite's own pictures):
+  `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/chip-8-logo.png`
+  and `.../pictures/ibm-logo.png`, stored under `scripts/checks/refs/`; match
+  ratcheted (see REFERENCES.md). (check: `sh scripts/checks/m2.sh`)
 - [ ] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
   reference frames are not faithful to the documented logo screens) — repair
   the reference/comparison so the match ratchets honestly. Only after M2 closes.
 - [ ] M3 Opcode tests pass: `3-corax+` and `4-flags` render their documented
-  pass screens (exact pass text fetched from the upstream suite and stored as
-  reference), `6-keypad` lights a key under scripted input, `7-beep` sets the
-  beep flag (observable in headless output); quirks defaults chosen and
-  documented in a comment/README section. (check: `sh scripts/checks/m3.sh`)
+  pass screens (references verified to exist:
+  `https://raw.githubusercontent.com/Timendus/chip8-test-suite/main/pictures/corax+.png`
+  and `.../pictures/flags.png`, plus the suite README's per-test expectations;
+  stored as reference), `6-keypad` lights a key under scripted input, `7-beep`
+  sets the beep flag (observable in headless output); quirks defaults chosen
+  and documented in a comment/README section. (check: `sh
+  scripts/checks/m3.sh`)
 - [ ] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
   headless on known input, writes `.git/openloop-evidence/frame.ppm` +
   `evidence.txt`, fails below `evidence.min` (raise-only), and verify.sh
@@ -141,6 +142,15 @@ evidence pasted) comes last, in M8.
   milestone. (check: `./verify.sh && ! grep -rn unsafe --include='*.rs'
   chip8-core chip8-cli && grep -c '^version' Cargo.toml chip8-core/Cargo.toml
   chip8-cli/Cargo.toml | grep -q 3`)
+- [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
+  runs `./verify.sh` offline (zero deps), the workspace builds from a clean
+  clone of committed state (nothing untracked required), version `0.1.0` set in
+  all three `Cargo.toml`s, `Cargo.lock` committed. Moved here from Phase 0.5:
+  devops polish is not in GOAL.md/ACCEPTANCE.md and must not queue ahead of the
+  MVP. (check: `test -f .github/workflows/ci.yml && grep -l '^version'
+  Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml && rm -rf
+  /tmp/opencode/fresh && git clone . /tmp/opencode/fresh && cd
+  /tmp/opencode/fresh && ./verify.sh`)
 - [ ] [ux] Final regression: tester runs the whole product fresh (clone,
   build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
   ux reports' issues are resolved. (check: `test -s reports/ux-final.md`)
