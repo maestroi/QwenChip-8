@@ -1,22 +1,19 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** Land the Phase 0.5 checks harness (`scripts/checks.sh` +
-`scripts/checks/m1.sh`…`m8.sh`, references stored under
-`scripts/checks/refs/` from REFERENCES.md) so every milestone is graded by a
-real command, then close M1 immediately (`./verify.sh &&
-./target/debug/chip8-cli --help` already passes today) and start M2's logo
-reference compares. Proof: `sh scripts/checks.sh --list` exits 0 and lists
-M1–M8, and every `scripts/checks/m*.sh` exists.
+**Focus:** Close M1 for free (`sh scripts/checks.sh m1` already exits 0), then
+M2: store the logo reference PNGs from REFERENCES.md under
+`scripts/checks/refs/` and make `sh scripts/checks/m2.sh` pixel-compare
+against them (ratchet the mismatch, lower it as fixes land). Proof:
+`sh scripts/checks/m2.sh` exits 0.
 
-**Parked:** Danm8ku *playability* (M7 — craft/shooting; title render is proven);
-M8/CI polish and the final ux regression; `5-quirks.ch8` (non-goal). M2/M3
-reference compares stay parked until the harness + refs land.
+**Parked:** M7 craft/shooting playability (m7.sh's input leg passes, play
+start not yet proven); M8 polish, [devops] CI, the [ux] reports (each waits
+for its milestone); `5-quirks.ch8` (non-goal); the conditional `fix:` items
+stay shut until their milestone closes.
 
-**Watch:** Two open leads already recorded in PLAN, do not let them slip:
-br8kout PPMs were byte-identical with/without `--input keys.txt` (QA) — M5
-must prove the paddle moves in the bottom rows; the CLI prints nothing about
-the beep flag (M3 must expose `Cpu::beep()`). No new failure pattern: every
-runnable ground-truth check passed on the 2026-12-11 re-run.
+**Watch:** No repeat failure pattern — evidence.sh, M1 and M7 all pass; the
+open gaps are missing fixtures (refs, keys.txt), not broken code. Do not read
+"evidence: ok" as correctness: `evidence.min` is 1 until M4 raises it.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -34,18 +31,19 @@ runnable ground-truth check passed on the 2026-12-11 re-run.
   naming applies when a check produces multiple artifacts.
 - Stale `target/debug/*.rlib` files from the pre-bootstrap experiment are
   ignored build output; never commit them, keep `/target/` ignored.
-- CHECKS.md starts with zero passing bullets — SUPERSEDED 2026-12-11: skeleton,
-  tui-pty, verify-gate (M1) and evidence-ratchet (M4) now pass and are recorded.
-- (2026-12-11) The blank danm8ku frame contradicts the skeleton's `[x]`
-  end-to-end claim, so it becomes a `- [ ] re-verify:` item ABOVE the checks
-  harness; it is core correctness, not M7 playability — the MVP ruling stands.
 - (2026-12-11) 7-beep's blank frame at 60 frames is inconclusive (the suite
   README: the icon flashes in SOS morse, gaps are normal); the M3 reference
-  picture decides — no separate fix item; the CLI must expose the beep flag.
+  picture decides — no separate fix item; the CLI must expose the beep flag
+  (grep 2026-12-11 confirms `beep` exists only in chip8-core/src/cpu.rs).
 - (2026-12-11) No `keys.txt` exists in the repo; creating it (paddle A/D
   script) is part of the M5 milestone, not a separate increment.
-- (2026-12-11) All runnable ground-truth checks re-run once each and pass
-  (verify.sh PASS, evidence ok, danm8ku_title ref-compare ok, tui_pty ok,
-  danm8ku probe 919>100): no failing check, no wiring gap, so PLAN.md is
-  unchanged — the harness remains the first unchecked item and M1 can close
-  on its first session without extra work.
+- (2026-12-11) Ground-truth checks re-run once each: evidence.sh ok, M1 PASS,
+  M7 PASS; m2/m3 exit 1 (refs not stored), m5 exit 1 (keys.txt missing),
+  M8 version grep 0/1/1. Every failure already has an equivalent unchecked
+  item, so no new `- [ ]` increment was added; PLAN.md changed only to merge
+  the version clause into M8 (its check needs the lines; the devops item sat
+  below M8) and to require M4 to raise the weak `evidence.min` floor (1;
+  logo frame = 1573 non-zero bytes).
+- (2026-12-11) Dropped the superseded CHECKS.md-skeleton and danm8ku
+  re-verify rulings (both items closed) and the stale "harness is the first
+  unchecked item" ruling (harness landed and QA-passed).

@@ -27,12 +27,20 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   br8kout 916, danm8ku 919 (after the quirk fix; was 13). Br8kout is alive
 (frames differ at 30 vs 60) and renders byte-identical frames under both
 load/store-increment settings.
-- Reference compares (M2/M3/M5/M7) cannot run: `scripts/checks.sh`/`m*.sh`
-  and the reference pictures under `scripts/checks/refs/` do not exist yet
-  (Phase 0.5 harness item; refs are in REFERENCES.md, not stored locally).
+- Reference compares run but fail on missing fixtures (harness exists; each
+  run once 2026-12-11): `sh scripts/checks/m2.sh` and `m3.sh` exit 1 — the
+  reference pictures under `scripts/checks/refs/` are not stored yet
+  (download from REFERENCES.md); `m5.sh` exits 1 — `keys.txt` missing;
+  `m8.sh` exits 1 — version lines missing (`grep -c '^version'` = 0 root /
+  1 core / 1 cli, the check needs 3). Passing today: `m1.sh`, evidence.sh,
+  `m7.sh`; tui_pty and danm8ku_title run inside `./verify.sh`.
 
 Weak-check note: the skeleton/evidence checks prove "not blank + exact size",
-which proves little about correctness — when `scripts/checks/` lands,
-"non-blank / exit 0 / file exists / count" assertions must be replaced by
-pixel-match ratchets against the upstream references named in REFERENCES.md
-(never a golden recorded from our own output while the screen is wrong).
+which proves little about correctness — pixel-match ratchets against the
+upstream references named in REFERENCES.md replace them (M2/M3; never a
+golden recorded from our own output while the screen is wrong). Also weak
+right now (2026-12-11): `evidence.min` is 1, so the evidence-ratchet bullet's
+"ok" only proves the frame is not fully blank — M4 must raise it to a
+meaningful floor (logo frame = 1573 non-zero bytes on 2026-12-11); and
+`m7.sh` proves input changes the frame, not that play starts (craft moves /
+fires) — the M7 item says so explicitly.

@@ -108,10 +108,13 @@ evidence pasted) comes last, in M8.
 - [ ] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
   headless on known input, writes `.git/openloop-evidence/frame.ppm` +
   `evidence.txt`, fails below `evidence.min` (raise-only), and verify.sh
-  prints "Evidence ratchet". (check: `sh scripts/evidence.sh && ./verify.sh`
-  exits 0 with the PASS line containing ", evidence ratchet"; plus a
-  raise-only spot check: with a temporarily higher `evidence.min` in a
-  `/tmp/opencode` copy, the script exits non-zero)
+  prints "Evidence ratchet". The floor is weak today: `evidence.min` is 1, so
+  "evidence: ok" proves almost nothing — raise it to a meaningful raise-only
+  floor (2026-12-11: the logo frame has 1573 non-zero bytes; e.g. >= 1000).
+  (check: `sh scripts/evidence.sh && ./verify.sh` exits 0 with the PASS line
+  containing ", evidence ratchet"; plus a raise-only spot check: with a
+  temporarily higher `evidence.min` in a `/tmp/opencode` copy, the script
+  exits non-zero; plus `cat evidence.min` shows the raised floor)
 - [ ] [ux] Tester runs the real product like a user after M1–M4: fresh clone,
   build, headless-run every test ROM and game title, open the PPMs by eye,
   try `--tui` briefly, and write findings. (check: `test -s
@@ -146,9 +149,12 @@ evidence pasted) comes last, in M8.
 
 - [ ] M7 Danm8ku headless proof (proxy for the human check): title frame
   non-blank and shows its title; a frame after a scripted key press differs
-  from the title frame — play starts, craft moves and fires. Depends on the
-  re-verify item (2026-12-11 probe: danm8ku frame blank at 20/60 frames —
-  core fix comes first). (check: `sh scripts/checks/m7.sh`)
+  from the title frame — play starts, craft moves and fires. (2026-12-11:
+  `m7.sh` passes on the input-changes-frame leg alone — the post-start screen
+  is a sparse bullet pattern, so craft movement/firing is NOT yet proven;
+  M7 closes only when the check shows play actually starting, sharpening
+  `m7.sh` if needed. The blank-frame core fix landed 2026-12-11 — see
+  CHECKS.md danm8ku-title.) (check: `sh scripts/checks/m7.sh`)
 - [ ] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
   press starts play, craft sits low and shoots upward while bullets descend.
   Findings written. (check: `test -s reports/ux-after-m7.md`)
@@ -160,14 +166,19 @@ evidence pasted) comes last, in M8.
 - [ ] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,
   evidence ratchet" and exits 0; every ROM's source+licence recorded in
   `roms/LICENSES.md`; quirks defaults documented; no `unsafe` and no external
-  emulation crates; NOTES.md contains pasted real evidence output per
+  emulation crates; version `0.1.0` recorded in all three `Cargo.tomls`
+  (2026-12-11: `grep -c '^version'` gives 0 root / 1 core / 1 cli — the root
+  virtual manifest has no version line, so the check's `grep -q 3` fails
+  until one is added); NOTES.md contains pasted real evidence output per
   milestone. (check: `./verify.sh && ! grep -rn unsafe --include='*.rs'
   chip8-core chip8-cli && grep -c '^version' Cargo.toml chip8-core/Cargo.toml
   chip8-cli/Cargo.toml | grep -q 3`)
 - [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
   runs `./verify.sh` offline (zero deps), the workspace builds from a clean
-  clone of committed state (nothing untracked required), version `0.1.0` set in
-  all three `Cargo.toml`s, `Cargo.lock` committed. Moved here from Phase 0.5:
+  clone of committed state (nothing untracked required), `Cargo.lock`
+  committed. (Versioning merged into M8 above: M8's check requires the three
+  version lines, so setting them is M8 work, not a later CI item.) Moved here
+  from Phase 0.5:
   devops polish is not in GOAL.md/ACCEPTANCE.md and must not queue ahead of the
   MVP. (check: `test -f .github/workflows/ci.yml && grep -l '^version'
   Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml && rm -rf
