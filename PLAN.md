@@ -89,7 +89,7 @@ evidence pasted) comes last, in M8.
   containing ", evidence ratchet"; plus a raise-only spot check: with a
   temporarily higher `evidence.min` in a `/tmp/opencode` copy, the script
   exits non-zero; plus `cat evidence.min` shows the raised floor)
-- [ ] [ux] Fresh-clone user smoke: clone the repo to /tmp/opencode/ux-clone,
+- [x] [ux] Fresh-clone user smoke: clone the repo to /tmp/opencode/ux-clone,
   `cargo build --workspace`, and run `./verify.sh` there like a new user;
   record the observed output in NOTES.md (2026-12-11: the earlier attempt at
   this increment failed because the tester may only write NOTES.md/PLAN.md —
