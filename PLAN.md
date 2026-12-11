@@ -1,0 +1,146 @@
+# PLAN.md — qwenchip-8 (CHIP-8 emulator in Rust)
+
+How this plan is worked: pick the first unchecked `- [ ]` item and stay on it
+until its `(check: ...)` command passes for real — a session works on one item
+until the check passes, and it may take several sessions. Never slice an item
+into internal steps: the item closes only when its check command, run exactly
+as written, exits 0 with real output pasted into NOTES.md. `evidence.min`
+ratchets up only, never down. `- [ ] fix:` items are conditional: open one only
+for a single failing or weak check *after* the milestone it belongs to closed.
+
+## Phase 0 — Walking skeleton (thinnest path through every module)
+
+The goal of this phase is that the product runs end to end early, with every
+module in ARCHITECTURE.md present and minimally alive, from input to what the
+user sees:
+
+- Root `Cargo.toml` (members `chip8-core`, `chip8-cli`, resolver 2, edition
+  2021, zero deps) and `.gitignore` gains `/target/` (TOOLS.md gotcha).
+- `chip8-core/src/cpu.rs`: `Cpu::new/step/tick/framebuffer/set_key/beep` with
+  the *smallest* opcode subset that can put pixels on screen (at least: 00E0
+  clear, DXYN draw, and a couple of basic ops); `chip8-core/src/quirks.rs`:
+  the `Quirks` struct and `game_defaults()` with stub values. No I/O, no
+  unsafe, std-only.
+- `chip8-cli/src/main.rs`: args `--frames N --screenshot out.ppm [--input
+  keys.txt] ROM` and `--tui`; `render.rs`: `write_ppm`; `input.rs`:
+  `parse_key_script` fixing the keys.txt format (frame number + key
+  press/release) and `run_headless`; `tui.rs`: half-block render of the same
+  framebuffer, raw mode, Esc restores the terminal.
+- `scripts/evidence.sh` is created *now*, minimally, per GOAL.md ("before any
+  feature work"): it runs the CLI headless on a known ROM, saves
+  `frame.ppm` + `evidence.txt` into `.git/openloop-evidence/`, and exits
+  non-zero on failure. M4 later turns it into the full ratchet.
+
+- [ ] Skeleton: every module in ARCHITECTURE.md exists and the thinnest
+  end-to-end path runs — a ROM goes input → core → framebuffer → user-visible
+  output both headless (PPM) and in the TUI. (check: `cargo build --workspace &&
+  ./target/debug/chip8-cli --frames 30 --screenshot /tmp/opencode/skeleton.ppm
+  roms/1-chip8-logo.ch8 && test -s /tmp/opencode/skeleton.ppm && sh
+  scripts/evidence.sh`)
+
+## Phase 0.5 — Early increments: measurement and pipeline
+
+Progress must be measured, not claimed. Before milestone work begins, build the
+checks that will grade each ACCEPTANCE.md milestone, so every session can run
+the real command and see pass/fail.
+
+- [ ] Checks harness: `scripts/checks.sh` plus `scripts/checks/m1.sh` …
+  `m8.sh`, one per ACCEPTANCE.md milestone, each running that milestone's
+  check command and exiting non-zero on failure; milestone sessions run the
+  matching script to measure their own progress. (check: `sh
+  scripts/checks.sh --list` exits 0 and lists M1–M8, and every
+  `scripts/checks/m*.sh` file exists)
+- [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
+  runs `./verify.sh` offline (zero deps), the workspace builds from a clean
+  clone of committed state (nothing untracked required), version `0.1.0` set in
+  all three `Cargo.toml`s, `Cargo.lock` committed. (check: `test -f
+  .github/workflows/ci.yml && grep -l '^version' Cargo.toml chip8-core/Cargo.toml
+  chip8-cli/Cargo.toml && rm -rf /tmp/opencode/fresh && git clone .
+  /tmp/opencode/fresh && cd /tmp/opencode/fresh && ./verify.sh`)
+
+## Phase 1 — MVP (what "really usable" means here)
+
+MVP: real programs run in the intended frontend — Br8kout is played in the TUI
+over SSH (paddle A/D, ball bounces, bricks vanish, score rises, Esc restores
+the terminal), proven headless without a person. The MVP is reached at M6; M1–M5
+are the correctness and evidence work beneath it, M7 extends playability to
+Danm8ku, and M8 plus polish/conformance harden the finished product. Later
+phases deepen correctness milestone by milestone; exact conformance (verify.sh
+PASS wording, unsafe-free, deps minimal, quirks documented, LICENSES complete,
+evidence pasted) comes last, in M8.
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [ ] M1 Workspace builds and the CLI exists: `cargo build --workspace`
+  compiles chip8-cli and `chip8-cli --help` prints usage. (check: `./verify.sh
+  && ./target/debug/chip8-cli --help`)
+- [ ] M2 Logo test ROMs render: `chip8-cli --frames 30 --screenshot out.ppm`
+  on `roms/1-chip8-logo.ch8` and `roms/2-ibm-logo.ch8` exits 0, frames are
+  non-blank, and pixel-match the documented logo screens (reference frames
+  stored under `scripts/checks/refs/`, match ratcheted). (check: `sh
+  scripts/checks/m2.sh`)
+- [ ] fix: M2 closed but its check is weak (e.g. match ratchet stuck low or the
+  reference frames are not faithful to the documented logo screens) — repair
+  the reference/comparison so the match ratchets honestly. Only after M2 closes.
+- [ ] M3 Opcode tests pass: `3-corax+` and `4-flags` render their documented
+  pass screens (exact pass text fetched from the upstream suite and stored as
+  reference), `6-keypad` lights a key under scripted input, `7-beep` sets the
+  beep flag (observable in headless output); quirks defaults chosen and
+  documented in a comment/README section. (check: `sh scripts/checks/m3.sh`)
+- [ ] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
+  headless on known input, writes `.git/openloop-evidence/frame.ppm` +
+  `evidence.txt`, fails below `evidence.min` (raise-only), and verify.sh
+  prints "Evidence ratchet". (check: `sh scripts/evidence.sh && ./verify.sh`
+  exits 0 with the PASS line containing ", evidence ratchet"; plus a
+  raise-only spot check: with a temporarily higher `evidence.min` in a
+  `/tmp/opencode` copy, the script exits non-zero)
+- [ ] [ux] Tester runs the real product like a user after M1–M4: fresh clone,
+  build, headless-run every test ROM and game title, open the PPMs by eye,
+  try `--tui` briefly, and write findings. (check: `test -s
+  reports/ux-after-m1-m4.md`)
+
+## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
+
+- [ ] M5 Br8kout headless proof: title frame non-blank; with `--input
+  keys.txt` the frame after scripted paddle input differs from the frame before
+  it *in the paddle region* (bottom rows), not merely anywhere. (check: `sh
+  scripts/checks/m5.sh`)
+- [ ] fix: M5 closed but its check is weak (frame diff proves "something
+  moved", not "the paddle moved") — sharpen the check to isolate the paddle
+  region. Only after M5 closes.
+- [ ] M6 Br8kout alive headless (proxy for the human check): successive
+  headless frames differ over time — the ball moves, the game is alive — on top
+  of M5's paddle proof. (check: `sh scripts/checks/m6.sh`)
+- [ ] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
+  roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with A/D,
+  ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
+  terminal is restored. Findings written. (check: `test -s
+  reports/ux-after-m6.md`)
+- [ ] fix: M6 closed but the ux report found a real defect (rendering, keys,
+  terminal restore, game behaviour) — fix that one defect and re-run the
+  report. Only after M6 closes.
+
+## Phase 4 — Milestone M7: Danm8ku
+
+- [ ] M7 Danm8ku headless proof (proxy for the human check): title frame
+  non-blank and shows its title; a frame after a scripted key press differs
+  from the title frame — play starts, craft moves and fires. (check: `sh
+  scripts/checks/m7.sh`)
+- [ ] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
+  press starts play, craft sits low and shoots upward while bullets descend.
+  Findings written. (check: `test -s reports/ux-after-m7.md`)
+- [ ] fix: M7 closed but the ux report found a real defect in Danm8ku play or
+  rendering — fix that one defect and re-run the report. Only after M7 closes.
+
+## Phase 5 — Milestone M8: polish and exact conformance (last)
+
+- [ ] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,
+  evidence ratchet" and exits 0; every ROM's source+licence recorded in
+  `roms/LICENSES.md`; quirks defaults documented; no `unsafe` and no external
+  emulation crates; NOTES.md contains pasted real evidence output per
+  milestone. (check: `./verify.sh && ! grep -rn unsafe --include='*.rs'
+  chip8-core chip8-cli && grep -c '^version' Cargo.toml chip8-core/Cargo.toml
+  chip8-cli/Cargo.toml | grep -q 3`)
+- [ ] [ux] Final regression: tester runs the whole product fresh (clone,
+  build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
+  ux reports' issues are resolved. (check: `test -s reports/ux-final.md`)
