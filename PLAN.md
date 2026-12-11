@@ -115,7 +115,7 @@ evidence pasted) comes last, in M8.
   2026-12-11 run 11. Content strength comes from QA reviewing the pasted
   output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
   grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
-- [ ] fix: TUI paddle key '7' is mapped in the frontend — deterministic leg.
+- [x] fix: TUI paddle key '7' is mapped in the frontend — deterministic leg.
   Diagnosis already in NOTES.md (2026-12-11 ux report: chip8-cli/src/tui.rs
   key_from_byte has no '7'/'9' arms — only `b'r' => Some(0x7)` — evidence
   .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt); do NOT
