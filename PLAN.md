@@ -245,8 +245,7 @@ post-MVP polish, not an MVP blocker
   version lines, so setting them is M8 work, not a later CI item.) Moved here
   from Phase 0.5:
   devops polish is not in GOAL.md/ACCEPTANCE.md and must not queue ahead of the
-  MVP. (check: `test -f .github/workflows/ci.yml && grep -l '^version'
-  Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml && rm -rf
+  MVP. (check: `test -f .github/workflows/ci.yml && rm -rf
   /tmp/opencode/fresh && git clone . /tmp/opencode/fresh && cd
   /tmp/opencode/fresh && ./verify.sh`)
 - [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
