@@ -173,7 +173,7 @@ post-MVP polish, not an MVP blocker
 
 ## Phase 5 — Milestone M8: polish and exact conformance (last)
 
-- [ ] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,
+- [x] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,
   evidence ratchet" and exits 0; every ROM's source+licence recorded in
   `roms/LICENSES.md`; quirks defaults documented; no `unsafe` and no external
   emulation crates; version `0.1.0` recorded in all three `Cargo.tomls`
