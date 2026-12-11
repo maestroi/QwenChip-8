@@ -1,7 +1,7 @@
-M7 Danm8ku headless proof — play actually starts (craft moves under a held key).
-$ sh scripts/checks/m7.sh
-m7: title band matches the reference title.gif (5 mismatched px)
-m7: play starts — craft at (8, 7), title band cleared (302 -> 19 px)
-m7: craft moved under held key (x 2 -> 8) — play actually starts
-m7: bullets fired (10 play-area px > craft 6 px)
-m7: PASS        (exit 0; ./verify.sh also exit 0)
+fix: TUI maps digit keys '5'/'8' (Danm8ku's own control) — commit 5a0a65b.
+$ cargo test -p chip8-cli --test tui_key_map
+test result: ok. 6 passed; 0 failed (typed_five/typed_eight RED pre-change: left None)
+$ ./verify.sh
+== PASS: format, build, tests, clippy, evidence ratchet   (exit 0)
+e2e pty (harness3.py): digit '5' band 307->19, craft=(2,7), changed_px=0 vs
+headless gt-craft200; held '8' craft (2,7)->(2,11) DOWN; Esc EXIT=0 ECHO/ICANON restored.
