@@ -1,10 +1,28 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M7 — sharpen `sh scripts/checks/m7.sh` so it proves play actually starts (craft moves / fires after a scripted key press), not just that input changes the frame; run 22 confirmed it still passes on the weak leg only. Then close the M7 item and the M7 [ux] report follow. Proof: the sharpened `sh scripts/checks/m7.sh` exits 0 showing play starting. MVP (M6) is CLOSED — do not reopen it.
+**Focus:** M7 [ux] item (first unchecked): a tester plays Danm8ku in the real
+TUI over a pty (title visible, key press starts play, craft moves/fires, Esc
+restores the terminal) and appends the real output to NOTES.md as
+"- [ux] M7 TUI report"; proof: that item's grep check exits 0 with QA
+reviewing the pasted content (marker alone is weak — see CHECKS.md). The prior
+m7.sh-sharpening focus is CONSUMED: run 23 measured m7.sh PASS on the strong
+legs (title band 5 px vs reference, craft moves x2->8, bullets fire; increment
+c743078, QA-PASS). Next after the ux report: M8 (the only failing check —
+root version line + m8.sh version leg), then the docs fix (moved below M8).
 
-**Parked:** M8 (root version line + m8.sh version-leg fix — owned by its open item; m8 is the only failing check, solely on version lines), CI, the Phase-5 [ux] clone items, and the consolidated `--help`/tui.rs docs fix (now ONE unchecked item below M7) all stay below M7. Do not retry the blocked part-1a assertion shape as-is. TUI keys, held-key scheduling, directions and the no-score ruling are closed; 5-quirks is a non-goal.
+**Parked:** CI, the Phase-5 [ux] clone items, and the consolidated
+`--help`/tui.rs docs fix (now ONE unchecked item BELOW M8) stay parked; the
+M7-conditional "ux report found a defect" fix waits for the report. Do not
+retry the blocked part-1a assertion shape as-is. 5-quirks is a non-goal; the
+TUI key area, held-key scheduling and the no-score ruling are closed.
 
-**Watch:** 8+ attempts on the `--help` docs area, all rejected identically ("new tests PASS on pre-change code") plus two context-overflow ABORTs — the stale-binary cause is fixed and QA-PASSed, so the rejection is the assertion shape: the consolidated item demands exact-line assertions verified RED on a pre-change checkout and a small increment.
+**Watch:** The docs area drew 8+ identical TDD rejections ("new tests PASS on
+pre-change code") plus two context-overflow ABORTs; the stale-binary cause is
+fixed and QA-PASSed, so the rejection is the assertion shape — the consolidated
+item demands exact-line assertions verified RED on a pre-change checkout, kept
+small. New this run: piping a check script into head/tail masks its exit code
+(hit on m8: `| tail` reported 0 while the script exits 1) — read exit codes by
+redirection, never through a pipe.
 
 **Rulings:**
 - `5-quirks.ch8` is excluded (GOAL non-goal): choose quirks defaults that make
@@ -56,14 +74,13 @@
   unsafe` fails on doc comments that say "no unsafe" — PLAN's M8 item carries
   the corrected check. (Run 20's "docs fix -> M7 -> M8/CI/Phase-5" order
   directive is superseded by run 22.)
-- (2026-12-11, run 22) The `--help` paddle docs goal is consolidated into ONE
-  unchecked fix item placed BELOW M7: it subsumes the two blocked `- [!]`
-  part-1a items and the earlier parts 1b/2/tui.rs-doc legs (their wording
-  depended on the never-landed 1a line), and M7 is GOAL success item #2 — the
-  last core-goal milestone — while docs polish is not; this supersedes the
-  order directives in the run 19/20 bullets. Run-22 ground truth (each check
-  once): evidence.sh, ./verify.sh, m1–m7 all PASS; m8 fails solely on the
-  version leg, owned by the open M8 item — no new increment. The repeated
-  TDD rejections on the docs area are an assertion-shape problem, not the
-  binary: the consolidated item requires exact-line assertions verified RED on
-  a pre-change checkout.
+- (2026-12-11, run 23) Run-22 rulings re-confirmed, one amended: ground truth
+  run once each — evidence.sh, ./verify.sh, m1–m7 PASS; m8 exits 1 solely on
+  the version leg, owned by the open M8 item (no new increment). The
+  consolidated `--help`/tui.rs docs item remains the ONE docs fix (subsumes the
+  two blocked `- [!]` part-1a items and parts 1b/2/tui.rs-doc legs; exact-line
+  assertions verified RED on a pre-change checkout) but its placement moves
+  from "below M7" to BELOW M8: m8 is the only failing ground-truth check and a
+  small concrete fix, so it goes ahead of repeatedly-rejected docs polish.
+  (This bullet supersedes the run-22 bullet's placement directive; its other
+  content lives on in the PLAN item itself.)

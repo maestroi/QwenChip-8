@@ -181,31 +181,6 @@ post-MVP polish, not an MVP blocker
 - [ ] fix: M7 closed but the ux report found a real defect in Danm8ku play or
   rendering — fix that one defect and re-run the report. Only after M7 closes.
 
-- [ ] fix: `chip8-cli --help` and the tui.rs module doc name the paddle keys
-  '7'/'9' with their directions (ONE consolidated item — subsumes the two
-  blocked `- [!]` part-1a assertion items above and the earlier parts
-  1b/2/tui.rs-doc legs, whose wording depended on the never-landed 1a line;
-  an unmet goal after a block is one item with one check, not a chain; placed
-  below M7 because it is post-MVP polish and M7 is GOAL success item #2) —
-  extend tests/test_paddle_docs.py so the fresh-built `--help`'s --tui line
-  names BOTH hex keys '7' and '9' and their measured directions (hold 7 ->
-  LEFT, hold 9 -> RIGHT; QA-PASSed 2026-12-11), and the module doc comment in
-  chip8-cli/src/tui.rs names '7'/'9' and no longer calls 'a'/'d' "the paddle
-  keys Br8kout and Danm8ku use". Every new assertion must be RED against the
-  pre-change tree FIRST (measured run 22: the current --tui line is
-  "interactive half-block TUI (Esc exits)" — names neither paddle nor keys)
-  and must assert the EXACT expected --tui line content, never a substring
-  that can pass on pre-change code: the 2026-12-11 attempts on this area
-  (8+, all rejected the same way — "the new tests PASS on the code from
-  before this change", plus two context-overflow ABORTs) had the stale-binary
-  cause fixed and QA-PASSed, so the rejection is in the assertion shape —
-  build via a mandatory subprocess `cargo build -p chip8-cli` (never trust
-  the checked-in ./target/debug/chip8-cli), capture --help via subprocess,
-  and keep the increment small. Then land the USAGE constant in
-  chip8-cli/src/main.rs and the tui.rs doc comment so red and fix land
-  together. (check: `cargo build -p chip8-cli && python3
-  tests/test_paddle_docs.py` exits 0)
-
 ## Phase 5 — Milestone M8: polish and exact conformance (last)
 
 - [ ] M8 Done: `./verify.sh` prints "PASS: format, build, tests, clippy,
@@ -227,6 +202,31 @@ post-MVP polish, not an MVP blocker
   '^version = "0.1.0"' Cargo.toml && grep -q '^version = "0.1.0"'
   chip8-core/Cargo.toml && grep -q '^version = "0.1.0"' chip8-cli/Cargo.toml`
   exits 0)
+- [ ] fix: `chip8-cli --help` and the tui.rs module doc name the paddle keys
+  '7'/'9' with their directions (ONE consolidated item — subsumes the two
+  blocked `- [!]` part-1a assertion items above and the earlier parts
+  1b/2/tui.rs-doc legs, whose wording depended on the never-landed 1a line;
+  an unmet goal after a block is one item with one check, not a chain; placed
+  below M7 and M8 because it is post-MVP polish — M7 is GOAL success item #2
+  and M8 is the only failing ground-truth check, run 23: m8.sh exit 1 on the
+  version leg) — extend tests/test_paddle_docs.py so the fresh-built `--help`'s
+  --tui line names BOTH hex keys '7' and '9' and their measured directions
+  (hold 7 -> LEFT, hold 9 -> RIGHT; QA-PASSed 2026-12-11), and the module doc
+  comment in chip8-cli/src/tui.rs names '7'/'9' and no longer calls 'a'/'d'
+  "the paddle keys Br8kout and Danm8ku use". Every new assertion must be RED
+  against the pre-change tree FIRST (measured run 22: the current --tui line is
+  "interactive half-block TUI (Esc exits)" — names neither paddle nor keys)
+  and must assert the EXACT expected --tui line content, never a substring
+  that can pass on pre-change code: the 2026-12-11 attempts on this area
+  (8+, all rejected the same way — "the new tests PASS on the code from
+  before this change", plus two context-overflow ABORTs) had the stale-binary
+  cause fixed and QA-PASSed, so the rejection is in the assertion shape —
+  build via a mandatory subprocess `cargo build -p chip8-cli` (never trust
+  the checked-in ./target/debug/chip8-cli), capture --help via subprocess,
+  and keep the increment small. Then land the USAGE constant in
+  chip8-cli/src/main.rs and the tui.rs doc comment so red and fix land
+  together. (check: `cargo build -p chip8-cli && python3
+  tests/test_paddle_docs.py` exits 0)
 - [ ] [devops] CI pipeline, build from a fresh clone, versioning: CI config
   runs `./verify.sh` offline (zero deps), the workspace builds from a clean
   clone of committed state (nothing untracked required), `Cargo.lock`

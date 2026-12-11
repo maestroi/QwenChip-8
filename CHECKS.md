@@ -139,3 +139,16 @@ m7.sh if needed"), not a separate increment. The `--help` --tui line naming
 the paddle keys is covered by NO passing check yet (paddle-docs grades
 roms/LICENSES.md and ACCEPTANCE.md only; m1.sh grades the usage line only) —
 the consolidated docs fix item (below M7 in PLAN.md) adds that assertion.
+
+Run 23 (2026-12-11, every check run exactly once): evidence.sh, ./verify.sh,
+m1–m7 all PASS exit 0. The run-22 m7 weakness is RESOLVED: m7.sh was
+sharpened (increment c743078, QA-PASS) and now grades play actually starting
+— title band vs the reference title.gif (5 mismatched px <= 8 ratchet),
+craft sprite appears and MOVES under held key (x 2 -> 8), title band cleared
+(302 -> 19 px), bullets fire. `sh scripts/checks/m8.sh` still exits 1 solely
+on the version leg ("version lines missing (PLAN M8 check)") — owned by the
+open M8 item, no new increment. The `--help` --tui paddle-keys assertion is
+still covered by NO passing check; the consolidated docs fix item now sits
+below M8 in PLAN.md (failing check first, polish after). Harness gotcha
+re-confirmed: piping a check script into head/tail masks its exit code
+(`| tail` reports tail's status) — read exit codes via redirection.
