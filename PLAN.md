@@ -105,7 +105,7 @@ running its `(check: ...)` command and seeing its real output.
   terminal exactly as before (cursor visible, echo on, prompt on a clean line).
   Item check is the automated pty proxy; the real check is the [ux] play after
   this group. (check: `./check.sh m2`)
-- [ ] fix: List is unreadable at narrow widths — at 100 cols the Br8kout and Danm8ku
+- [x] fix: List is unreadable at narrow widths — at 100 cols the Br8kout and Danm8ku
   how-to lines truncate mid-sentence (a stray "." fragment lands on the next row) and
   the footer hint drops its first characters at both 100 and 140 cols (od -c:
   "a Up/Down move..." / "  Up/Down move..."). Fit or cleanly elide each description
