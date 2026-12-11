@@ -1,4 +1,5 @@
-fix: TUI paddle key '7' response durable + reproducible — check passes:
-$ python3 tests/test_tui_paddle_keys.py -> "(a) stability control OK ... / (b) '7' burst moved row 30: (30..35) -> (2..7) / (c) shift persists 1.2s after burst: row 30 still (2..7) / (d) fresh session reproduces the shift: (30..35) -> (22..27) / (e) 15-press burst shifts further than a single tap: tap d=8.0, burst d=24.0 / exit 0, terminal restored — PASS" exit 0 (2/2 runs)
+fix: TUI paddle key '9' visibly moves the paddle the other way — check passes:
+$ python3 tests/test_tui_paddle_keys.py -> "(f) '9' burst moved row 30 off the '7'-shifted position: '7' (6, 7, 8, 9, 10, 11) (d=-24.0) -> '9' (34, 35, 36, 37, 38, 39) (d=4.0), opposite directions / exit 0, terminal restored — tui paddle keys '7'/'9': PASS" exit 0 (2/2 runs)
+$ cargo test -p chip8-cli --test tui_key_map -> "test result: ok. 3 passed; 0 failed" exit 0 (new typed_nine_maps_to_chip8_key_nine)
 $ ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0
-Negative control: /tmp clone with the `b'7' => Some(0x7)` arm removed + rebuild -> "row 30 span unchanged after a '7' burst ((30, 31, 32, 33, 34, 35))" exit 1 (RED seen, inert-key signature).
+TDD red: HEAD clone (/tmp/opencode/red9) with the new tests -> "assertion `left == right` failed ... left: None / right: Some(9)" (rust) and "row 30 span unchanged after a '9' burst ((6, 7, 8, 9, 10, 11) == '7'-shifted)" exit 1 (python) — both RED on the pre-mapping code.

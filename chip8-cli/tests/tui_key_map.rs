@@ -27,3 +27,15 @@ fn r_alias_still_maps_to_chip8_key_seven() {
         "the pre-existing 'r' alias for key 0x7 must be kept"
     );
 }
+
+/// Typed '9' must map to CHIP-8 key 0x9 — the other documented paddle key
+/// (roms/LICENSES.md: "hex keys 7 and 9"; headless ground truth: hold 9 ->
+/// paddle x2-7, the opposite side from hold 7 -> x58-63).
+#[test]
+fn typed_nine_maps_to_chip8_key_nine() {
+    assert_eq!(
+        key_from_byte(b'9'),
+        Some(0x9),
+        "typed '9' must map to CHIP-8 key 0x9 (documented paddle key)"
+    );
+}

@@ -283,11 +283,35 @@ def main():
           "tap d=%.1f (%r), burst d=%.1f (%r)"
           % (d_tap, tap_span, d_burst, burst_span))
 
+    # (f) '9' burst: the row-30 span must move OFF the '7'-shifted position,
+    # in the opposite direction (headless ground truth: hold 7 -> x58-63,
+    # hold 9 -> x2-7 — the two paddle keys push the paddle apart).
+    for _ in range(20):
+        os.write(fd, b"9")
+        data += drain(time.time() + 0.1)
+    data += drain(time.time() + 0.5)
+    nine = decode_last_frame(data)
+    assert nine is not None, "session 2: no decodable frame after the '9' burst"
+    nine_span = span(nine)
+    assert nine_span != burst_span, (
+        "row %d span unchanged after a '9' burst (%r == '7'-shifted %r) — "
+        "the TUI paddle key '9' does nothing" % (PADDLE_ROW, nine_span, burst_span)
+    )
+    d7 = center(burst_span) - center(baseline2)
+    d9 = center(nine_span) - center(baseline2)
+    assert d9 * d7 < 0, (
+        "'9' burst did not move row %d the other way: '7' d=%.1f, '9' d=%.1f"
+        % (PADDLE_ROW, d7, d9)
+    )
+    print("(f) '9' burst moved row %d off the '7'-shifted position: "
+          "'7' %r (d=%.1f) -> '9' %r (d=%.1f), opposite directions"
+          % (PADDLE_ROW, burst_span, d7, nine_span, d9))
+
     status, attrs = close_tui(pid, fd, drain)
     assert status == 0, "session 2: TUI must exit 0 on Esc, got %s" % status
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
-    print("exit 0, terminal restored — tui paddle key '7': PASS")
+    print("exit 0, terminal restored — tui paddle keys '7'/'9': PASS")
 
 
 if __name__ == "__main__":

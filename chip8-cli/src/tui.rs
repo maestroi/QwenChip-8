@@ -53,6 +53,7 @@ pub fn key_from_byte(b: u8) -> Option<u8> {
         b'e' => Some(0x6),
         b'7' => Some(0x7), // documented hex paddle key (roms/LICENSES.md)
         b'r' => Some(0x7),
+        b'9' => Some(0x9), // documented hex paddle key (roms/LICENSES.md)
         b's' => Some(0x8),
         b'f' => Some(0xB),
         b'z' => Some(0xC),
