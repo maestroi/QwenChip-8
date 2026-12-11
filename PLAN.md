@@ -105,6 +105,12 @@ running its `(check: ...)` command and seeing its real output.
   terminal exactly as before (cursor visible, echo on, prompt on a clean line).
   Item check is the automated pty proxy; the real check is the [ux] play after
   this group. (check: `./check.sh m2`)
+- [ ] fix: List is unreadable at narrow widths — at 100 cols the Br8kout and Danm8ku
+  how-to lines truncate mid-sentence (a stray "." fragment lands on the next row) and
+  the footer hint drops its first characters at both 100 and 140 cols (od -c:
+  "a Up/Down move..." / "  Up/Down move..."). Fit or cleanly elide each description
+  and keep the footer hint whole. (check: tmux 100x40 capture shows every description
+  intact or cleanly elided and the footer hint beginning with its first key name)
 
 - [x] [M3] Rework the br8kout acceptance area as a whole — this item has taken a
   QA reopening and a failed attempt, and the problem is wider than one piece:
@@ -122,6 +128,21 @@ running its `(check: ...)` command and seeing its real output.
   behaviour and none demands the unsourcable. Item check is the headless pixel
   proxy; the real check is the [ux] play after this group.
   (check: `./check.sh m3 && ! grep -q 'score changes' GOAL.md`)
+- [ ] fix: TUI holds keys forever (terminals send no key-release): one 'd' tap in
+  br8kout slides the paddle ~40 px/s continuously for 8+ s, wrapping at the edges —
+  the player cannot stop or place it — and edge-detecting ROMs (6-keypad) freeze
+  their idle blink and never respond. Synthesise a release (auto-release after a
+  short hold, or release on the next key event) so a tap nudges and a hold slides.
+  (check: tmux 100x40, br8kout, single 'd' tap -> paddle moves a few px then stops
+  within ~0.5 s; 6-keypad from the list responds to a tap)
+- [ ] fix: Losing the ball gives no feedback — the screen clears and bricks silently
+  redraw. Show a brief "ball lost" indication before the restart. (check: tmux
+  br8kout, let the ball drop -> a visible indication appears, then the game restarts)
+- [ ] [ux] re-check: re-run the blind play in tmux 100x40 after the fixes above — a
+  single 'd' tap in br8kout stops the paddle within ~0.5 s (no 8 s slide/wrap), the
+  6-keypad ROM responds to a tap, the 100-col list shows whole descriptions and an
+  intact footer, and ball loss shows feedback. (check: manual tmux play, captures in
+  .git/openloop-evidence)
 
 - [ ] [ux] MVP user test: a tester, blind to the author's notes, runs the real
   product like a person — opens `chip8-cli` in a real terminal, picks a game
