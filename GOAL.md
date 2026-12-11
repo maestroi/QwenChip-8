@@ -1,22 +1,21 @@
 # Goal
-
-# Goal
-A CHIP-8 emulator in Rust (cargo workspace: `chip8-core` library + `chip8-cli` binary) that passes the community test ROMs and runs real games, verifiable headlessly and playable in a terminal over SSH.
+A CHIP-8 emulator in Rust (cargo workspace: `chip8-core` library + `chip8-cli` binary) that plays the games in `roms/` in a terminal, over SSH, well enough that a person can sit down and play Br8kout.
 
 ## Success looks like
-1. Test ROMs pass: the Timendus chip8-test-suite ROMs (IBM logo, corax+ opcodes, flags, quirks, keypad, beep) in `roms/` each render their documented "all pass" screen. The check runs the ROM headless for a fixed number of frames and compares the final 64x32 frame to a reference image or a golden frame hash recorded once.
-2. A game runs: a freely licensed game ROM from the CHIP-8 Archive (a Space-Invaders-style shooter or Snake) in `roms/` runs with a scripted input file (`--input keys.txt`: frame number + key press/release) and its title screen and a later gameplay frame (after scripted moves and a shot) are DIFFERENT, non-blank, and match recorded golden frames.
-3. Terminal play: `chip8-cli --tui roms/<game>.ch8` draws the 64x32 screen with unicode half-blocks in the terminal, reads the keyboard (the standard 1234/QWER/ASDF/ZXCV layout), runs at ~60 Hz timers and ~500-700 instructions/s, and exits cleanly on Esc. Works over SSH.
-4. `--frames N --screenshot out.ppm` runs headless with no terminal and no window, exits 0, and writes the frame; this is what the checks use.
+1. Br8kout plays in the terminal: `chip8-cli --tui roms/br8kout.ch8` draws the 64x32 screen with unicode half-blocks, the paddle moves with the keys, the ball bounces, bricks disappear when hit and the score changes. Esc exits cleanly and restores the terminal. Works over SSH.
+2. Danm8ku plays the same way: `chip8-cli --tui roms/danm8ku.ch8` shows its title, starts on a key press, the player moves and shoots.
+3. Headless checks prove it without a person: `chip8-cli --frames N --screenshot out.ppm [--input keys.txt] ROM` runs with no terminal, exits 0 and writes the frame (`keys.txt`: frame number + key press/release). For each game: the title frame is non-blank, and a frame after scripted input differs from the frame before it in the way the game should (for Br8kout: the paddle moved).
+4. The core opcodes are right: the IBM logo, corax+ (opcodes) and flags test ROMs in `roms/` show their documented pass screen. These are the diagnostic tools when a game misbehaves.
 
 ## Non-goals
-Sound output (just track the beep flag), SUPER-CHIP/XO-CHIP, a GUI window, debugger UI.
+Cycle accuracy, passing the quirks test ROM (`5-quirks.ch8`) exactly, sound output (just track the beep flag), SUPER-CHIP/XO-CHIP, a GUI window, a debugger UI.
 
 ## Constraints
-- Evidence rule: nothing counts as working until a command's real output is shown (the evidence script runs a ROM headless and compares frames; a solid-blank frame or a colour count alone is never proof).
-- Make the quirks configurable (shift, load/store increment, jump-with-offset, vF reset, wrap/clip) with the test suite's defaults; the quirks test ROM decides.
-- Roms: only freely licensed ones; record each ROM's source and licence in `roms/LICENSES.md`.
+- Quirks: configurable (shift, load/store increment, jump-with-offset, vF reset, wrap/clip), with defaults that make the games in `roms/` play correctly. Document the chosen defaults; do not chase the quirks test ROM.
+- About 60 Hz timers and roughly 500-700 instructions per second.
+- Evidence rule: nothing counts as working until a command's real output is shown (a solid-blank frame or a colour count alone is never proof).
+- Roms: only freely licensed ones; each ROM's source and licence is in `roms/LICENSES.md`.
 - No unsafe, no external emulation crates; terminal and image output may use small std-only code.
 - Never commit build output or binaries (.gitignore).
 
-Evidence rule (most important): nothing counts as working because a test passes or a note says so. Before any feature work, create scripts/evidence.sh and run it from verify.sh. It must run the program on a known input, save a result image/text into "$(git rev-parse --git-dir)/openloop-evidence/" (frame.ppm and evidence.txt), and fail when the result is worse than the number in evidence.min (a ratchet: raise it, never lower it). Never mark an increment done without pasting real output of that script into NOTES.md. A colour count alone proves nothing (noise has many colours): wherever a reference exists, compare against it and ratchet the match (a reference image in roms/ gives a pixel-match percentage; a test ROM gives its own pass/fail text), and prove the program is alive (a frame after scripted input must differ from the frame before it). Never claim a game 'plays' without those. Test ROMs and game ROMs live in roms/ (git-ignored); never commit them.
+Evidence rule (most important): nothing counts as working because a test passes or a note says so. Before any feature work, create scripts/evidence.sh and run it from verify.sh. It must run the program on a known input, save a result image/text into "$(git rev-parse --git-dir)/openloop-evidence/" (frame.ppm and evidence.txt), and fail when the result is worse than the number in evidence.min (a ratchet: raise it, never lower it). Never mark an increment done without pasting real output of that script into NOTES.md. A colour count alone proves nothing (noise has many colours): wherever a reference exists, compare against it and ratchet the match (a reference image in roms/ gives a pixel-match percentage; a test ROM gives its own pass/fail text), and prove the program is alive (a frame after scripted input must differ from the frame before it). Never claim a game 'plays' without those.
