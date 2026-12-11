@@ -112,26 +112,15 @@ evidence pasted) comes last, in M8.
   --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
   roms/br8kout.ch8 >/dev/null; done && ! cmp -s /tmp/opencode/ux-r7.ppm
   /tmp/opencode/ux-r9.ppm`)
-- [ ] [ux] Headless-run every ROM in the fresh clone like a user: for each
-  `roms/*.ch8`, run `chip8-cli --frames 60 --screenshot` into /tmp/opencode/,
-  open each PPM by eye (convert to PNG), confirm the logo/title screens render
-  correctly and are not blank/garbage; append findings to NOTES.md.
-  (check: `cd /tmp/opencode/ux-clone && for r in roms/*.ch8; do n=$(basename
-  "$r" .ch8); ./target/debug/chip8-cli --frames 60 --screenshot
-  "/tmp/opencode/ux-$n.ppm" "$r" && test -s "/tmp/opencode/ux-$n.ppm" || exit
-  1; done` exits 0)
-- [ ] [ux] Try `--tui` briefly from the fresh clone on a real terminal: drive
-  `chip8-cli --tui roms/br8kout.ch8` under a python3 pty harness (keys + Esc,
-  like QA's pty runs), confirm half-block glyphs render, exit 0, and the
-  terminal's ECHO/ICANON are restored; append findings to NOTES.md.
-  (check: `cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
-  tui_pty` exits 0 with 1 passed)
+
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
 - [ ] M5 Br8kout headless proof: create `keys.txt` (frame number + key
-  press/release per GOAL.md, paddle A/D — no such file exists in the repo
-  yet, 2026-12-11); title frame non-blank; with `--input
+  press/release per GOAL.md; use the hex paddle keys 7 and 9 — the 2026-12-11
+  ux probe measured that only 7/9 move the paddle and A/D are byte-identical
+  to no-input; the fix item above corrects the A/D docs first — no such file
+  exists in the repo yet); title frame non-blank; with `--input
   keys.txt` the frame after scripted paddle input differs from the frame before
   it *in the paddle region* (bottom rows), not merely anywhere. QA noted
   2026-12-11 that br8kout PPMs with and without `--input keys.txt` were
@@ -197,3 +186,20 @@ evidence pasted) comes last, in M8.
 - [ ] [ux] Final regression: tester runs the whole product fresh (clone,
   build, both games in the TUI, all test ROMs headless) and confirms the M1–M7
   ux reports' issues are resolved. (check: `test -s reports/ux-final.md`)
+- [ ] [ux] Headless-run every ROM in the fresh clone like a user: for each
+  `roms/*.ch8`, run `chip8-cli --frames 60 --screenshot` into /tmp/opencode/,
+  open each PPM by eye (convert to PNG), confirm the logo/title screens render
+  correctly and are not blank/garbage; append findings to NOTES.md. Moved from
+  Phase 2 (run 7): independent of M5/M6, must not queue ahead of MVP work.
+  (check: `cd /tmp/opencode/ux-clone && for r in roms/*.ch8; do n=$(basename
+  "$r" .ch8); ./target/debug/chip8-cli --frames 60 --screenshot
+  "/tmp/opencode/ux-$n.ppm" "$r" && test -s "/tmp/opencode/ux-$n.ppm" || exit
+  1; done` exits 0)
+- [ ] [ux] Try `--tui` briefly from the fresh clone on a real terminal: drive
+  `chip8-cli --tui roms/br8kout.ch8` under a python3 pty harness (keys + Esc,
+  like QA's pty runs), confirm half-block glyphs render, exit 0, and the
+  terminal's ECHO/ICANON are restored; append findings to NOTES.md. Moved from
+  Phase 2 (run 7): the pty leg already passes today (CHECKS.md tui-pty) and
+  the M6 [ux] item covers the real-frontend proof; this is clone-polish only.
+  (check: `cd /tmp/opencode/ux-clone && cargo test -p chip8-cli --test
+  tui_pty` exits 0 with 1 passed)
