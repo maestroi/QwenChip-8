@@ -1,6 +1,4 @@
-M6 check: `sh scripts/checks/m6.sh` -> exit 0:
-m5: paddle region differs under scripted input (36 bytes changed in bottom 6 rows)
-m5: PASS
-m6: frames at 30, 60 and 90 all differ — Br8kout is alive headless
-m6: PASS
-Measured diffs: f30-vs-f60 366 bytes, f60-vs-f90 3 bytes, f30-vs-f90 363 changed bytes (ball moving). Fail mode seen: matched 30-frame runs are byte-identical -> check's cmp branch prints "not alive" and exits 1.
+fix: TUI paddle key '7' mapping (deterministic leg) — check passes:
+$ cargo test -p chip8-cli            -> exit 0 (all chip8-cli tests pass, incl. new tui_key_map "2 passed; 0 failed")
+$ ./verify.sh                        -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0
+RED seen first on the pre-change mapping: "assertion `left == right` failed ... left: None, right: Some(7)"
