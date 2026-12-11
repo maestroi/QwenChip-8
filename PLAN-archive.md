@@ -85,3 +85,14 @@
   containing ", evidence ratchet"; plus a raise-only spot check: with a
   temporarily higher `evidence.min` in a `/tmp/opencode` copy, the script
   exits non-zero; plus `cat evidence.min` shows the raised floor)
+
+## Phase 2 — Milestones M1–M4: buildable, correct core, measured
+
+- [x] [ux] Fresh-clone user smoke: clone the repo to /tmp/opencode/ux-clone,
+  `cargo build --workspace`, and run `./verify.sh` there like a new user;
+  record the observed output in NOTES.md (2026-12-11: the earlier attempt at
+  this increment failed because the tester may only write NOTES.md/PLAN.md —
+  it tried to create reports/ux-after-m1-m4.md; all findings go in NOTES.md
+  from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
+  /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
+  with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
