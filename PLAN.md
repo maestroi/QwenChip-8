@@ -172,7 +172,7 @@ post-MVP polish, not an MVP blocker
   M7 closes only when the check shows play actually starting, sharpening
   `m7.sh` if needed. The blank-frame core fix landed 2026-12-11 — see
   CHECKS.md danm8ku-title.) (check: `sh scripts/checks/m7.sh`)
-- [ ] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
+- [x] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
   press starts play, craft sits low and shoots upward while bullets descend.
   Findings appended to NOTES.md as a bullet starting "- [ux] M7 TUI report"
   (same NOTES.md ruling as the M6 [ux] item; QA reviews the content).
