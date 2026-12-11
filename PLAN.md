@@ -131,7 +131,7 @@ post-MVP polish, not an MVP blocker
   the red and the fix land in this one increment so verify.sh passes
   afterwards. (check: `cargo build -p chip8-cli && python3
   tests/test_paddle_docs.py` exits 0)
-- [ ] prerequisite: rebuild the stale working-tree binary so it tells the
+- [x] prerequisite: rebuild the stale working-tree binary so it tells the
   truth about --help — target/debug/chip8-cli is stale (measured
   2026-12-11: binary mtime 06:44:01 predates the chip8-cli/src/main.rs
   revert at 06:45:16, and the binary's --help still prints "paddle moves
