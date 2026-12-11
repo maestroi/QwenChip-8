@@ -99,13 +99,17 @@ evidence pasted) comes last, in M8.
   increment so verify.sh stays green. (check: `python3 -m unittest
   tests.test_paddle_docs` exits 0 and `! grep -rn 'A and D' roms/LICENSES.md
   && grep -rn '7 and 9' roms/LICENSES.md`)
-- [ ] fix: ACCEPTANCE.md M6 says "paddle moves with A/D" — the same wrong key
-  claim in the acceptance criteria a user reads. Rewrite that M6 line to "paddle
-  moves with the hex keys 7 and 9" (rest of M6 unchanged) and extend
-  tests/test_paddle_docs.py to assert ACCEPTANCE.md no longer claims A/D and
-  names 7 and 9 — the new assertion must be seen failing on the old M6 text
-  before the edit, in the same increment. (check: `python3 -m unittest
-  tests.test_paddle_docs` exits 0 and `! grep -rn 'paddle moves with A/D'
+- [ ] fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places —
+  line 6 ("paddle keys A and D (per LICENSES.md)") and M6 ("paddle moves with
+  A/D") — while roms/LICENSES.md now documents the hex keys 7 and 9 (the ux
+  probe measured that only 7/9 move the paddle; a/d byte-identical to
+  no-input; QA noted the line-6 contradiction 2026-12-11). Rewrite BOTH lines
+  to name the hex keys 7 and 9 (rest unchanged) and extend
+  tests/test_paddle_docs.py to assert ACCEPTANCE.md contains no "A and D" and
+  no "paddle moves with A/D" and names "7 and 9" — the new assertions must be
+  seen failing on the old text before the edit, in the same increment.
+  (check: `python3 -m unittest tests.test_paddle_docs` exits 0 and
+  `! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D'
   ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md`)
 - [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
   9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
@@ -125,10 +129,13 @@ evidence pasted) comes last, in M8.
   to no-input; the fix item above corrects the A/D docs first — no such file
   exists in the repo yet); title frame non-blank; with `--input
   keys.txt` the frame after scripted paddle input differs from the frame before
-  it *in the paddle region* (bottom rows), not merely anywhere. QA noted
-  2026-12-11 that br8kout PPMs with and without `--input keys.txt` were
-  byte-identical — input may not reach the core; prove it does. (check: `sh
-  scripts/checks/m5.sh`)
+  it *in the paddle region* (bottom rows), not merely anywhere. (The earlier
+  QA suspicion that --input might not reach the core is RESOLVED by the
+  qa-fix session 2026-12-11: input works — matched-frame-count press+release
+  on a reacting key changes the frame; the old probes used inert keys or bare
+  holds. keys.txt must script press AND release on paddle keys 7/9, and m5.sh
+  must isolate the bottom-row paddle region rather than diff anywhere.)
+  (check: `sh scripts/checks/m5.sh`)
 - [ ] fix: M5 closed but its check is weak (frame diff proves "something
   moved", not "the paddle moved") — sharpen the check to isolate the paddle
   region. Only after M5 closes.
