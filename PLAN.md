@@ -32,7 +32,7 @@ keys.txt (hex) path and m5/m6/m7 checks are unaffected.
   exact RED output is pasted into NOTES.md; add the bullet to CHECKS.md's
   failing section. (check: `sh scripts/checks/t2-keys.sh` exits 1 on the
   pre-fix tree with the exact RED output pasted into NOTES.md)
-- [ ] (T2) fix: the exact COSMAC VIP key map — rewrite key_from_byte in
+- [x] (T2) fix: the exact COSMAC VIP key map — rewrite key_from_byte in
   chip8-cli/src/tui.rs to 1234 -> 1/2/3/C, QWER -> 4/5/6/D, ASDF -> 7/8/9/E,
   ZXCV -> A/0/B/F (both cases), dropping the digit-key arms and the 'r' alias
   ('a' -> 0x7, 'd' -> 0x9, 'x' -> 0x0, 'r' -> 0xD, 'f' -> 0xE, 'z'/'c' ->
