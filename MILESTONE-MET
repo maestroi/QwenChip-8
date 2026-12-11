@@ -1,5 +1,6 @@
-fix: T1 RED-first reproduction — scripts/checks/t1-screen.sh (tmux real-screen harness vs headless reference; no source change).
-$ sh scripts/checks/t1-screen.sh    (exit 1 on the pre-fix tree — REQUIRED by the PLAN "Urgent — T1" item 1)
-t1-screen: FAIL — screen not taken over (T1): game region: 388 of 1024 cells differ from the headless reference (rows wrap/offset in raw mode); shell leftovers outside the game region: 26 rows
-$ ./verify.sh
-== PASS: format, build, tests, clippy, evidence ratchet   (exit 0)
+(T1) TUI playable over SSH again — screen takeover landed (increment 6b13cda).
+$ sh scripts/checks/t1-screen.sh && cargo test -p chip8-cli --test tui_pty   (exit 0)
+t1-screen: game region matches the headless reference (8 cell diffs within the 16-cell capture-jitter tolerance, 301 lit cells) and no shell text remains outside it
+t1-screen: Esc restored a clean, working shell prompt (echo OK, no glyph leftovers)
+t1-screen: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
