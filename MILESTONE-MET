@@ -1,10 +1,4 @@
-PLAN item "fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places" — done, commit 2984841.
-
-$ python3 -m unittest tests.test_paddle_docs
-Ran 4 tests in 0.000s
-
-OK   (exit 0; TDD: pre-edit tree gave "FAILED (failures=2)")
-
-$ ! grep -rn 'A and D' ACCEPTANCE.md && ! grep -rn 'paddle moves with A/D' ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md
-6:- br8kout.ch8 ... paddle keys hex 7 and 9 (per LICENSES.md). CC0.
-17:M6: ... paddle moves with hex keys 7 and 9 [known keys] ...   (exit 0)
+M5 check: `sh scripts/checks/m5.sh` -> exit 0:
+m5: paddle region differs under scripted input (36 bytes changed in bottom 6 rows)
+m5: PASS
+keys.txt scripts hex paddle keys 7/9 press+release (`10 7 press`/`30 7 release`/`40 9 press`/`55 9 release`); paddle row 30 moves x30-35 -> x38-43 vs no-input.
