@@ -97,6 +97,24 @@ evidence pasted) comes last, in M8.
   from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
   /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
   with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
+- [ ] fix: br8kout paddle keys are documented as A/D in user-facing docs
+  (roms/LICENSES.md line 9 "paddle: A and D"; ACCEPTANCE.md M6 "paddle moves
+  with A/D"), but the measured ROM only moves the paddle on hex keys 7 and 9
+  (2026-12-11 ux probe, .git/openloop-evidence/ux-clone-smoke/step5-allkeys-
+  probe.txt: hold 7 -> paddle row 30 x58-63, hold 9 -> x2-7, a/d scripts
+  byte-identical to no-input). Correct the docs to 7/9 so TUI players and the
+  M5 keys.txt use keys that actually react.
+  (check: `! grep -rn 'A and D' roms/LICENSES.md ACCEPTANCE.md && ! grep -rn
+  'paddle moves with A/D' ACCEPTANCE.md && grep -rn '7 and 9' roms/LICENSES.md
+  ACCEPTANCE.md`)
+- [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
+  9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
+  results to NOTES.md. (check: `cd /tmp/opencode/ux-clone && ! grep -rn 'A and
+  D' roms/LICENSES.md ACCEPTANCE.md && for k in 7 9; do printf '5 %s press\n'
+  "$k" > /tmp/opencode/ux-r$k.txt; ./target/debug/chip8-cli --frames 90
+  --input /tmp/opencode/ux-r$k.txt --screenshot /tmp/opencode/ux-r$k.ppm
+  roms/br8kout.ch8 >/dev/null; done && ! cmp -s /tmp/opencode/ux-r7.ppm
+  /tmp/opencode/ux-r9.ppm`)
 - [ ] [ux] Headless-run every ROM in the fresh clone like a user: for each
   `roms/*.ch8`, run `chip8-cli --frames 60 --screenshot` into /tmp/opencode/,
   open each PPM by eye (convert to PNG), confirm the logo/title screens render
