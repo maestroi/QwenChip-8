@@ -112,19 +112,30 @@ post-MVP polish, not an MVP blocker
   (check: `python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py && grep -q '^- \[ux\] M6 TUI re-check'
   NOTES.md`)
-- [ ] fix: `chip8-cli --help` names the TUI paddle keys (part 1: an assertion
-  that can actually fail) — extend tests/test_paddle_docs.py with a test that
-  runs `cargo build -p chip8-cli` and then `./target/debug/chip8-cli --help`
-  via subprocess, asserting the --tui line names the paddle keys '7' and '9'
-  (NOTES records two failed attempts where the added assertion passed on the
-  pre-change code — the test must assert the behaviour being added, and it
-  must build the binary fresh inside the test so a stale binary from a
-  reverted attempt cannot pass it; a stale binary already fooled one probe).
-  Run the new test FIRST and paste its RED failure on the current USAGE
-  (chip8-cli/src/main.rs, whose --tui line only says "Esc exits"), then update
-  the USAGE constant in chip8-cli/src/main.rs so a player running --help sees
-  which keys move the paddle — the red and the fix land in this one increment
+- [ ] fix: `chip8-cli --help` names the paddle keys (part 1a: the --tui line
+  mentions the paddle, from a binary built fresh inside the test) — extend
+  tests/test_paddle_docs.py with a test that FIRST runs
+  `cargo build -p chip8-cli` via subprocess (the binary must be built fresh
+  inside the test and then `./target/debug/chip8-cli --help` captured via
+  subprocess — a stale ./target/debug binary from a reverted attempt already
+  fooled one probe, per NOTES' failed attempts where the assertion passed on
+  the pre-change code), then asserts the --tui line mentions the paddle. Run
+  it on the current tree and paste its RED failure (the USAGE --tui line in
+  chip8-cli/src/main.rs says only "interactive half-block TUI (Esc exits)"),
+  then edit the USAGE constant in chip8-cli/src/main.rs so the --tui line says
+  the paddle moves with keys — the red and the fix land in this one increment
   so verify.sh passes afterwards.
+  (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
+  exits 0)
+- [ ] fix: `chip8-cli --help` names the TUI paddle keys '7' and '9' (part 1b:
+  an assertion that can actually fail) — extend the same test in
+  tests/test_paddle_docs.py so the fresh-built --help output's --tui line must
+  name the hex keys '7' and '9', not merely the word "paddle" (this assertion
+  is RED against part 1a's line, which mentions the paddle without the key
+  numbers), then extend the --tui line in chip8-cli/src/main.rs to name both
+  keys (e.g. "paddle: hex keys 7 and 9") so a player running --help sees
+  exactly which keys move the paddle; red and fix land together so verify.sh
+  passes afterwards.
   (check: `cargo build -p chip8-cli && python3 tests/test_paddle_docs.py`
   exits 0)
 - [ ] fix: `chip8-cli --help` names the TUI paddle keys with their directions
