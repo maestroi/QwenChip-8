@@ -1,26 +1,22 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** M4 — raise `evidence.min` from 1 to a meaningful raise-only floor
-(logo frame measures 1573 non-zero bytes; e.g. >= 1000) and keep the
-raise-only spot check honest, so `evidence: ok` stops proving almost nothing.
-Proof: `sh scripts/evidence.sh && ./verify.sh` exits 0 with the PASS line
-containing ", evidence ratchet", `cat evidence.min` shows the raised floor, and
-a temporarily higher floor in a `/tmp/opencode` copy makes evidence.sh fail.
-Then M5: create `keys.txt` (paddle A/D press/release) and make m5/m6 prove the
-paddle moves in the bottom rows.
+**Focus:** M5 — create `keys.txt` (paddle A/D press/release per
+roms/LICENSES.md) and make `sh scripts/checks/m5.sh` prove the bottom-row
+paddle region changes under `--input keys.txt` (QA saw byte-identical PPMs
+with/without input — prove input reaches the core). Then M6: m6.sh must
+compare successive headless frames itself, not delegate to m5.sh.
 
-**Parked:** M7 craft/shooting playability (m7.sh proves the headless input leg
-only); M8 polish, [devops] CI, the [ux] reports (each waits for its
-milestone); `5-quirks.ch8` (non-goal); conditional `fix:` items stay shut
-until their milestone's check is actually failing or weak.
+**Parked:** M7 playability beyond its input leg; M8 conformance (version
+lines), CI, all [ux] report items (each waits for its milestone); 5-quirks
+(non-goal); conditional `fix:` items stay shut until their milestone's check
+is actually failing or weak.
 
-**Watch:** No repeat code-failure pattern — m5/m6/m8 fail on missing fixtures
-(keys.txt, version lines), not broken code, and each has an equivalent
-unchecked item. Do not read "m4: PASS" as a meaningful floor: `evidence.min`
-is still 1 until M4 raises it. m6.sh delegates to m5.sh, so M6's alive leg is
-unproven until m6.sh compares successive headless frames itself (noted in the
-M6 item). Trap: capping verbose cargo output with `head` in a pipe can fake a
-cargo exit 101 (SIGPIPE) — confirm with redirection before planning a fix.
+**Watch:** m5/m6/m8 fail on missing fixtures (keys.txt, version lines), not
+broken code — each already has an equivalent unchecked item, so no new
+increments; do not read m7's PASS as playability proof, and remember m6.sh
+delegates to m5.sh. Trap: piping a check script into `tail`/`head` masks its
+exit code (judge by its failure lines, or redirect) — and a pipe can fake a
+cargo exit 101 (SIGPIPE); confirm with redirection before planning a fix.
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -36,18 +32,21 @@ cargo exit 101 (SIGPIPE) — confirm with redirection before planning a fix.
 - Evidence naming follows GOAL.md (`frame.ppm` + `evidence.txt` in
   `.git/openloop-evidence/`); GOAL outranks LESSONS' per-check naming — per-check
   naming applies when a check produces multiple artifacts.
-- Stale `target/debug/*.rlib` files from the pre-bootstrap experiment are
-  ignored build output; never commit them, keep `/target/` ignored.
 - (2026-12-11) No `keys.txt` exists in the repo; creating it (paddle A/D
   script) is part of the M5 milestone, not a separate increment.
 - (2026-12-11) A check run under a `head`/pipe cap can report a spurious
   cargo exit 101 (SIGPIPE truncating verbose output); pipe-induced failures
   are harness artifacts — confirm with redirection before planning a fix.
-- (2026-12-11, run 4) M2's conditional fix item is closed ([x], commit
+- (2026-12-11) M2's conditional fix item is closed ([x], commit
   015a5fb — the audit proved its check strong: 0-px ratchet, byte-identical
   upstream refs, discriminative probes); do not reopen it.
-- (2026-12-11, run 5) M3 closed and archived; ground truth re-run once each:
-  evidence/m1/m2/m3/m4/m7 exit 0 (both logos and corax+/flags pixel-match the
-  upstream refs), m5/m6 exit 1 on missing keys.txt and m8 exit 1 on missing
-  version lines — every failure has an equivalent unchecked item, so no new
-  increments were added; next work is M4 (raise the evidence floor), then M5.
+- (2026-12-11, run 6) Ground truth re-run once each: evidence/m1/m2/m3/m4/m7
+  exit 0 (M4's floor 1500 is now real); m5/m6 exit 1 on missing keys.txt and
+  m8 exit 1 on missing version lines — every failure has an equivalent
+  unchecked item, so no new increments were added; next work is M5.
+- (2026-12-11, run 6) Per-check evidence artifacts keep check-prefixed naming
+  with `.ppm`/`.txt` extensions (e.g. `m2-chip-8-logo.ppm`): `.ppm` is the
+  project's only image format (CLI writes P6, no external crates) and GOAL.md
+  itself names `frame.ppm` — no rename increment; the generic `.png` evidence
+  convention yields to GOAL. Dropped the stale-`*.rlib` ruling: the
+  pre-bootstrap artifacts are gone and `/target/` stays ignored via .gitignore.
