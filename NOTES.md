@@ -77,3 +77,117 @@
   pixel tuples programmatically. The (0,29) pixel in br8kout f5-f60 is a
   transient serve hint, gone by f100 — don't count it as paddle.
 - [qa] ./verify.sh -> "PASS: fmt, build, tests, clippy", exit 0. ./check.sh --list -> m1..m8; targets m1-m7 all pass on real runs (m2/m7 pty TUI, m3 paddle 30->18/42 + 3 ball reversals + bricks 288->162, m4 title/key-start/WASD/bullets 4->44px, m5 ibm/corax/flags mismatches=0 vs fetched refs + keypad 672px, m6 headless contract incl. one-line error); m8 fails closed ("FAIL: no .github/workflows/ci.yml") by design until [devops]. | CHECKS.md commands re-run: ibm mismatches: 0 exit 0; flags-reference mismatches=0; corax-reference mismatches=0; wrong input (corax screen vs flags.png) -> mismatches=702 exit 1 as claimed; keypad-grid ok 672px none outside; shift_vy/shift_alias tests 5+2 pass (8XY6/8XYE VY-shift + VF-after-shift fix real). | TUI in tmux (100x40, from a text-full screen): list shows all 9 ROMs with title+how-to; Down moves the selection without starting a game (arrow-fix confirmed in a real terminal); Enter starts IBM Logo, screen centred with a constant 18-column offset and rows matching the headless render row-for-row, status line "1 2 3 4 Q W E R A S D F Z X C V   P pause  Esc back/quit"; a keypress toggles pixels; Esc returns to the list, Esc in the list quits to a clean prompt, `echo ok` shows ok. Evidence image (ibm-reference.ppm, rendered via PIL since the openloop png tool choked on its valid 2061-byte P6) shows the letters IBM in white on black, matching the fetched reference.
+
+## 2026-12-11 [devops] session
+
+- **Pipeline landed (commit 4b92310).** `.github/workflows/ci.yml`: push +
+  pull_request on ubuntu-latest, dtolnay/rust-toolchain@stable with rustfmt +
+  clippy components, actions/cache@v4 over the cargo registry index/cache,
+  ~/.cargo/git and `target` keyed on `hashFiles('**/Cargo.lock')`, then
+  `./verify.sh` — the one gate (fmt check, build --all-targets, tests, clippy
+  `-D warnings`), which fails closed. `.github/workflows/release.yml`: pushed
+  `v*` tags (refs/tags/v*) → verify the tag matches the workspace version
+  (sed on the root Cargo.toml), `cargo build --release --locked` (linux
+  x86_64 on ubuntu-latest), awk-extract that version's CHANGELOG.md section
+  (`## v<ver>` or `## <ver>`) into release-notes.md (fails closed if empty),
+  publish via softprops/action-gh-release@v2 with `fail_on_unmatched_files`.
+- **Versioning:** root Cargo.toml gained `[workspace.package] version =
+  "0.1.0"` — the single source of truth; chip8-core and chip8-cli now carry
+  `version.workspace = true`. Cargo.lock stayed byte-identical (`git diff
+  --stat Cargo.lock` printed nothing) and the gate stayed green:
+  `./verify.sh` -> `== PASS: fmt, build, tests, clippy`, rc=0 (clippy shows
+  `Checking chip8-core v0.1.0` / `chip8-cli v0.1.0`, so inheritance resolves).
+  CHANGELOG.md carries one section per version; `## v0.1.0` is the first.
+- **Workflow validation (real runs):** actionlint was NOT installed
+  (`command -v actionlint` -> rc 1); downloaded actionlint 1.7.12 linux amd64
+  to /tmp/opencode and ran it on both files -> no findings, rc=0. PyYAML parses
+  both files (note: PyYAML is YAML 1.1, so the `on:` key reads back as `True` —
+  a PyYAML quirk, not a file defect; GitHub and actionlint parse `on:` fine).
+  Release logic simulated locally both ways, no tag created: tag v0.1.0 ->
+  `MATCH OK` rc=0; tag v9.9.9 -> `::error::tag v9.9.9 does not match Cargo.toml
+  version 0.1.0` rc=1; awk extraction yields the v0.1.0 section text and is
+  empty for v9.9.9 (workflow then fails closed).
+- **check.sh m8** now fails only at `no git tag v0.1.0 matching the
+  Cargo.toml version` — every check before it passes (ci push/PR/verify,
+  release refs/tags/v*/--release, version in Cargo.toml, CHANGELOG section).
+  The tag is deliberately not created in this increment; M8 proves the pipeline
+  end to end with a real tag. m8 exits before its README greps, so those were
+  verified manually: `grep -Eiq install|how to play|key ?map README.md` all OK.
+- **Fresh-clone proof** — README "Option 2: build from source" followed alone,
+  in a temporary clone at commit 4b92310:
+
+  ```
+  $ git clone -q . /tmp/opencode/fresh-clone-SeEOMI    # = git clone . $(mktemp -d)
+  $ cd /tmp/opencode/fresh-clone-SeEOMI
+  $ git log --oneline -1
+  4b92310 openloop: [devops] CI + release workflows, workspace versioning, CHANGELOG.md, README
+  $ ls .github/workflows/
+  ci.yml
+  release.yml
+  $ cargo build --release --locked
+     Compiling rustix v1.1.6
+     Compiling log v0.4.35
+     Compiling scopeguard v1.2.0
+     Compiling syn v2.0.119
+     Compiling lock_api v0.4.14
+     Compiling bitflags v2.13.2
+     Compiling litrs v1.1.0
+     Compiling errno v0.3.15
+     Compiling mio v1.2.5
+     Compiling signal-hook-registry v1.4.9
+     Compiling linux-raw-sys v0.12.1
+     Compiling parking_lot v0.12.5
+     Compiling signal-hook-mio v0.2.5
+     Compiling document-features v0.2.12
+     Compiling chip8-core v0.1.0 (/tmp/opencode/fresh-clone-SeEOMI/chip8-core)
+     Compiling derive_more-impl v2.1.1
+     Compiling derive_more v2.1.1
+     Compiling crossterm v0.29.0
+     Compiling chip8-cli v0.1.0 (/tmp/opencode/fresh-clone-SeEOMI/chip8-cli)
+      Finished `release` profile [optimized] target(s) in 7.94s
+  build rc=0
+  $ ls -la target/release/chip8-cli
+  -rwxrwxr-x 2 openloop openloop 718280 Dec 11 12:30 target/release/chip8-cli
+  (ELF 64-bit LSB pie executable, x86-64, dynamically linked, not stripped)
+  $ ./target/release/chip8-cli --help
+  chip8-cli — CHIP-8 in your terminal
+
+  Usage:
+    chip8-cli                          full-screen ROM list
+    chip8-cli ROM.ch8                  play a ROM
+    chip8-cli --headless --frames N --screenshot out.ppm
+           [--keys keys.txt] [--speed N] ROM.ch8
+
+  keys.txt lines: <frame> <keyboard key> <press|release>, e.g. '10 a press'.
+
+  Keypad (COSMAC VIP map, lower and upper case):
+    1 2 3 4   ->  1 2 3 C
+    Q W E R   ->  4 5 6 D
+    A S D F   ->  7 8 9 E
+    Z X C V   ->  A 0 B F
+
+  Speed (instructions per frame): br8kout 7, danm8ku 1000, others 15;
+  --speed N overrides. Timers tick at 60 Hz.
+  help rc=0
+  $ ./target/release/chip8-cli --headless --frames 300 --screenshot /tmp/opencode/fresh-clone-shot.ppm roms/br8kout.ch8
+  headless rc=0
+  PPM header: magic=P6 dims=64x32 maxval=255, 13-byte header + 2048 data bytes
+  = 2061 bytes total — exactly the size check.sh m6 enforces.
+  $ ./target/release/chip8-cli --headless --frames 5 --screenshot /tmp/opencode/x.ppm roms/missing.ch8
+  chip8-cli: cannot read roms/missing.ch8: No such file or directory (os error 2)
+  error rc=1
+  ```
+
+  Observation for the record (not touched here — source changes are out of
+  devops scope): the existing PPM writer emits one byte per pixel (0xFF lit /
+  0x00 off; chip8-cli/src/lib.rs `ppm_bytes`), so the file is 2061 bytes, not
+  the 6157 a strict RGB P6 stream needs. It is the repo's established format:
+  check.sh m6 enforces 2061 and checks/pixels.py does the reference
+  comparisons against it (QA-verified in the [checks] session).
+- **Suggested tag: `v0.1.0`** — matches the root Cargo.toml
+  `[workspace.package] version`, and CHANGELOG.md carries the `## v0.1.0`
+  section the release workflow will publish as the GitHub Release notes.
+  Not created and not pushed (no tagging in this increment; M8 does it).
+- TOOLS.md still describes the bootstrap state ("no Rust code yet", "CI and
+  releases are still owed") — stale; the workspace, check.sh and now both
+  workflows exist. Left untouched (docs are the curator's).
