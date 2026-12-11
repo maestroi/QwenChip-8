@@ -94,16 +94,26 @@ evidence pasted) comes last, in M8.
   from here on). (check: `git clone -q . /tmp/opencode/ux-clone && cd
   /tmp/opencode/ux-clone && cargo build --workspace && ./verify.sh` exits 0
   with the "== PASS: format, build, tests, clippy, evidence ratchet" line)
-- [ ] fix: br8kout paddle keys are documented as A/D in user-facing docs
-  (roms/LICENSES.md line 9 "paddle: A and D"; ACCEPTANCE.md M6 "paddle moves
-  with A/D"), but the measured ROM only moves the paddle on hex keys 7 and 9
-  (2026-12-11 ux probe, .git/openloop-evidence/ux-clone-smoke/step5-allkeys-
-  probe.txt: hold 7 -> paddle row 30 x58-63, hold 9 -> x2-7, a/d scripts
-  byte-identical to no-input). Correct the docs to 7/9 so TUI players and the
-  M5 keys.txt use keys that actually react.
-  (check: `! grep -rn 'A and D' roms/LICENSES.md ACCEPTANCE.md && ! grep -rn
-  'paddle moves with A/D' ACCEPTANCE.md && grep -rn '7 and 9' roms/LICENSES.md
-  ACCEPTANCE.md`)
+- [ ] fix: roms/LICENSES.md line 9 documents the br8kout paddle as "A and D",
+  but the 2026-12-11 ux probe (.git/openloop-evidence/ux-clone-smoke/step5-
+  allkeys-probe.txt) measured that only hex keys 7 and 9 move the paddle (hold
+  7 -> paddle row 30 x58-63, hold 9 -> x2-7; a/d byte-identical to no-input).
+  Rewrite roms/LICENSES.md line 9 to name the hex paddle keys 7 and 9 so TUI
+  players and the M5 keys.txt use keys that actually react, and create
+  tests/test_paddle_docs.py asserting roms/LICENSES.md documents "7 and 9" and
+  not "paddle: A and D" — per NOTES 2026-12-11 the test must first be seen
+  failing on the old line, then the doc edit makes it pass, both in this one
+  increment so verify.sh stays green. (check: `python3 -m unittest
+  tests.test_paddle_docs` exits 0 and `! grep -rn 'A and D' roms/LICENSES.md
+  && grep -rn '7 and 9' roms/LICENSES.md`)
+- [ ] fix: ACCEPTANCE.md M6 says "paddle moves with A/D" — the same wrong key
+  claim in the acceptance criteria a user reads. Rewrite that M6 line to "paddle
+  moves with the hex keys 7 and 9" (rest of M6 unchanged) and extend
+  tests/test_paddle_docs.py to assert ACCEPTANCE.md no longer claims A/D and
+  names 7 and 9 — the new assertion must be seen failing on the old M6 text
+  before the edit, in the same increment. (check: `python3 -m unittest
+  tests.test_paddle_docs` exits 0 and `! grep -rn 'paddle moves with A/D'
+  ACCEPTANCE.md && grep -rn '7 and 9' ACCEPTANCE.md`)
 - [ ] [ux] re-check: in the fresh clone re-run the paddle probe (hold 7 vs hold
   9 vs no-input, compare bottom rows) and confirm the docs now say 7/9; append
   results to NOTES.md. (check: `cd /tmp/opencode/ux-clone && ! grep -rn 'A and
