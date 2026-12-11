@@ -135,7 +135,7 @@ running its `(check: ...)` command and seeing its real output.
   short hold, or release on the next key event) so a tap nudges and a hold slides.
   (check: tmux 100x40, br8kout, single 'd' tap -> paddle moves a few px then stops
   within ~0.5 s; 6-keypad from the list responds to a tap)
-- [ ] fix: Losing the ball gives no feedback — the screen clears and bricks silently
+- [x] fix: Losing the ball gives no feedback — the screen clears and bricks silently
   redraw. Show a brief "ball lost" indication before the restart. (check: tmux
   br8kout, let the ball drop -> a visible indication appears, then the game restarts)
 - [ ] [ux] re-check: re-run the blind play in tmux 100x40 after the fixes above — a
