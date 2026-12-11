@@ -33,9 +33,13 @@ if grep -rn unsafe --include='*.rs' chip8-core chip8-cli | grep -Ev ':[0-9]+: *(
 fi
 echo "m8: no unsafe outside comments"
 
-grep -c '^version' Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml | grep -q 3 || {
-    echo "m8: version lines missing (PLAN M8 check)" >&2
-    exit 1
-}
+# Per-file check: the old `grep -c ... | grep -q 3` emitted per-file
+# "file:count" lines and could never match (PLAN M8, run 20 correction).
+for f in Cargo.toml chip8-core/Cargo.toml chip8-cli/Cargo.toml; do
+    grep -q '^version = "0.1.0"' "$f" || {
+        echo "m8: version line missing in $f (PLAN M8 check)" >&2
+        exit 1
+    }
+done
 echo "m8: version recorded"
 echo "m8: PASS"
