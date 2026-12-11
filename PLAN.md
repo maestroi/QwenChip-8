@@ -56,14 +56,6 @@ evidence pasted) comes last, in M8.
 
 ## Phase 3 — Milestones M5–M6: Br8kout (the MVP)
 
-- [x] M6 Br8kout alive headless (proxy for the human check): successive
-  headless frames differ over time — the ball moves, the game is alive — on top
-  of M5's paddle proof. (2026-12-11 run 10: `sh scripts/checks/m6.sh` exits 0
-  end to end — "frames at 30, 60 and 90 all differ — Br8kout is alive
-  headless / m6: PASS"; keys.txt landed with M5, so the m5.sh leg passes and
-  the alive leg is measured. Session: re-run the check exactly, paste real
-  output into NOTES.md, and close the item; do not self-mark it done.)
-  (check: `sh scripts/checks/m6.sh`)
 - [x] [ux] Tester plays Br8kout in the real TUI over SSH: `chip8-cli --tui
   roms/br8kout.ch8` shows bricks, paddle, ball, score; paddle moves with hex
   keys 7/9, ball bounces, hit bricks vanish and score rises; Esc exits cleanly and the
