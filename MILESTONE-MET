@@ -1,5 +1,4 @@
-M4 — Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI headless and fails below the raise-only floor `evidence.min`, now 1500 (raised from 1; logo frame measures 1573 non-zero bytes).
-Command: `sh scripts/evidence.sh && ./verify.sh` -> exit 0, real output:
-  evidence: ok (6157 bytes, 1573 non-zero)
-  == PASS: format, build, tests, clippy, evidence ratchet
-`cat evidence.min` -> 1500. Raise-only spot check: floor raised above the measured count makes evidence.sh exit 1 (tests/test_evidence_ratchet.py test 2 and scripts/checks/m4.sh, floor restored); the new test was seen red on the pre-change tree ("evidence.min is 1: not a meaningful raise-only floor").
+check: python3 -m unittest tests.test_paddle_docs
+Ran 2 tests in 0.000s
+OK
+and: ! grep -rn "A and D" roms/LICENSES.md && grep -rn "7 and 9" roms/LICENSES.md -> exit 0 (line 9 now: paddle: hex keys 7 and 9)
