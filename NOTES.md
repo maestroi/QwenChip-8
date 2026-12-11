@@ -58,6 +58,14 @@ evidence: ok (6157 bytes, 1573 non-zero)
 verify exit: 0
 ```
 
+TUI without a tty fails gracefully, no panic:
+
+```
+$ ./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8 </dev/null
+chip8-cli: tui: stty failed (is stdin a terminal?)
+tui-no-tty exit: 1
+```
+
 Not done / next: the 1573 non-zero bytes prove "not blank", not "correct logo"
 — M2 must pixel-match against scripts/checks/refs/chip-8-logo.png (ratchet,
 not golden). Phase 0.5 checks harness (scripts/checks.sh + m1..m8) is next.
