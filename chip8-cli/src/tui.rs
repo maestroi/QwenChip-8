@@ -8,7 +8,7 @@
 //! keys Br8kout and Danm8ku use). Esc (0x1B) exits.
 
 use std::io::{self, Read, Write};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -21,8 +21,18 @@ use crate::render::half_block_lines;
 const FRAME_MS: u32 = 16;
 const KEY_TAP_FRAMES: u32 = 8; // one key byte = press, auto-release later
 
+/// Run `stty` with OUR stdin inherited: stty configures the terminal that
+/// stdin is attached to. `Command::output()` gives the child a null stdin, so
+/// `stty -g` would fail on every terminal (QA, 2026-12-11); spawn with
+/// stdin inherited + stdout piped, then wait_with_output, keeps the tty AND
+/// captures the saved-settings string (bare spawn() leaks stdout to the tty).
 fn stty(args: &[&str]) -> io::Result<String> {
-    let out = Command::new("stty").args(args).output()?;
+    let child = Command::new("stty")
+        .args(args)
+        .stdin(Stdio::inherit())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let out = child.wait_with_output()?;
     if !out.status.success() {
         return Err(io::Error::other("stty failed (is stdin a terminal?)"));
     }
