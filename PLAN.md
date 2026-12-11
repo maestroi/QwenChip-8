@@ -196,7 +196,7 @@ post-MVP polish, not an MVP blocker
   play, digit '8' moves the craft, '7'/'9' unchanged, Esc restores the
   terminal; append the real output to NOTES.md as a bullet starting
   "- [ux] M7 TUI re-check".
-- [ ] fix: M7 closed but the ux report found a real defect in Danm8ku play or
+- [x] fix: M7 closed but the ux report found a real defect in Danm8ku play or
   rendering — fix that one defect and re-run the report. Only after M7 closes.
 
 ## Phase 5 — Milestone M8: polish and exact conformance (last)
