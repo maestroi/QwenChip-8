@@ -91,7 +91,7 @@ running its `(check: ...)` command and seeing its real output.
   danm8ku or a start prompt shows, and br8kout/list/quit still behave as before. (check: manual
   tmux play, captures in .git/openloop-evidence)
 
-- [ ] [ux] MVP user test: a tester, blind to the author's notes, runs the real
+- [x] [ux] MVP user test: a tester, blind to the author's notes, runs the real
   product like a person — opens `chip8-cli` in a real terminal, picks a game
   from the list, plays br8kout with A and D, pauses with P, quits with Esc —
   and judges the experience a person expects from a terminal game (is the list
