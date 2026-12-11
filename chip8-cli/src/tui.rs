@@ -40,7 +40,7 @@ fn stty(args: &[&str]) -> io::Result<String> {
 }
 
 /// Map a stdin byte to a CHIP-8 key index (Esc handled by the caller).
-fn key_from_byte(b: u8) -> Option<u8> {
+pub fn key_from_byte(b: u8) -> Option<u8> {
     match b {
         b'a' => Some(0xA), // Br8kout/Danm8ku paddle aliases
         b'd' => Some(0xD),
@@ -51,6 +51,7 @@ fn key_from_byte(b: u8) -> Option<u8> {
         b'q' => Some(0x4),
         b'w' => Some(0x5),
         b'e' => Some(0x6),
+        b'7' => Some(0x7), // documented hex paddle key (roms/LICENSES.md)
         b'r' => Some(0x7),
         b's' => Some(0x8),
         b'f' => Some(0xB),
