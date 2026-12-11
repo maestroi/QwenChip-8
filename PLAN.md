@@ -115,20 +115,31 @@ evidence pasted) comes last, in M8.
   2026-12-11 run 11. Content strength comes from QA reviewing the pasted
   output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
   grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
-- [ ] fix: TUI ignores the documented paddle keys — typing '7' or '9' does
-  nothing in `chip8-cli --tui` (2026-12-11 ux probe: '7'x15 and '9'x15 bursts
-  leave the paddle at row 30 x30-35 unchanged, evidence
-  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt; tui.rs
-  key_from_byte has no '7'/'9' arms and no stdin byte maps to key 0x9, while
-  headless --input holding keys 7/9 moves the paddle x58-63/x2-7 — a player
-  following roms/LICENSES.md cannot move the paddle at all). One focused
-  change: in chip8-cli/src/tui.rs key_from_byte, map the typed characters '7'
-  and '9' to CHIP-8 keys 0x7/0x9 (keep the existing matrix aliases) and fix
-  the module doc comment + USAGE to name the keys the TUI actually accepts.
-  (check: `python3 tests/test_tui_paddle_keys.py` exits 0 — the test drives
-  the built `--tui` under a python3 pty, sends '7' then '9' bursts, decodes
-  the half-block frames and asserts the row-30 paddle span moves and comes
-  back; seen failing on the pre-fix tui.rs first)
+- [ ] fix: TUI paddle key '7' visibly moves the paddle — diagnosis is already
+  in NOTES.md (2026-12-11 ux report: chip8-cli/src/tui.rs key_from_byte has no
+  '7'/'9' arms, no stdin byte maps to key 0x9, evidence
+  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt). Write
+  tests/test_tui_paddle_keys.py FIRST and see it RED on the current tui.rs:
+  it drives the built `chip8-cli --tui roms/br8kout.ch8` under a python3 pty
+  (TERM set, 80x24), sends a '7' burst, decodes the half-block frames into a
+  64x32 grid and asserts the lit row-30 span DIFFERS from the no-key baseline
+  x30-35 — never "moves and comes back", which passes trivially when the key
+  is inert (exactly why attempt 1's test went green on the pre-change code) —
+  then add the '7' -> CHIP-8 key 0x7 arm in key_from_byte (keep the existing
+  matrix aliases) and see it green. (check:
+  `python3 tests/test_tui_paddle_keys.py` exits 0)
+- [ ] fix: TUI paddle key '9' visibly moves the paddle the other way — extend
+  tests/test_tui_paddle_keys.py with a '9'-burst assertion (row-30 span moves
+  off the '7'-shifted position; headless ground truth: hold 9 -> paddle
+  x2-7), seen RED on the previous increment's code ('9' still unmapped), then
+  map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
+  `python3 tests/test_tui_paddle_keys.py` exits 0)
+- [ ] fix: `chip8-cli --help` and the tui.rs module doc comment name the keys
+  the TUI actually accepts — extend tests/test_paddle_docs.py FIRST with an
+  assertion that the --help output names the TUI paddle keys '7'/'9' (RED on
+  the current --help), then update the USAGE text and the module doc comment
+  in chip8-cli/src/tui.rs so a player following roms/LICENSES.md sees which
+  keys work. (check: `python3 tests/test_paddle_docs.py` exits 0)
 - [ ] fix: TUI held-key handling is jerky and contradicts headless — each
   stdin byte schedules its own release 8 frames later and a re-press never
   cancels the pending release, so a held/repeated key toggles off every 8
