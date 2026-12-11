@@ -111,7 +111,7 @@ evidence pasted) comes last, in M8.
   x2-7), seen RED on the previous increment's code ('9' still unmapped), then
   map '9' -> CHIP-8 key 0x9 in chip8-cli/src/tui.rs key_from_byte. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
-- [ ] fix: TUI held-key release scheduling is deterministic — diagnosis is
+- [x] fix: TUI held-key release scheduling is deterministic — diagnosis is
   already recorded (NOTES 2026-12-11 [ux]): each stdin byte in chip8-cli/src/tui.rs
   schedules its own release 8 frames later and a re-press never cancels the
   pending release, so a held/repeated key toggles off every 8 frames. Extract
