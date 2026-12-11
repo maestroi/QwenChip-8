@@ -191,7 +191,7 @@ post-MVP polish, not an MVP blocker
   ux-m7-tui pty probe (.git/openloop-evidence/ux-m7-tui/harness2.py shape)
   then shows digit '5' clearing the title band and spawning the craft.
   (check: `cargo test -p chip8-cli --test tui_key_map` exits 0)
-- [ ] [ux] re-check: after the '5'/'8' digit arms land, re-run the M7 TUI
+- [x] [ux] re-check: after the '5'/'8' digit arms land, re-run the M7 TUI
   session (harness in .git/openloop-evidence/ux-m7-tui/): digit '5' starts
   play, digit '8' moves the craft, '7'/'9' unchanged, Esc restores the
   terminal; append the real output to NOTES.md as a bullet starting
