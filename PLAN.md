@@ -143,6 +143,29 @@ running its `(check: ...)` command and seeing its real output.
   6-keypad ROM responds to a tap, the 100-col list shows whole descriptions and an
   intact footer, and ball loss shows feedback. (check: manual tmux play, captures in
   .git/openloop-evidence)
+- [ ] fix: 6-keypad (and any release-waiting ROM) ignores every key after the first tap in the
+  TUI — the list promises "press each of the 16 keys to see it light", but 24 consecutive taps
+  across two runs (0.4 s and 1.0 s cadence) produced zero pixel change after the first
+  menu->grid tap, while headless press+release responds (137/328/535 lit-px states). Make the
+  synthesised release reach the ROM for every tap. (check: tmux 100x40, 6-keypad, tap 1 2 3 4
+  with ~0.5 s between — each tap must change the screen; extend checks/tui_tap.py to multi-key
+  taps and see it red on the current binary first.)
+- [ ] fix: `--screenshot` writes an invalid PPM — header "P6\n64 32\n255\n" followed by 2048
+  bytes (1 byte/pixel; P6 needs 6144): `identify out.ppm` fails "unable to read image data" and
+  PIL silently pads to a wrong image, so the README's "Netpbm P6 64x32 PPM" cannot be opened.
+  Write real P6 (expand each pixel to RGB) or a header matching the data. (check:
+  `./target/release/chip8-cli --headless --frames 60 --screenshot /tmp/opencode/x.ppm
+  roms/br8kout.ch8 && identify /tmp/opencode/x.ppm` prints image info, rc=0; update check.sh
+  m6's 2061-byte contract with it.)
+- [ ] fix: danm8ku ignores space/Enter — the keys a person tries first to start a game — and the
+  waiting screen shows no prompt (waves only), so the player must guess WASD from the status
+  line. Accept the usual start keys or show an explicit "press a key to start" hint. (check:
+  tmux 100x40, danm8ku, press space -> the ship appears in the mid-band or a start prompt is on
+  screen; capture diff vs the waiting frame.)
+- [ ] [ux] re-check: re-run the blind play in tmux 100x40 (isolated socket if 'ui' is contended) —
+  6-keypad responds to every tap (1-4 light), `identify` opens the --screenshot PPM, space starts
+  danm8ku or a start prompt shows, and br8kout/list/quit still behave as before. (check: manual
+  tmux play, captures in .git/openloop-evidence)
 
 - [ ] [ux] MVP user test: a tester, blind to the author's notes, runs the real
   product like a person — opens `chip8-cli` in a real terminal, picks a game
