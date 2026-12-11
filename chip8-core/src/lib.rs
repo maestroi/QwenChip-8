@@ -10,8 +10,10 @@
 //! instruction is `JP 0x29F`, which only lands inside a 199-byte file when
 //! the file starts at 0x200; see NOTES.md).
 //!
-//! Quirks: Octo defaults — shift (8XY6/8XYE use VX only), load/store (FX55/
-//! FX65 leave I unchanged) and vF-order quirks are all OFF.
+//! Quirks: load/store (FX55/FX65 leave I unchanged) and vF-order quirks are
+//! OFF (reference-verified against the flags/corax+ screens). 8XY6/8XYE shift
+//! VY into VX — the original CHIP-8 behaviour danm8ku.8o requires (its `8316`
+//! must give v3 = v1 >> 1); the shifted-out bit becomes VF, written last.
 
 /// Address where the ROM is loaded (no header — fixtures start with code).
 pub const ROM_START: u16 = 0x0200;
@@ -285,14 +287,17 @@ impl Chip8 {
                 self.v[x] = diff;
                 self.v[15] = u8::from(!borrow);
             }
-            // Quirks off: shift VX only. The bit shifted out is read BEFORE
-            // the shift and VF is written AFTER it: when X aliases VF (8FF6/
-            // 8FFE) the flag write lands on VX last, which is what the
-            // reference emulator does (the flags test's own checks — see
-            // tests/shift_alias.rs and .git/openloop-ref/flags.png).
+            // Quirks: Octo defaults as the fixture games need them. 8XY6/8XYE
+            // shift VY into VX — the original CHIP-8 behaviour danm8ku.8o
+            // relies on (`v3 >>= v1` compiles to 8316 and must give v3 =
+            // v1 >> 1; tests/shift_vy.rs). The bit shifted out of VY becomes
+            // VF, written AFTER VX so an aliased VF write lands last — what
+            // the flags test's own checks require (tests/shift_alias.rs,
+            // .git/openloop-ref/flags.png; X == Y there, so both readings
+            // agree on the reference screens).
             0x6 => {
-                let lsb = self.v[x] & 1;
-                self.v[x] >>= 1;
+                let lsb = self.v[y] & 1;
+                self.v[x] = self.v[y] >> 1;
                 self.v[15] = lsb;
             }
             0x7 => {
@@ -301,8 +306,8 @@ impl Chip8 {
                 self.v[15] = u8::from(!borrow);
             }
             0xE => {
-                let msb = self.v[x] >> 7;
-                self.v[x] <<= 1;
+                let msb = self.v[y] >> 7;
+                self.v[x] = self.v[y] << 1;
                 self.v[15] = msb;
             }
             _ => return Err(RomError::Invalid),
