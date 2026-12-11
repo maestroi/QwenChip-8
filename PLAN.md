@@ -85,7 +85,7 @@ evidence pasted) comes last, in M8.
   reference picture decides); quirks defaults chosen
   and documented in a comment/README section. (check: `sh
   scripts/checks/m3.sh`)
-- [ ] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
+- [x] M4 Evidence gate exists and ratchets: `scripts/evidence.sh` runs the CLI
   headless on known input, writes `.git/openloop-evidence/frame.ppm` +
   `evidence.txt`, fails below `evidence.min` (raise-only), and verify.sh
   prints "Evidence ratchet". The floor is weak today: `evidence.min` is 1, so
