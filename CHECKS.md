@@ -20,7 +20,12 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   suite README's documented logo screens). Can fail: seen exit 1 "mismatch
   2048 px" with the pre-fix RGB-exact/bicubic comparison, and exit 1 when the
   reference is deliberately swapped for a solid-white PNG
-  (tests/test_m2_refs.py, both directions). Evidence:
+  (tests/test_m2_refs.py, both directions), and exit 1 "mismatch 1 px" when
+  the real reference is perturbed by a single 12x12 block
+  (tests/test_m2_strength.py — proves the ratchet catches single-pixel-scale
+  defects proportionally, audited 2026-12-11: ref luminance 106/196 straddle
+  the 127 threshold, refs byte-identical to upstream, inverted frame -> 2048).
+  Evidence:
   .git/openloop-evidence/m2-chip-8-logo.ppm + m2-ibm-logo.ppm)
 
 **Failing / inconclusive ground truth (2026-12-11, run once each):**
