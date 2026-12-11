@@ -1,4 +1,4 @@
-fix: TUI paddle key '7' mapping (deterministic leg) — check passes:
-$ cargo test -p chip8-cli            -> exit 0 (all chip8-cli tests pass, incl. new tui_key_map "2 passed; 0 failed")
-$ ./verify.sh                        -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0
-RED seen first on the pre-change mapping: "assertion `left == right` failed ... left: None, right: Some(7)"
+fix: TUI paddle key '7' end-to-end leg — check passes:
+$ python3 tests/test_tui_paddle_keys.py -> "(a) stability control OK: no-key row-30 span identical (6 px) / (b) '7' burst moved row 30: (30..35) -> (2..7) / exit 0, terminal restored — tui paddle key '7': PASS" exit 0 (3/3 runs)
+$ ./verify.sh -> "== PASS: format, build, tests, clippy, evidence ratchet" exit 0
+Negative control: /tmp clone with the `b'7' => Some(0x7)` arm removed -> "(a) stable, (b) row 30 span unchanged after a '7' burst ((30, 31, 32, 33, 34, 35))" exit 1 (RED seen).
