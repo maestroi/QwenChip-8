@@ -71,6 +71,29 @@ pub fn status_line(info: &crate::RomInfo, beep: bool) -> String {
     line
 }
 
+/// Ball-loss feedback (PLAN.md fix item: "Losing the ball gives no feedback").
+/// br8kout clears the screen when the ball drops and silently redraws the
+/// bricks. Measured on the real ROM (headless, no keys, 7 inst/frame): the
+/// screen goes from 289 or 205 lit pixels to 0 at frames 340, 864, 1386, ...;
+/// between losses the count sits at ~289-301 and a brick hit removes <=8 px,
+/// so a fall from >= LIT_MIN_BRICKS lit pixels to < LIT_MAX_EMPTY can only
+/// be the ball-loss reset.
+pub const LIT_MIN_BRICKS: usize = 100;
+pub const LIT_MAX_EMPTY: usize = 32;
+/// Frames the "BALL LOST" banner stays up: the ROM's brick redraw takes
+/// ~60 frames (~1 s at the 60 fps draw rate), so 90 frames (~1.5 s) covers
+/// the clear and the start of the restart.
+pub const BALL_LOST_FRAMES: u32 = 90;
+/// The banner text shown while `lost_frames` is counting down.
+pub const BALL_LOST_TEXT: &str = "BALL LOST";
+
+/// True when the screen just cleared: `prev_lit` pixels were on screen and
+/// `lit` is now nearly empty — br8kout's ball-loss reset (see the constants
+/// for the measured frames this rule fires on, and only on).
+pub fn ball_lost_just(prev_lit: usize, lit: usize) -> bool {
+    prev_lit >= LIT_MIN_BRICKS && lit < LIT_MAX_EMPTY
+}
+
 /// Run the TUI: `start` (a ROM path) jumps straight into that game; without
 /// it, the ROM list opens first. Always restores the terminal on the way out.
 pub fn run(roms_dir: &Path, start: Option<PathBuf>) -> Result<(), String> {
@@ -139,6 +162,14 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
     // hold keeps refreshing it through the terminal's auto-repeat and slides.
     let mut held: HashMap<u8, Instant> = HashMap::new();
     const HOLD: Duration = Duration::from_millis(150);
+    // Ball-loss feedback: watch the lit-pixel count for the screen-clear
+    // reset (measured on br8kout: 289/205 -> 0 at frames 340, 864, ...),
+    // then show the banner while the ROM restarts. The label names br8kout
+    // specifically — another ROM clearing its screen must not be told it
+    // lost a ball.
+    let ball_feedback = name.to_lowercase().contains("br8kout");
+    let mut prev_lit = 0usize;
+    let mut lost_frames = 0u32;
 
     loop {
         if event::poll(Duration::from_millis(16)).map_err(|e| format!("input: {e}"))? {
@@ -177,7 +208,13 @@ fn play_game(out: &mut Stdout, path: &Path) -> Result<(), String> {
             }
             chip.tick();
         }
-        draw_game(out, &chip, &info, paused)?;
+        let lit = chip.screen().iter().flatten().filter(|b| **b).count();
+        if ball_feedback && ball_lost_just(prev_lit, lit) {
+            lost_frames = BALL_LOST_FRAMES;
+        }
+        lost_frames = lost_frames.saturating_sub(1);
+        prev_lit = lit;
+        draw_game(out, &chip, &info, paused, lost_frames > 0)?;
     }
 }
 
@@ -247,6 +284,7 @@ fn draw_game(
     chip: &Chip8,
     info: &crate::RomInfo,
     paused: bool,
+    lost: bool,
 ) -> Result<(), String> {
     let (w, h) = terminal::size().map_err(|e| format!("terminal size: {e}"))?;
     let x0 = w.saturating_sub(64) / 2;
@@ -256,6 +294,18 @@ fn draw_game(
     let mut buf = String::new();
     for (i, row) in half_block_rows(chip.screen()).iter().enumerate() {
         let _ = write!(buf, "\x1b[{};{}H{}", y0 + i as u16 + 1, x0 + 1, row);
+    }
+    if lost {
+        // Centred in the 64-column picture, on the middle half-block row,
+        // in red so it reads as feedback over the restarting game.
+        let col = x0 + (64_u16.saturating_sub(BALL_LOST_TEXT.chars().count() as u16)) / 2 + 1;
+        let _ = write!(
+            buf,
+            "\x1b[{};{}H\x1b[31m{}\x1b[37m",
+            y0 + 9,
+            col,
+            BALL_LOST_TEXT
+        );
     }
     let mut status = status_line(info, chip.sound_timer() > 0);
     if paused {
