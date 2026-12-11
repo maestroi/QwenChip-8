@@ -99,7 +99,7 @@ evidence pasted) comes last, in M8.
   increment so verify.sh stays green. (check: `python3 -m unittest
   tests.test_paddle_docs` exits 0 and `! grep -rn 'A and D' roms/LICENSES.md
   && grep -rn '7 and 9' roms/LICENSES.md`)
-- [ ] fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places —
+- [x] fix: ACCEPTANCE.md claims the br8kout paddle uses A/D in TWO places —
   line 6 ("paddle keys A and D (per LICENSES.md)") and M6 ("paddle moves with
   A/D") — while roms/LICENSES.md now documents the hex keys 7 and 9 (the ux
   probe measured that only 7/9 move the paddle; a/d byte-identical to
