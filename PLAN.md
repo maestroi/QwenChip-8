@@ -178,7 +178,7 @@ post-MVP polish, not an MVP blocker
   (same NOTES.md ruling as the M6 [ux] item; QA reviews the content).
   (check: `grep -q '^- \[ux\] M7 TUI report' NOTES.md &&
   grep -A25 '^- \[ux\] M7 TUI report' NOTES.md | grep -q 'Esc'`)
-- [ ] fix: TUI ignores the digit keys '5' and '8' — Danm8ku's own control
+- [x] fix: TUI ignores the digit keys '5' and '8' — Danm8ku's own control
   digits are half-dead in the TUI (2026-12-11 [ux] M7 report measured: digit
   '5' and '8' leave the title band at 307 px with no craft, while '7'/'9' and
   'w' start play; chip8-cli/src/tui.rs key_from_byte has no b'5'/b'8' arms and
