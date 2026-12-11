@@ -27,10 +27,12 @@ milestone it proves, so regressions can be found automatically. Exit 0 = pass.
   ("bottom-6-rows identical ... input may not reach the core", exit 1); a
   frozen framebuffer -> the all-differ leg fails.
   Weak: proves the paddle region and frame liveness only — brick vanishing
-  and score change (GOAL #1 "score changes") are covered by no automated
+  and score change (GOAL #1 "score changes") were covered by no automated
   check; the 2026-12-11 [ux] report saw bricks vanish but ruled score
-  "CANNOT TELL" (rows 0-1 never lit). The PLAN score fix item decides
-  whether that leg is achievable at all.)
+  "CANNOT TELL" (rows 0-1 never lit). RESOLVED 2026-12-11: the ROM draws no
+  score at all — see br8kout-score-ruling below.)
+
+- **br8kout-score-ruling** (M6/GOAL #1): `python3 -m unittest tests.test_br8kout_score_ruling` (2026-12-11; pins the no-score ruling: (1) roms/br8kout.ch8 is byte-identical to the chip8Archive reference ROM (sha256 a1589caa... + 199 B, cmp-verified before recording), (2) the score region (rows 0-1) never shows digit-like lighting — sampled every 30 frames to f1200, measured max 4 lit px (the ball's trail; move-ball draws the ball at old+new position), digits would need >=8. Can fail: seen RED on a doctored ROM (one byte flipped) -> "'c8d58d4a...' != 'a1589caa...'" and on roms/1-chip8-logo.ch8 (full-screen) -> "15 not less than 8 : rows 0-1 lit=15 at frame 30" — real wrong values, not vacuous. BR8KOUT_ROM env overrides the ROM for those controls.)
 
 - **m2-logo** (M2): `sh scripts/checks/m2.sh` (2026-12-11; renders
   `roms/1-chip8-logo.ch8` + `roms/2-ibm-logo.ch8` 30 headless frames, both
