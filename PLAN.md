@@ -110,33 +110,6 @@ post-MVP polish, not an MVP blocker
   exits 0)
 ## Phase 4 — Milestone M7: Danm8ku
 
-- [x] M7 Danm8ku headless proof (proxy for the human check): title frame
-  non-blank and shows its title; a frame after a scripted key press differs
-  from the title frame — play starts, craft moves and fires. (2026-12-11:
-  `m7.sh` passes on the input-changes-frame leg alone — the post-start screen
-  is a sparse bullet pattern, so craft movement/firing is NOT yet proven;
-  M7 closes only when the check shows play actually starting, sharpening
-  `m7.sh` if needed. The blank-frame core fix landed 2026-12-11 — see
-  CHECKS.md danm8ku-title.) (check: `sh scripts/checks/m7.sh`)
-- [x] [ux] Tester plays Danm8ku in the real TUI over SSH: title visible, key
-  press starts play, craft sits low and shoots upward while bullets descend.
-  Findings appended to NOTES.md as a bullet starting "- [ux] M7 TUI report"
-  (same NOTES.md ruling as the M6 [ux] item; QA reviews the content).
-  (check: `grep -q '^- \[ux\] M7 TUI report' NOTES.md &&
-  grep -A25 '^- \[ux\] M7 TUI report' NOTES.md | grep -q 'Esc'`)
-- [x] fix: TUI ignores the digit keys '5' and '8' — Danm8ku's own control
-  digits are half-dead in the TUI (2026-12-11 [ux] M7 report measured: digit
-  '5' and '8' leave the title band at 307 px with no craft, while '7'/'9' and
-  'w' start play; chip8-cli/src/tui.rs key_from_byte has no b'5'/b'8' arms and
-  nothing user-facing documents the 'w'/'s' hex-keypad aliases). Add
-  `b'5' => Some(0x5)` and `b'8' => Some(0x8)` arms, keeping 'w'/'s'; do NOT
-  reopen the closed '7'/'9' mapping, held-key scheduling or direction items.
-  TDD red-first: extend chip8-cli/tests/tui_key_map.rs (assertions
-  key_from_byte(b'5') == Some(5) and key_from_byte(b'8') == Some(8)) and see
-  them RED on the pre-change mapping before adding the arms; e2e leg: the
-  ux-m7-tui pty probe (.git/openloop-evidence/ux-m7-tui/harness2.py shape)
-  then shows digit '5' clearing the title band and spawning the craft.
-  (check: `cargo test -p chip8-cli --test tui_key_map` exits 0)
 - [x] [ux] re-check: after the '5'/'8' digit arms land, re-run the M7 TUI
   session (harness in .git/openloop-evidence/ux-m7-tui/): digit '5' starts
   play, digit '8' moves the craft, '7'/'9' unchanged, Esc restores the
