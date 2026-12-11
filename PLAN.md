@@ -74,6 +74,28 @@ running its `(check: ...)` command and seeing its real output.
   6-keypad ROM responds to a tap, the 100-col list shows whole descriptions and an
   intact footer, and ball loss shows feedback. (check: manual tmux play, captures in
   .git/openloop-evidence)
+- [ ] fix: Danm8ku title never shows the DANM8KU logo (T1, urgent — CPU correctness ahead
+  of features that depend on it): in the TUI only the animated border appears. Root cause
+  confirmed in chip8-core/src/lib.rs (FX55/FX65 leave I unchanged, lines ~362-370, doc
+  line 13): plain CHIP-8 / Octo defaults advance I by x+1, and danm8ku.8o steps its title
+  bitmap with `load v0` (i += 1), so byte 0 is drawn ten times. Make FX55/FX65 advance I by
+  x+1, and turn the m4 title assertion — a self-counted pixel threshold (the border alone
+  gives 345 px, so it passed on the wrong screen) — into a ratchet against the known-good
+  title bitmap in danm8ku.8o (REFERENCES.md): the mismatch against the source bitmap may
+  not grow and must reach 0 when the core fix lands. Re-run m2/m3/m5/m6/m7 after the core
+  change so no other ROM regresses. (check: `./check.sh m4` — title rows compared against
+  the danm8ku.8o bitmap, mismatches=0, red on the current binary until the fix lands; then
+  `./verify.sh` green)
+- [ ] fix: `--screenshot` writes an invalid PPM (T2, urgent — human ticket) — header
+  "P6\n64 32\n255\n" followed by 2048 bytes (1 byte/pixel; P6 needs 6144): `identify
+  out.ppm` fails "unable to read image data" and PIL silently pads to a wrong image, so the
+  README's "Netpbm P6 64x32 PPM" cannot be opened. Write real P6 (expand each pixel to RGB)
+  or a header matching the data. check.sh m6's 2061-byte pin is a golden recorded from our
+  own invalid output — replace it in this same increment with a real-reader assertion
+  (`identify`, or python3 parsing P6 as RGB triplets), do not keep it. (check:
+  `./target/debug/chip8-cli --headless --frames 60 --screenshot /tmp/opencode/x.ppm
+  roms/br8kout.ch8 && identify /tmp/opencode/x.ppm` prints image info, rc=0; and
+  `./check.sh m6` green on the real-reader contract)
 - [ ] fix: 6-keypad (and any release-waiting ROM) ignores every key after the first tap in the
   TUI — the list promises "press each of the 16 keys to see it light", but 24 consecutive taps
   across two runs (0.4 s and 1.0 s cadence) produced zero pixel change after the first
@@ -81,13 +103,6 @@ running its `(check: ...)` command and seeing its real output.
   synthesised release reach the ROM for every tap. (check: tmux 100x40, 6-keypad, tap 1 2 3 4
   with ~0.5 s between — each tap must change the screen; extend checks/tui_tap.py to multi-key
   taps and see it red on the current binary first.)
-- [ ] fix: `--screenshot` writes an invalid PPM — header "P6\n64 32\n255\n" followed by 2048
-  bytes (1 byte/pixel; P6 needs 6144): `identify out.ppm` fails "unable to read image data" and
-  PIL silently pads to a wrong image, so the README's "Netpbm P6 64x32 PPM" cannot be opened.
-  Write real P6 (expand each pixel to RGB) or a header matching the data. (check:
-  `./target/release/chip8-cli --headless --frames 60 --screenshot /tmp/opencode/x.ppm
-  roms/br8kout.ch8 && identify /tmp/opencode/x.ppm` prints image info, rc=0; update check.sh
-  m6's 2061-byte contract with it.)
 - [ ] fix: danm8ku ignores space/Enter — the keys a person tries first to start a game — and the
   waiting screen shows no prompt (waves only), so the player must guess WASD from the status
   line. Accept the usual start keys or show an explicit "press a key to start" hint. (check:

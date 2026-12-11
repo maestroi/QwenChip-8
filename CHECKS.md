@@ -37,7 +37,11 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   title screen shows, a key press starts the game, the ship moves with W A S D
   (hex 5 7 8 9), bullet waves appear. Exit 0 = all of it (real output:
   `m4 ok: title 345px, key starts game (66px), WASD moves ship, bullets 4->44
-  mid-field px`).
+  mid-field px`). WEAK (T1, 2026-12-11): the title assertion counts pixels —
+  the animated border alone reaches 345 px, so this check passed while the
+  DANM8KU logo was never drawn (FX55/FX65 leave I unchanged; danm8ku needs
+  I += x+1). The top PLAN.md fix: increment converts it to a comparison against
+  the danm8ku.8o title bitmap (ratchet: mismatches may not grow, 0 when fixed).
 - **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
   reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
   never vendored). Box-downscale the 12x reference to 64x32 and count mismatching
@@ -134,7 +138,10 @@ acceptance-harness increment, and a lead run of every milestone target m2–m7):
   and writes a `P6 64 32` PPM of exactly 2061 bytes; a bogus path and an empty
   ROM each give one `chip8-cli:`-prefixed line, exit 1, never "panicked". Exit
   0 = all of it (real output: `m6 ok: headless contract holds (valid run, bogus
-  path, empty ROM)`).
+  path, empty ROM)`). WEAK (T2, 2026-12-11): the 2061-byte size pin is a golden
+  recorded from our own output, and the stream is not a valid P6 (1 byte/px under
+  a P6 header — `identify` rejects it); the T2 fix: increment replaces the pin
+  with a real-reader assertion.
 - **navigation-pty** (M7): `./check.sh m7` — python3-pty drives the real binary:
   Esc in a game returns to the list, Esc in the list quits, and the terminal is
   clean after both (cursor visible, echo on, prompt on a clean line). Exit 0 =

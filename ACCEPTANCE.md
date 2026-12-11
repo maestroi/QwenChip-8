@@ -5,7 +5,8 @@ a CHIP-8 emulator played in the terminal. ROMs [known, roms/LICENSES.md]: Timend
 fixtures 1-chip8-logo…7-beep.ch8 (GPL-3.0) and, from chip8Archive (CC0), br8kout.ch8 (Breakout-style
 brick game, SharpenedSpoon) and danm8ku.ch8 (bullet-dodging game, buffi). [known via xxd -l 16] all
 .ch8 files begin with program code, not a header (e.g. br8kout starts `12 9f` = jump to 0x29f);
-CHIP-8 ROMs load at 0x0000 [from memory]. No reference images exist in this repo [known, find];
+CHIP-8 ROMs load at 0x200 [ruled by LESSONS/chip8-core: br8kout's leading JP only lands on
+code at 0x200; the earlier "0x0000" note was wrong]. No reference images exist in this repo [known, find];
 ground truth is the URLs in REFERENCES.md (fetched, not vendored).
 
 M1: Workspace builds — root `Cargo.toml` with members chip8-core/chip8-cli exists and `./verify.sh`
