@@ -115,18 +115,30 @@ evidence pasted) comes last, in M8.
   2026-12-11 run 11. Content strength comes from QA reviewing the pasted
   output.) (check: `grep -q '^- \[ux\] M6 TUI-over-SSH report' NOTES.md &&
   grep -A25 '^- \[ux\] M6 TUI-over-SSH report' NOTES.md | grep -q 'Esc'`)
-- [ ] fix: TUI paddle key '7' visibly moves the paddle — diagnosis is already
-  in NOTES.md (2026-12-11 ux report: chip8-cli/src/tui.rs key_from_byte has no
-  '7'/'9' arms, no stdin byte maps to key 0x9, evidence
-  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt). Write
-  tests/test_tui_paddle_keys.py FIRST and see it RED on the current tui.rs:
-  it drives the built `chip8-cli --tui roms/br8kout.ch8` under a python3 pty
-  (TERM set, 80x24), sends a '7' burst, decodes the half-block frames into a
-  64x32 grid and asserts the lit row-30 span DIFFERS from the no-key baseline
-  x30-35 — never "moves and comes back", which passes trivially when the key
-  is inert (exactly why attempt 1's test went green on the pre-change code) —
-  then add the '7' -> CHIP-8 key 0x7 arm in key_from_byte (keep the existing
-  matrix aliases) and see it green. (check:
+- [ ] fix: TUI paddle key '7' visibly moves the paddle — mapping leg. The
+  diagnosis is already in NOTES.md (2026-12-11 ux report: chip8-cli/src/tui.rs
+  key_from_byte has no '7' arm — only `b'r' => Some(0x7)` — evidence
+  .git/openloop-evidence/ux-m6-tui/probe2-key-experiments.txt); do NOT
+  re-investigate. Write tests/test_tui_paddle_keys.py FIRST: a python3 pty
+  harness (TERM set, 80x24, absolute-deadline idle drain — the two gotchas the
+  ux report records) that builds and drives `chip8-cli --tui roms/br8kout.ch8`,
+  decodes half-block frames into a 64x32 grid, captures a no-key baseline
+  span, sends a '7' burst and asserts the lit row-30 span DIFFERS from the
+  baseline — never assert "moves and comes back" or any other form that holds
+  when the key is inert (that trivially-green assertion is exactly why attempt
+  1 passed on the pre-change code). Run it on the current tree and see it RED
+  ('7' unmapped, span stays at the baseline), then add the `b'7' => Some(0x7)`
+  arm in chip8-cli/src/tui.rs key_from_byte (keep the existing 'r' alias) and
+  see it green. (check: `python3 tests/test_tui_paddle_keys.py` exits 0)
+- [ ] fix: TUI paddle key '7' response is durable and reproducible — extend
+  tests/test_tui_paddle_keys.py with three assertions: (a) the shifted row-30
+  span persists >=1s after the burst ends (no snap-back to baseline), (b) a
+  fresh second pty session reproduces the shift, (c) a 15-press burst shifts
+  the span further than a single tap. Because the repo at this point already
+  maps '7', prove the extension is not trivially green before landing it:
+  copy the extended test into a /tmp clone with the `b'7'` arm temporarily
+  removed, run it there and see it RED (the negative-control red attempt 1
+  never produced), restore, then run it green on the repo. (check:
   `python3 tests/test_tui_paddle_keys.py` exits 0)
 - [ ] fix: TUI paddle key '9' visibly moves the paddle the other way — extend
   tests/test_tui_paddle_keys.py with a '9'-burst assertion (row-30 span moves
