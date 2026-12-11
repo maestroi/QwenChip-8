@@ -78,7 +78,7 @@ running its `(check: ...)` command and seeing its real output.
   targets. Every target fails closed until its milestone really passes.
   (check: `./check.sh --list` prints the eight milestone targets and exits 0)
 
-- [ ] [devops] CI and release early, so every push from here on is measured and
+- [x] [devops] CI and release early, so every push from here on is measured and
   the product can ship: `.github/workflows/ci.yml` on push and pull request
   running `./verify.sh` (fmt, build, tests, clippy `-D warnings`) on stable
   linux; `.github/workflows/release.yml` on a `v*` tag that verifies the tag
