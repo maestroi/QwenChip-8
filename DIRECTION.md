@@ -1,26 +1,25 @@
 # DIRECTION.md — qwenchip-8
 
-**Focus:** The MVP's last blocking defect: TUI held-key direction. First unchecked
-item — write tests/test_tui_hold_key.py and make
-`python3 tests/test_tui_hold_key.py && ./verify.sh` exit 0: held '7' repeats move
-the paddle monotonically >=8px in 1s, SAME direction as headless hold-7 (RIGHT,
-x58-63), no stalls. The scheduling fix and '7'/'9' mapping are landed; find and fix
-the direction defect (measure first — both paths send key 0x7, so the cause is not
-yet proven to be the TUI). Then the score item, then the [ux] M6 re-check.
+**Focus:** The last open MVP defect: Br8kout "score changes" (GOAL #1 / ACCEPTANCE
+M6) — the first unchecked item. Decide what roms/br8kout.ch8 actually draws (inspect
+its data against the chip8Archive reference for this ROM): either score digits appear
+after a scripted brick hit (measured score-region pixel change pasted in NOTES.md) or
+record the no-score ruling and edit ACCEPTANCE M6. Proof: `sh scripts/checks/m6.sh`
+exits 0 plus the NOTES.md bullet; QA-PASS closes it. Then the [ux] M6 re-check, then
+the docs item.
 
-**Parked:** M7 Danm8ku and all of Phase 5 stay after the MVP. m8.sh's single
-failure (missing root `version` line) already has an equivalent unchecked M8 item —
-do not pull it forward, do not duplicate it. The --help / tui.rs docs item is polish
-and stays below all MVP-blocking work. 5-quirks is a non-goal. No wiring increment
-is owed: the ROMs run end to end headless and the TUI draws and exits cleanly. Do
-not reopen the landed held-key scheduling fix or the '7'/'9' mapping.
+**Parked:** M7 Danm8ku, the --help/tui.rs docs polish and all of Phase 5 stay after
+the MVP. m8.sh's version-line failure is covered by the open M8 item — do not pull it
+forward, do not duplicate it. Do not reopen the landed '7'/'9' mapping or held-key
+scheduling fix, and do not re-investigate TUI direction: resolved as a post-wrap f90
+measurement artifact (true: 7=LEFT, 9=RIGHT; the TUI agrees). 5-quirks is a non-goal.
 
-**Watch:** run 17, each ground truth once: evidence.sh, verify.sh, m1–m7 exit 0;
-m8 exit 1 solely on the version lines (open item exists — no new increment).
-Pattern unchanged: all headless ground truth green while the TUI e2e key direction
-is the only open MVP defect. The TUI key area has consumed five sessions (three
-rejected paddle-key attempts, one hold-key attempt, then the landed fix) — the
-remaining defect is one focused fix; do not re-investigate the landed legs.
+**Watch:** run 18, each ground truth once: evidence.sh, verify.sh, m1–m7 exit 0; m8
+exit 1 solely on the version lines (open item — no new increment). The TUI key area
+consumed six sessions and is now closed; the score leg (rows 0-1 never lit in the M6
+session) is the only unproven GOAL #1 claim left. LESSONS.md line 33 still calls the
+direction an OPEN MVP defect — stale; the playbook should refresh it (DIRECTION
+outranks it meanwhile).
 
 **Rulings:**
 - MVP is M6 (Br8kout played in the TUI, proven headless); M1–M5 are the
@@ -66,16 +65,13 @@ remaining defect is one focused fix; do not re-investigate the landed legs.
   dependency — held-key fix, then score fix (both MVP-blocking defects of
   GOAL success item 1), then the [ux] M6 re-check (so it observes the fixed
   product once), and the --help/tui.rs docs item demoted below them as polish.
-  Next work: held-key release, then score, then the re-check.
-- (2026-12-11, run 17) Ground truth once each: evidence.sh, verify.sh, m1–m7
-  exit 0; m8 exits 1 solely on the missing version lines — the open M8 item
-  covers it, so no new increment and no re-plan (PLAN.md unchanged this run).
+- (2026-12-11, run 18) The TUI key area is CLOSED: the held '7' direction item
+  went green test-only (increment c7e82e4, QA-PASS, archived) — the "defect"
+  was a post-wrap f90 sample; true directions 7=LEFT, 9=RIGHT, TUI agrees.
   The held-key scheduling fix and '7'/'9' mapping are landed and QA-verified:
-  do not reopen them. The single open MVP defect is the e2e direction (TUI
-  held '7' drives toward the LEFT wall; headless hold-7 reaches the RIGHT wall
-  x58-63); the first unchecked item owns it, its negative control reverts the
-  scheduling fix, and the cause must be measured before fixing (both paths send
-  key 0x7). Order unchanged: direction -> score -> [ux] re-check -> docs -> M7.
-  Dropped two discharged rulings to hold the 10-bullet cap: the "CI moved to
-  Phase 5" ruling (its placement and rationale live in PLAN.md Phase 5) and the
-  SIGPIPE ruling (preserved verbatim in LESSONS.md and subsumed by run 14).
+  do not reopen them. The last open MVP defect is the score item (first
+  unchecked); order: score -> [ux] M6 re-check -> docs -> M7. LESSONS.md line
+  33 ("OPEN MVP defect ... held '7' drives LEFT") is stale — DIRECTION
+  outranks it; the playbook should refresh it. Dropped the run 17 ruling: its
+  direction-defect content and "first unchecked item owns direction" are
+  discharged by this run's green increment.
