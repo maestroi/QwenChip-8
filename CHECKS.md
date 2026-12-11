@@ -1,14 +1,18 @@
 # CHECKS.md — ground-truth checks (one bullet per check that passes right now)
 
-No ground-truth check passes right now (fresh bootstrap: no code exists, no binary).
-The repo gate `./verify.sh` fails with `verify.sh: FAIL: no Cargo.toml` — the expected
-fresh-state failure recorded in ACCEPTANCE.md M1, already covered by the unchecked
-`[skeleton]` and `[M1]` items in PLAN.md. No ROM or reference-compare check can run
-until `chip8-cli` exists.
-
-When a check passes, add a bullet in this format, tagged with the milestone it proves:
+Checks that pass right now (2026-12-11, skeleton increment):
 
 - **verify** (M1): `./verify.sh` — exits 0 printing `PASS: fmt, build, tests, clippy`.
+  Seen failing for real: `no Cargo.toml` on the fresh bootstrap, and a clippy
+  `-D warnings` failure (unnecessary_lazy_evaluations) during the skeleton work.
+- **ibm-reference** (M5, partial): headless 2-ibm-logo compared against the
+  reference picture fetched by the loop (`.git/openloop-ref/ibm-logo.png`,
+  never vendored). Box-downscale the 12x reference to 64x32 and count mismatching
+  pixels; exit 0 only at zero mismatches. Real output: `ibm mismatches: 0`, exit 0.
+  Seen failing on deliberately wrong input: same comparison against
+  1-chip8-logo's screen gives `mismatches: 546`, exit 1.
+  Command:
+  `./target/debug/chip8-cli --headless --frames 10 --screenshot /tmp/opencode/ibm.ppm roms/2-ibm-logo.ch8 && python3 -c "from PIL import Image; d=open('/tmp/opencode/ibm.ppm','rb').read(); ours=Image.frombytes('L',(64,32),bytes(d[13:])); ref=Image.open('.git/openloop-ref/ibm-logo.png').convert('L').resize((64,32),Image.BOX); m=sum(1 for x,y in zip(ref.getdata(),ours.getdata()) if (x>127)!=(y>127)); print('ibm mismatches:',m); raise SystemExit(1 if m else 0)"`
 
 Weak-check notes (checks to strengthen or not trust as sole proof):
 

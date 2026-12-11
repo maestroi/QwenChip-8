@@ -1,0 +1,4 @@
+[skeleton] check (PLAN.md) — run 2026-12-11:
+$ ./target/debug/chip8-cli --headless --frames 300 --screenshot /tmp/opencode/skel.ppm roms/br8kout.ch8
+exit 0; PPM header bytes: P6 64 32 255 (Netpbm P6, 64x32, 2061 bytes, 288 lit pixels = bricks/ball/paddle)
+./verify.sh → exit 0, "PASS: fmt, build, tests, clippy" (26 tests: 14 opcodes, 1 timer, 8 cli, 3 tui)
