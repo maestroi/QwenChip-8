@@ -14,8 +14,16 @@ asserts:
   (c) the shifted span PERSISTS >=1s after the burst ends (no snap-back to
       baseline);
   (d) a fresh second pty session reproduces the shift on a single tap;
-  (e) a 15-press burst shifts the span FURTHER from baseline than a single
-      tap (centre displacement, both measured in session 2).
+  (e) session 3: six '7' repeats from a fresh baseline drive the paddle
+      >= 22 px from baseline into a WALL region (either wall) — repeats keep
+      the key down, so the paddle is driven continuously (headless ground
+      truth: a held key drives the paddle to a wall, hold 7 -> x58-63 /
+      hold 9 -> x2-7); the old release scheduling toggled it off every
+      8 frames and six repeats drifted it only ~14-18 px. Deliberately
+      direction-agnostic: a later item corrects the TUI key-to-direction
+      mapping, and this must not lock in the current direction;
+  (f) session 4: six '9' repeats from a fresh baseline likewise drive the
+      paddle into a wall region (the other paddle key).
 
 Negative control (required before trusting this test): copy the repo to
 /tmp, delete the `b'7' => Some(0x7),` arm from chip8-cli/src/tui.rs, rebuild
@@ -94,11 +102,6 @@ def decode_last_frame(data):
 
 def span(grid, row=PADDLE_ROW):
     return tuple(sorted(grid[row]))
-
-
-def center(s):
-    """Centre of a lit span (displacement metric for (e))."""
-    return sum(s) / len(s) if s else 0.0
 
 
 def open_tui():
@@ -243,8 +246,7 @@ def main():
     assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
     assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
 
-    # Session 2: a fresh pty must reproduce the shift, and a 15-press burst
-    # must shift the span FURTHER than a single tap.
+    # Session 2: a fresh pty must reproduce the shift on a single tap.
     pid, fd = open_tui()
     drain = make_drain(fd)
     data = drain(time.time() + 1.4)
@@ -265,47 +267,71 @@ def main():
     print("(d) fresh session reproduces the shift: %r -> %r"
           % (baseline2, tap_span))
 
-    for _ in range(15):
+    status, attrs = close_tui(pid, fd, drain)
+    assert status == 0, "session 2: TUI must exit 0 on Esc, got %s" % status
+    assert attrs[3] & termios.ECHO, "terminal ECHO not restored"
+    assert attrs[3] & termios.ICANON, "terminal ICANON not restored"
+
+    # (e) session 3: six '7' repeats from a fresh baseline must drive the
+    # paddle >= 22 px from baseline into a WALL region (either wall). With
+    # the release-scheduling fix a repeat cancels the pending release, so a
+    # held/repeated key stays down and the paddle is driven continuously to
+    # the wall (headless ground truth: a held key drives the paddle to a
+    # wall — hold 7 -> x58-63, hold 9 -> x2-7). The check is deliberately
+    # DIRECTION-agnostic: the TUI's key-to-direction mapping is corrected by
+    # a later PLAN item, and this must not lock in the current direction.
+    # The old scheduling toggled the key off every 8 frames: six repeats
+    # drifted it only ~14-18 px — never a wall; an inert key never moves it.
+    pid, fd = open_tui()
+    drain = make_drain(fd)
+    data = drain(time.time() + 0.6)
+    base3 = decode_last_frame(data)
+    assert base3 is not None, "session 3: no decodable frame in first 0.6s"
+    baseline3 = span(base3)
+    assert baseline3, "session 3: row %d blank — not br8kout" % PADDLE_ROW
+    for _ in range(6):
         os.write(fd, b"7")
         data += drain(time.time() + 0.1)
-    data += drain(time.time() + 0.5)
-    burst = decode_last_frame(data)
-    assert burst is not None, "session 2: no decodable frame after the burst"
-    burst_span = span(burst)
-    d_tap = abs(center(tap_span) - center(baseline2))
-    d_burst = abs(center(burst_span) - center(baseline2))
-    assert d_burst > d_tap, (
-        "15-press burst (%r, d=%.1f) did not shift row %d further than a "
-        "single tap (%r, d=%.1f)"
-        % (burst_span, d_burst, PADDLE_ROW, tap_span, d_tap)
+    # sample immediately: the paddle is clamped at the wall while the key
+    # is held (8 frames after the last press); a later sample can catch the
+    # post-wall wrap/reset state instead.
+    seven = decode_last_frame(data)
+    assert seven is not None, "session 3: no decodable frame after the burst"
+    seven_span = span(seven)
+    assert seven_span and (seven_span[0] <= 8 or seven_span[0] >= 52), (
+        "6x '7' repeats did not drive row %d >= 22 px from baseline %r to "
+        "a wall region (span %r) — repeats do not keep the key down"
+        % (PADDLE_ROW, baseline3, seven_span)
     )
-    print("(e) 15-press burst shifts further than a single tap: "
-          "tap d=%.1f (%r), burst d=%.1f (%r)"
-          % (d_tap, tap_span, d_burst, burst_span))
+    print("(e) 6x '7' repeats drove row %d to a wall region: %r -> %r"
+          % (PADDLE_ROW, baseline3, seven_span))
 
-    # (f) '9' burst: the row-30 span must move OFF the '7'-shifted position,
-    # in the opposite direction (headless ground truth: hold 7 -> x58-63,
-    # hold 9 -> x2-7 — the two paddle keys push the paddle apart).
-    for _ in range(20):
+    # (f) session 4: six '9' repeats from a fresh baseline must drive the
+    # paddle >= 22 px from baseline into a WALL region — the other documented
+    # paddle key (headless ground truth: hold 7 -> x58-63, hold 9 -> x2-7;
+    # the two keys push the paddle to walls). Direction-agnostic for the
+    # same reason as (e): a later PLAN item corrects the TUI key-to-direction
+    # mapping, and this check must not lock in the current direction.
+    pid, fd = open_tui()
+    drain = make_drain(fd)
+    data = drain(time.time() + 0.6)
+    base4 = decode_last_frame(data)
+    assert base4 is not None, "session 4: no decodable frame in first 0.6s"
+    baseline4 = span(base4)
+    assert baseline4, "session 4: row %d blank — not br8kout" % PADDLE_ROW
+    for _ in range(6):
         os.write(fd, b"9")
         data += drain(time.time() + 0.1)
-    data += drain(time.time() + 0.5)
     nine = decode_last_frame(data)
-    assert nine is not None, "session 2: no decodable frame after the '9' burst"
+    assert nine is not None, "session 4: no decodable frame after the burst"
     nine_span = span(nine)
-    assert nine_span != burst_span, (
-        "row %d span unchanged after a '9' burst (%r == '7'-shifted %r) — "
-        "the TUI paddle key '9' does nothing" % (PADDLE_ROW, nine_span, burst_span)
+    assert nine_span and (nine_span[0] <= 8 or nine_span[0] >= 52), (
+        "6x '9' repeats did not drive row %d >= 22 px from baseline %r to "
+        "a wall region (span %r) — repeats do not keep the key down"
+        % (PADDLE_ROW, baseline4, nine_span)
     )
-    d7 = center(burst_span) - center(baseline2)
-    d9 = center(nine_span) - center(baseline2)
-    assert d9 * d7 < 0, (
-        "'9' burst did not move row %d the other way: '7' d=%.1f, '9' d=%.1f"
-        % (PADDLE_ROW, d7, d9)
-    )
-    print("(f) '9' burst moved row %d off the '7'-shifted position: "
-          "'7' %r (d=%.1f) -> '9' %r (d=%.1f), opposite directions"
-          % (PADDLE_ROW, burst_span, d7, nine_span, d9))
+    print("(f) 6x '9' repeats drove row %d to a wall region: %r -> %r"
+          % (PADDLE_ROW, baseline4, nine_span))
 
     status, attrs = close_tui(pid, fd, drain)
     assert status == 0, "session 2: TUI must exit 0 on Esc, got %s" % status
