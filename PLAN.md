@@ -106,7 +106,7 @@ running its `(check: ...)` command and seeing its real output.
   Item check is the automated pty proxy; the real check is the [ux] play after
   this group. (check: `./check.sh m2`)
 
-- [ ] [M3] Rework the br8kout acceptance area as a whole — this item has taken a
+- [x] [M3] Rework the br8kout acceptance area as a whole — this item has taken a
   QA reopening and a failed attempt, and the problem is wider than one piece:
   GOAL.md success item 1 (line 11) still demands "the score changes", which is
   unsourcable (br8kout has no score display — QA-verified against the ROM,
