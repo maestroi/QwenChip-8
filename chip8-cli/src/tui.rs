@@ -79,8 +79,13 @@ impl PendingReleases {
     }
 
     /// Record a press of `key` at `frame`; its auto-release is due at
-    /// frame + KEY_TAP_FRAMES.
+    /// frame + KEY_TAP_FRAMES. A re-press of the same key cancels its
+    /// pending release and reschedules it, so a held/repeated key stays
+    /// down until 8 frames after the LAST byte (the 2026-12-11 [ux] M6
+    /// diagnosis: uncancelled per-byte releases toggled held keys off
+    /// every 8 frames). Other keys' pending releases are untouched.
     pub fn press(&mut self, frame: u32, key: u8) {
+        self.pending.retain(|&(_, k)| k != key);
         self.pending.push((frame + KEY_TAP_FRAMES, key));
     }
 
