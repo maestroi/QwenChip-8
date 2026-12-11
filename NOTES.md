@@ -69,3 +69,25 @@ tui-no-tty exit: 1
 Not done / next: the 1573 non-zero bytes prove "not blank", not "correct logo"
 — M2 must pixel-match against scripts/checks/refs/chip-8-logo.png (ratchet,
 not golden). Phase 0.5 checks harness (scripts/checks.sh + m1..m8) is next.- [qa] reopened "Skeleton: every module in ARCHITECTURE.md exists and the thinnest": QA failed: Claimed (NOTES/commits): skeleton delivered, incl. "chip8-cli headless/TUI/evidence"; TUI "fails gracefully" only without a tty. Real: ./verify.sh -> "PASS: format, build, tests, clippy, evidence ratchet" (exit 0), evidence "ok (6157 bytes, 1573 non-zero)", logo frame shows "Timendus' CHIP-8 suite" — headless/--help/--input/error paths all true. | But --tui is broken on ANY terminal: python3 pty.fork running `./target/debug/chip8-cli --tui roms/1-chip8-logo.ch8` with a real tty prints "chip8-cli: tui: stty failed (is stdin a terminal?)" and exits 1. Cause: tui.rs stty() uses Command::output(), which on rustc 1.100.1 does not inherit stdin (proven: child via output() is notty, via spawn is tty), so stty -g always fails. | Still wrong: the user-facing --tui feature (GOAL.md #1, M6) cannot run at all and no check exercises it. Proof command: run `chip8-cli --tui roms/br8kout.ch8` in a pty, send 'a'/'d'/Esc, capture the half-block frame; fix stty() to pass stdin through (spawn + wait_with_output instead of output()).
+
+QA fix (2026-12-11): TUI now runs on ANY terminal. Two bugs in tui.rs stty():
+(1) Command::output() gave the stty child a null stdin (QA's finding) -> fixed
+with spawn + Stdio::inherit() + wait_with_output; (2) dead end found while
+testing: bare spawn() INHERITS stdout, so wait_with_output captured nothing,
+saved="" and the restore `stty ""` failed leaving the terminal in raw mode
+(repro: /tmp/opencode/stty_repro.rs printed `stty [""] -> rc=Some(1)`); fixed
+by also setting .stdout(Stdio::piped()). TDD: chip8-cli/tests/tui_pty.rs (pty
+via python3, keys a/d/Esc) seen failing on old code (EXIT=1, GLYPHS=0) and on
+the intermediate fix (ECHO=0), passing after. Proof, real pty run:
+
+```
+$ cargo test -p chip8-cli --test tui_pty
+test tui_runs_under_a_real_pty ... ok
+test result: ok. 1 passed; 0 failed
+$ ./verify.sh   (tail)
+== PASS: format, build, tests, clippy, evidence ratchet
+pty run `chip8-cli --tui roms/br8kout.ch8` + 'a'/'d'/Esc:
+exit: 0; bytes: 100424 half-block-glyph-bytes: 41121 redraws: 70
+ECHO restored: True ICANON restored: True; frame shows Br8kout brick wall
+(full report: .git/openloop-evidence/tui-pty.txt; CHECKS.md bullet: tui-pty)
+```

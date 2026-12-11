@@ -1,10 +1,7 @@
-Skeleton check (PLAN Phase 0 item + CHECKS.md bullet "skeleton"), run 2026-12-11:
+Skeleton QA fix: TUI works on real terminals (was broken everywhere).
 
-$ cargo build --workspace && ./target/debug/chip8-cli --frames 30 --screenshot /tmp/opencode/skeleton.ppm roms/1-chip8-logo.ch8 && test "$(stat -c %s /tmp/opencode/skeleton.ppm)" -eq 6157 && sh scripts/evidence.sh
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-wrote /tmp/opencode/skeleton.ppm (30 frames)
-evidence: ok (6157 bytes, 1573 non-zero)
-exit: 0
-
-Also green: ./verify.sh -> "PASS: format, build, tests, clippy, evidence ratchet" (exit 0);
-check seen to fail on wrong input (missing ROM -> exit 1); commit 4737128.
+$ cargo test -p chip8-cli --test tui_pty
+test tui_runs_under_a_real_pty ... ok   # real pty: --tui br8kout, a/d/Esc
+$ ./verify.sh
+== PASS: format, build, tests, clippy, evidence ratchet
+pty proof: exit: 0; half-block-glyph-bytes: 41121; ECHO/ICANON restored: True
