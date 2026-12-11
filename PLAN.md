@@ -44,17 +44,25 @@ keys.txt (hex) path and m5/m6/m7 checks are unaffected.
   (check: `sh scripts/checks/t2-keys.sh && cargo test -p chip8-cli --test
   tui_key_map && python3 tests/test_tui_paddle_keys.py && python3
   tests/test_tui_hold_key.py` exits 0)
-- [ ] (T2) docs: keyboard keys replace hex codes everywhere — the --help
-  USAGE in chip8-cli/src/main.rs and the chip8-cli/src/tui.rs module doc name
-  the Br8kout paddle as A/D and Danm8ku as WASD; roms/LICENSES.md and
-  ACCEPTANCE.md (M6/M7 key wording) likewise; create README.md (none exists —
-  lead ruling 2026-12-11) with the same key table. tests/test_paddle_docs.py
-  is rewritten RED-first per the assertion-shape lessons (rejected 8+ times):
-  assert the EXACT expected --tui line content (keyboard keys; never a
-  substring that can pass on pre-change code), build via a mandatory
-  subprocess `cargo build -p chip8-cli` (never trust the checked-in
-  ./target/debug/chip8-cli), and land red and fix in this one increment.
-  (check: `python3 -m unittest tests.test_paddle_docs` exits 0)
+- [ ] (T2) docs milestone: rework the whole key-naming docs surface as one
+  area — every user-facing text names the keyboard keys of the landed COSMAC
+  VIP map (key_from_byte in chip8-cli/src/tui.rs, commit 4381c7c) instead of
+  hex codes: the USAGE constant in chip8-cli/src/main.rs (the --tui line names
+  Br8kout paddle A/D, Danm8ku WASD), the chip8-cli/src/tui.rs module doc
+  comment, roms/LICENSES.md, ACCEPTANCE.md (M6/M7 key wording), and a NEW
+  README.md (none exists — lead ruling 2026-12-11) carrying the full key table
+  (1234 -> 1/2/3/C, QWER -> 4/5/6/D, ASDF -> 7/8/9/E, ZXCV -> A/0/B/F, both
+  cases). NOTES.md shows this area already took 8+ rejected attempts, all for
+  the same recorded reason — tests/test_paddle_docs.py's assertions passed on
+  pre-change code, so the problem is the whole docs+assertion area, not one
+  piece: this milestone reworks the docs and rewrites tests/test_paddle_docs.py
+  together so the test is genuinely red-first — assert the EXACT expected --tui
+  line content (the new keyboard-key wording, never a substring that also
+  matches the pre-change line), run a mandatory non-skippable subprocess
+  `cargo build -p chip8-cli` before every --help capture (never trust the
+  checked-in ./target/debug/chip8-cli), and land the red test and the docs fix
+  in this one increment so verify.sh passes afterwards. (check: `python3 -m
+  unittest tests.test_paddle_docs` exits 0)
 
 ## Phase 0 — Walking skeleton (thinnest path through every module)
 
