@@ -10,6 +10,12 @@ use chip8_core::Settings;
 pub enum Platform {
     Chip8,
     Schip,
+    /// XO-CHIP (Octo's extension). M1 (walking skeleton): the platform is
+    /// accepted and mapped end to end — GOAL line 27's unknown-ROM profile
+    /// (1000 instr/frame, grey palette, XO-CHIP quirk set). The instruction
+    /// set itself (planes, FN75/FN85, FN01, 5XY2/5XY3, 00DN, F000) lands in
+    /// M2.
+    Xochip,
 }
 
 /// Where the TUI status line's `score: N` comes from (PLAN item 12 gave
@@ -43,6 +49,24 @@ pub struct Profile {
     pub score: Option<ScoreSource>,
     /// Quirk settings for this ROM's machine.
     pub settings: Settings,
+    /// The ROM's rendering palette (programs.json colours); `None` = the
+    /// platform default (white on black; GOAL line 27's greys for unknown
+    /// XO-CHIP ROMs).
+    pub colors: Option<Colors>,
+}
+
+/// A ROM's rendering palette (GOAL line 25 / programs.json: background, the
+/// two plane fills and the both-planes blend).
+#[derive(Debug, Clone, Copy)]
+pub struct Colors {
+    /// Where both planes are blank.
+    pub bg: [u8; 3],
+    /// Plane 1 pixels.
+    pub fill: [u8; 3],
+    /// Plane 2 pixels.
+    pub fill2: [u8; 3],
+    /// Pixels lit on both planes.
+    pub blend: [u8; 3],
 }
 
 impl Profile {
@@ -58,8 +82,9 @@ pub fn platform_from_name(name: &str) -> Result<Platform, String> {
     match name {
         "chip8" => Ok(Platform::Chip8),
         "schip" => Ok(Platform::Schip),
+        "xochip" => Ok(Platform::Xochip),
         other => Err(format!(
-            "unknown platform {other:?}: expected chip8 or schip"
+            "unknown platform {other:?}: expected chip8, schip or xochip"
         )),
     }
 }
@@ -93,6 +118,16 @@ pub fn platform_settings(platform: Platform) -> Settings {
             jump_base: true,
             ..Settings::default()
         },
+        // XO-CHIP (GOAL line 23, what 5-quirks.8o expects when `3` is
+        // picked): 8XY6/8XYE shift VY into VX; everything else the default
+        // quirk set — VF left alone, I advances, sprites do not wait for the
+        // frame, edge sprites wrap, BNNN = NNN + V0. Plus the 16-bit
+        // addressing the 64 KB Extended Memory needs.
+        Platform::Xochip => Settings {
+            shift_vy: true,
+            xochip: true,
+            ..Settings::default()
+        },
     }
 }
 
@@ -107,11 +142,31 @@ pub fn for_rom_override(file_name: &str, platform: Option<Platform>) -> Profile 
         Some(p) => {
             let mut profile = for_rom(file_name);
             let sprite16 = profile.settings.sprite16;
+            // loadStoreQuirks is a per-ROM option the platform table does not
+            // cover for XO-CHIP ROMs (programs.json lists it per-ROM even on
+            // xochip; skyward carries true = FX55/FX65 leave I unchanged), so
+            // under the XO-CHIP override — like sprite16 — it survives: an
+            // explicit `--platform xochip` must not blank a game's I-based
+            // data access. chickenScratch's 0 equals the XO-CHIP default, so
+            // nothing changes there. The chip8/schip tables DO cover the
+            // quirk, so those overrides still take the platform's set.
+            let rom_load_store_i = profile.settings.load_store_i;
             profile.platform = p;
             profile.settings = Settings {
                 sprite16,
+                load_store_i: if p == Platform::Xochip {
+                    rom_load_store_i
+                } else {
+                    platform_settings(p).load_store_i
+                },
                 ..platform_settings(p)
             };
+            if p == Platform::Xochip {
+                // GOAL line 27: unknown XO-CHIP ROMs run at 1000 instructions
+                // per frame (the `--platform xochip` rate, not the per-ROM
+                // default's).
+                profile.instrs_per_frame = 1000;
+            }
             profile
         }
     }
@@ -132,6 +187,7 @@ pub fn for_rom(file_name: &str) -> Profile {
                 shift_vy: true,
                 ..Settings::default()
             },
+            colors: None,
         },
         // The keypad test ROM draws its menu in ~420 instructions and then scans
         // keys forever; at the 15/frame default the scan would not start until
@@ -143,6 +199,7 @@ pub fn for_rom(file_name: &str) -> Profile {
             keys: "any key",
             score: None,
             settings: Settings::default(),
+            colors: None,
         },
         // Danm8ku runs at programs.json's tickrate (GOAL.md: "1000
         // instructions per frame"); its main loop scans two 32-slot bullet
@@ -159,6 +216,7 @@ pub fn for_rom(file_name: &str) -> Profile {
                 shift_vy: true,
                 ..Settings::default()
             },
+            colors: None,
         },
         // Super Square (GOAL: SUPER-CHIP, programs.json tickrate 500):
         // "Key 5 starts it. Keys 7 and 9 are your only controls" = W/A/D.
@@ -190,6 +248,7 @@ pub fn for_rom(file_name: &str) -> Profile {
                 shift_vy: true,
                 ..Settings::default()
             },
+            colors: None,
         },
         // The Binding of COSMAC (GOAL.md line 37 / programs.json "binding"):
         // SUPER-CHIP, 1000 instructions per frame, shiftQuirks false = shift
@@ -210,6 +269,52 @@ pub fn for_rom(file_name: &str) -> Profile {
                 sprite16: true,
                 ..Settings::default()
             },
+            colors: None,
+        },
+        // Chicken Scratch (GOAL line 25 / programs.json "chickenScratch"):
+        // XO-CHIP, tickrate 500 instructions per frame, every quirk 0 = the
+        // XO-CHIP behaviour set (platform_settings(Xochip): shift VY into VX,
+        // VF left alone, I advances, no draw wait, wrap, BNNN = NNN + V0,
+        // 16-bit addressing); colours background #D5A08C, fill #7C4300,
+        // fill 2 #FD8100, blend #FD8100. "Key 6 starts it. Keys 5 7 8 9 move
+        // the chicken" = E / W A S D on the COSMAC map.
+        "chickenScratch.ch8" => Profile {
+            platform: Platform::Xochip,
+            instrs_per_frame: 500,
+            keys: "E/6 start, WASD move",
+            score: None,
+            settings: platform_settings(Platform::Xochip),
+            colors: Some(Colors {
+                bg: [0xD5, 0xA0, 0x8C],
+                fill: [0x7C, 0x43, 0x00],
+                fill2: [0xFD, 0x81, 0x00],
+                blend: [0xFD, 0x81, 0x00],
+            }),
+        },
+        // Skyward (M5 / programs.json "skyward"): XO-CHIP, tickrate 1000
+        // instructions per frame, loadStoreQuirks TRUE = FX55/FX65 leave I
+        // unchanged (the one quirk that differs from the XO-CHIP platform
+        // default), every other quirk off (shift VY into VX, VF left alone,
+        // no draw wait, wrap, BNNN = NNN + V0); colours background #121212,
+        // fill #4B636F, fill 2 #AF2D3D, blend #AF2D3D. "Key 1 starts it.
+        // Keys 5 7 8 9 move the climber" = 1 / W A S D on the COSMAC map.
+        // The status line spells the start key out ("press 1 to start"):
+        // the title is ROM pixels, so the help line is the ASCII prompt.
+        "skyward.ch8" => Profile {
+            platform: Platform::Xochip,
+            instrs_per_frame: 1000,
+            keys: "press 1 to start, WASD move",
+            score: None,
+            settings: Settings {
+                load_store_i: true,
+                ..platform_settings(Platform::Xochip)
+            },
+            colors: Some(Colors {
+                bg: [0x12, 0x12, 0x12],
+                fill: [0x4B, 0x63, 0x6F],
+                fill2: [0xAF, 0x2D, 0x3D],
+                blend: [0xAF, 0x2D, 0x3D],
+            }),
         },
         _ => Profile {
             platform: Platform::Chip8,
@@ -217,6 +322,7 @@ pub fn for_rom(file_name: &str) -> Profile {
             keys: "123C/456D/789E/A0BF",
             score: None,
             settings: Settings::default(),
+            colors: None,
         },
     }
 }
